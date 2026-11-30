@@ -3,6 +3,8 @@
     modelos/img/modelo_estrella.png   tabla de hechos al centro y sus 7 dimensiones
     modelos/img/lattice.png           lattice base de 16 cuboides; resalta los que elige el greedy HRU
     modelos/img/flujo_datos.png       capas raw -> stg -> dw y archivos de data/processed
+    modelos/img/modelos_propuestos.png  todos los modelos del proyecto con su estado
+                                        (al terminar una tarea, cambiar "falta" por "hecho" en modelos_propuestos())
 
 Uso: python src/diagramas_modelos.py   (la lattice usa data/processed/olap/lattice_*.csv si existen)
 """
@@ -130,10 +132,88 @@ def flujo() -> None:
     plt.close(fig)
 
 
+ESTADOS = {  # relleno, borde, estilo de linea
+    "hecho": ("#d6e7fb", SERIES[0], "-"),
+    "parcial": ("#fdeee6", SERIES[1], "-"),
+    "falta": ("#ffffff", "#9c9c9c", "--"),
+}
+
+
+def modelo(ax, x, y, w, h, titulo, tecnica, salida, estado, tarea):
+    fondo, borde, linea = ESTADOS[estado]
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.004,rounding_size=0.01",
+                                facecolor=fondo, edgecolor=borde, linewidth=1.3, linestyle=linea))
+    ax.text(x + 0.008, y + h - 0.012, titulo, ha="left", va="top", fontsize=8.6, weight="bold", color=TEXTO)
+    ax.text(x + w - 0.006, y + h - 0.012, tarea, ha="right", va="top", fontsize=7, color=TEXTO_SECUNDARIO)
+    ax.text(x + 0.008, y + h - 0.040, tecnica, ha="left", va="top", fontsize=7.3, color=TEXTO_SECUNDARIO)
+    ax.text(x + 0.008, y + 0.010, salida, ha="left", va="bottom", fontsize=7.3, color=TEXTO, style="italic")
+
+
+def modelos_propuestos() -> None:
+    """Mapa de todos los modelos del proyecto: OLAP, mineria descriptiva, prediccion y decision."""
+    fig, ax = plt.subplots(figsize=(15, 9))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    w, h = 0.178, 0.098
+    columnas = [
+        (0.010, "1. Datos", [
+            ("Staging y calidad", "SQL, banderas sin borrar (P02)", "stg.*, stg.v_anomalias", "hecho", "t3"),
+            ("Capas y malla H3", "h3 res 8 + Censo, IDS y Atlas", "1,809 celdas con contexto", "hecho", "t4 t5"),
+            ("Tabla de eventos", "une SACMEX y *0311", "hechos_evento: 223,353", "hecho", "t8"),
+            ("Grafo vial", "osmnx, red para autos", "grafo.graphml, celda por arista", "hecho", "t6"),
+        ]),
+        (0.210, "2. OLAP: qué pasó", [
+            ("Modelo estrella", "hechos por evento + 7 dimensiones", "dw.hechos_evento, dw.dim_*", "hecho", "P03"),
+            ("Lattice de cuboides", "recursiva: 16 y 81 cuboides", "costo de cada cuboide", "hecho", "P04"),
+            ("Selección greedy HRU", "qué cuboides materializar", "4 vistas: costo 78% menor", "hecho", "P04"),
+            ("8 cubos de negocio", "GROUPING SETS, ROLLUP, CUBE", "respuestas C1 a C8 + CSV", "hecho", "P04"),
+            ("Tablero", "Tableau Public con los CSV", "6 hojas interpretadas", "parcial", "t9"),
+        ]),
+        (0.410, "3. Caracterización", [
+            ("Prueba de Knox", "espacio y tiempo, 199 permutaciones", "ventanas de tiempo y distancia", "falta", "t10"),
+            ("Sesgo de reporte", "binomial negativa por AGEB", "factor_subregistro", "falta", "t11"),
+            ("Tipologías de zona", "K-means, k de 3 a 7, codo y silueta", "3 a 5 tipos de zona con nombre", "falta", "t14"),
+            ("Reglas de asociación", "Apriori sobre el cubo C2", "top 15 reglas con lift", "falta", "t15"),
+        ]),
+        (0.610, "4. Predicción a 72 h", [
+            ("Tabla celda × día", "variables hasta t, objetivo t+1 a t+3", "654,858 filas, prueba de fuga", "hecho", "t12 t13"),
+            ("Línea base", "tasa histórica de la celda", "PR-AUC 0.698", "hecho", "t16"),
+            ("Regresión logística", "balanced, validación temporal", "PR-AUC 0.695 (0.707 sin abril)", "hecho", "t16"),
+            ("Árbol, RF y LightGBM", "búsqueda con validación temporal", "debe superar a la línea base", "falta", "t17"),
+            ("Calibración y niveles", "calibrar; cortes 5, 10, 25 y 60%", "bajo, medio, alto, crítico", "falta", "t18 t19"),
+            ("Interpretabilidad", "SHAP e importancia de variables", "qué hace crítica una zona", "falta", "t20"),
+        ]),
+        (0.810, "5. Decisión", [
+            ("Ruteo adaptativo", "Dijkstra: largo × (1 + λ·riesgo)", "ruta segura contra ruta corta", "falta", "t21"),
+            ("Evaluación del ruteo", "100 pares, días con encharcamiento", "% riesgo evitado y % distancia extra", "falta", "t22"),
+            ("App demo", "Streamlit + folium", "mapa, escenario y rutas", "falta", "t24"),
+        ]),
+    ]
+    alto_col = 0.80
+    for x, titulo, cajas in columnas:
+        ax.text(x, 0.955, titulo, ha="left", va="center", fontsize=10.5, weight="bold", color=TEXTO)
+        sep = (alto_col - len(cajas) * h) / max(len(cajas) - 1, 1)
+        sep = min(sep, 0.035)
+        for i, c in enumerate(cajas):
+            y = 0.925 - h - i * (h + sep)
+            modelo(ax, x, y, w, h, *c)
+    for x in [0.193, 0.393, 0.593, 0.793]:
+        ax.annotate("", xy=(x + 0.012, 0.955), xytext=(x - 0.002, 0.955),
+                    arrowprops=dict(arrowstyle="-|>", color=TEXTO_SECUNDARIO, lw=1.3))
+    for estado, etiqueta, xl in [("hecho", "hecho", 0.010), ("parcial", "parcial", 0.075), ("falta", "falta", 0.140)]:
+        fondo, borde, linea = ESTADOS[estado]
+        ax.add_patch(FancyBboxPatch((xl, 0.018), 0.018, 0.022, boxstyle="round,pad=0.002", facecolor=fondo,
+                                    edgecolor=borde, linewidth=1.3, linestyle=linea))
+        ax.text(xl + 0.024, 0.029, etiqueta, va="center", fontsize=8, color=TEXTO_SECUNDARIO)
+    ax.text(0.99, 0.029, "Estado al 30 de noviembre de 2026", ha="right", va="center", fontsize=8, color=TEXTO_SECUNDARIO)
+    ax.set_title("Modelos propuestos del proyecto: de los datos a la ruta", loc="left", fontsize=12)
+    fig.savefig(DIR_IMG / "modelos_propuestos.png")
+    plt.close(fig)
+
+
 def main() -> None:
     aplicar_estilo()
     DIR_IMG.mkdir(parents=True, exist_ok=True)
-    estrella(); lattice(); flujo()
+    estrella(); lattice(); flujo(); modelos_propuestos()
     print(f"Diagramas guardados en {DIR_IMG.relative_to(cfg.RAIZ)}")
 
 

@@ -16,6 +16,7 @@ Imágenes (las genera `python src/diagramas_modelos.py`):
 
 | Imagen | Contenido |
 | --- | --- |
+| `img/modelos_propuestos.png` | Todos los modelos del proyecto (OLAP, caracterización, predicción y ruteo) con su estado |
 | `img/flujo_datos.png` | Fuentes, raw, stg y geo, dw y archivos de Python |
 | `img/modelo_estrella.png` | Hechos y dimensiones con sus columnas |
 | `img/lattice.png` | Lattice base de 16 cuboides con los elegidos por el greedy HRU |

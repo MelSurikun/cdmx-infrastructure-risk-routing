@@ -21,6 +21,12 @@ PROYECTO del Drive del equipo. Los dos archivos van directo en data/raw/ con sus
 data/raw/ReportesAgua20222024.csv y data/raw/locatel0311-2023.csv, y NO en data/raw/datos_tarea3/ (Windows
 crea esa subcarpeta al descomprimir: si aparece, hay que sacar los archivos de ahí). Si no, los scripts no los encuentran.
 
+## 2026-11-30 · S1 tarea 1 · Objetivo v2 · Melanie (en lugar de Juan)
+
+docs/objetivo_v2.md: objetivo general, 3 específicos (integrar y caracterizar, predecir, decidir), unidad de
+análisis, variable objetivo, niveles, métricas y alcance, con las decisiones ya tomadas (res 8, nivel de ubicación
+por CP). Falta que los tres lo aprueben. modelos/img/modelos_propuestos.png resume todos los modelos y su estado.
+
 ## 2026-11-29 · S1 tarea 4 · Capas geográficas · Melanie
 
 src/descargar_capas.py baja del portal alcaldías, colonias, códigos postales, Atlas de inundaciones, Censo 2020 por
