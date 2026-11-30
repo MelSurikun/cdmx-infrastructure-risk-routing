@@ -17,7 +17,7 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 
 - Python 3.11 o superior (el entorno se probó con Python 3.12)
 - Git
-- PostgreSQL 17 con PostGIS (para las tablas de staging y las capas geográficas)
+- PostgreSQL 17 (PostGIS es opcional: los cruces espaciales se hacen en Python)
 
 ## Instalación
 
@@ -73,10 +73,11 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 | `data/raw/` | Archivos originales. No se suben a git; se documenta cómo descargarlos |
 | `data/processed/` | Salidas intermedias (celdas_h3.parquet, grafo.graphml, modelado.parquet). No se suben; se regeneran con los scripts |
 | `sql/` | Scripts SQL numerados por orden de ejecución (01_crear_tablas.sql, 02_cargar_datos.sql, ...) |
-| `notebooks/` | Notebooks numerados por orden de ejecución (01_eda, 05_baseline, 06_modelos, ...) |
-| `src/` | Funciones reutilizables: limpieza, variables, ruteo |
+| `notebooks/` | Notebooks numerados por orden de ejecución (01_eda, 02_malla_h3, 03_cubos_olap, 05_baseline, ...) |
+| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos |
+| `modelos/` | Modelos de datos explicados: relacional, estrella y multidimensional (con diagramas) |
 | `app/` | App demo en Streamlit (app.py) |
-| `docs/` | Objetivo v2, diccionario de variables, bitácora y reporte |
+| `docs/` | Fuentes, diccionario de variables, análisis de cubos, bitácora y figuras (`docs/figuras/`) |
 | `requirements.txt` | Dependencias con versión fija |
 
 ## Datos
@@ -106,6 +107,35 @@ y cada uno está documentado con su URL, fecha de descarga y huella SHA-256 en
 
    Todas las filas del 05 deben decir `coincide`. El esquema `raw` guarda los CSV tal cual y el esquema `stg`
    guarda los datos limpios de 2023. Para analizar SACMEX se usa la vista `stg.v_reportes_agua` (sin filas repetidas).
+
+3. Los scripts de Python leen la contraseña de la variable de entorno `PGPASSWORD` (nunca se escribe en el
+   código). En PowerShell, antes de correrlos: `$env:PGPASSWORD = '<contraseña>'`.
+
+4. Capas, tabla integrada, modelo estrella, cubos y tabla de modelado (con el entorno activado):
+
+   ```
+   python src/descargar_capas.py      # baja las capas del portal a data/raw/capas/ (una vez)
+   python src/actualizar_cubos.py     # corre todo lo de abajo en orden
+   ```
+
+   `actualizar_cubos.py` ejecuta, en este orden:
+
+   | Paso | Script | Salida |
+   | --- | --- | --- |
+   | 1 | `src/capas.py` | esquema `geo` y `data/processed/capas/` |
+   | 2 | `src/grafo_vial.py` (solo si falta el grafo; tarda unos minutos) | `grafo.graphml`, `vialidad_celda.parquet` |
+   | 3 | `sql/06_hechos_evento.sql` + `src/hechos_evento.py` | `stg.hechos_evento`, `hechos_evento.parquet` |
+   | 4 | `src/malla_h3.py` | `celdas_h3.parquet`, `geo.celdas_h3` |
+   | 5 | `sql/07_calidad.sql` | vista `stg.v_anomalias` |
+   | 6 | `sql/08_modelo_estrella.sql` | esquema `dw` (hechos y 7 dimensiones) |
+   | 7 | `sql/09_cubos_olap.sql` | 8 cubos `dw.mv_c*` |
+   | 8 | `src/lattice_olap.py` | `data/processed/olap/*.csv` |
+   | 9 | `src/modelado.py` | `modelado.parquet` |
+   | 10 | `src/validar_fuga.py` | prueba de que ninguna variable usa fechas futuras |
+
+   Con `--solo-cubos` solo refresca los cubos y exporta los CSV. Después se corren los notebooks en orden.
+
+   La base no necesita PostGIS: los cruces espaciales se hacen en Python y la geometría se guarda como texto WKT.
 
 ## Flujo de trabajo con Git
 

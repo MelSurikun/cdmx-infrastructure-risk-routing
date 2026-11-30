@@ -20,3 +20,39 @@ Los dos CSV de esta tarea (ReportesAgua20222024.csv y locatel0311-2023.csv) est�
 PROYECTO del Drive del equipo. Los dos archivos van directo en data/raw/ con sus mismos nombres, es decir,
 data/raw/ReportesAgua20222024.csv y data/raw/locatel0311-2023.csv, y NO en data/raw/datos_tarea3/ (Windows
 crea esa subcarpeta al descomprimir: si aparece, hay que sacar los archivos de ahí). Si no, los scripts no los encuentran.
+
+## 2026-11-29 · S1 tarea 4 · Capas geográficas · Melanie
+
+src/descargar_capas.py baja del portal alcaldías, colonias, códigos postales, Atlas de inundaciones, Censo 2020 por
+AGEB e IDS 2020, con huella SHA-256 en docs/fuentes_datos.md. src/capas.py las limpia y las carga al esquema geo.
+La base no tiene PostGIS: los cruces espaciales se hacen con geopandas y la geometría se guarda como WKT.
+
+## 2026-11-29 · S1 tareas 5 y 6 · Malla H3 y grafo vial · Melanie (adelanto de Santiago)
+
+src/malla_h3.py arma 1,809 celdas res 8 con población, IDS, % sin internet, peligro del Atlas y vialidad; el
+notebook 02 justifica res 8 contra res 9. src/grafo_vial.py baja la red de OSM (125,039 nodos en la componente
+fuertemente conexa, 99.59%) y la ruta de prueba Zócalo a CU da 14.6 km.
+
+## 2026-11-29 · S2 tareas 8 y 9 · hechos_evento y EDA · Melanie
+
+stg.hechos_evento une SACMEX y los 4 temas del *0311 (223,353 eventos) con nivel de ubicación (1 coordenada,
+2 código postal, 3 alcaldía, 4 sin ubicación) y celda H3; el 98.2% tiene celda. sql/07_calidad.sql deja las reglas
+entre atributos en stg.v_anomalias. notebooks/01_eda.ipynb tiene las 6 vistas y los CSV para Tableau.
+
+## 2026-11-29 · Modelo estrella, lattice y cubos (P03 y P04 aplicadas) · Melanie
+
+sql/08 crea el esquema dw (hechos_evento y 7 dimensiones, conteos validados). sql/09 materializa 8 cubos de
+negocio y src/lattice_olap.py genera la lattice (16 y 81 cuboides) y elige qué materializar con greedy HRU. La
+explicación está en modelos/ y docs/analisis_cubos.md; src/actualizar_cubos.py reconstruye todo en un comando.
+
+## 2026-11-29 · S3 tareas 12 y 13 · Tabla de modelado · Melanie (adelanto de Santiago y Juan)
+
+src/modelado.py genera modelado.parquet: 654,858 filas celda × día, 39 variables, 23.7% de positivos.
+src/validar_fuga.py comprueba en 8 fechas de corte que ninguna variable usa datos posteriores a t. El diccionario
+está en docs/diccionario_variables.md; falta factor_subregistro (t11).
+
+## 2026-11-29 · S4 tarea 16 · Línea base y regresión logística · Melanie (adelanto de Santiago)
+
+notebooks/05_baseline.ipynb: la tasa histórica de la celda da PR-AUC 0.698 en prueba y la regresión logística
+0.695 (0.707 sin el hueco de abril), así que hace falta un modelo no lineal en t17. Los niveles son monótonos, pero
+los cortes fijados en julio se desplazan en ago a dic. Las métricas quedan en data/processed/metricas_modelos.csv.
