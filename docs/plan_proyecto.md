@@ -1,0 +1,111 @@
+# Tablero de tareas del proyecto
+
+Versión del 4 de diciembre de 2026. Es la misma tabla del §8 del documento de contexto (Word), ahora en el repo.
+El proyecto debe quedar terminado el **domingo 6 de diciembre de 2026** y se entrega como la **Práctica 6**
+(reporte Word y PDF, acta constitutiva final, datos + código, presentación de 10 a 15 diapositivas y video Pecha
+Kucha de máximo 7 minutos, todo con evidencia de ejecución).
+
+Reglas del tablero:
+
+- **Realizado** lleva la fecha en que la tarea quedó hecha (la misma de `docs/bitacora.md`). Las pendientes no
+  llevan fecha.
+- Se avanza por bloques pequeños: cada tarea deja código, salida, una figura o tabla para el reporte, su captura
+  en `docs/evidencias/` y sus 2 a 3 líneas en la bitácora.
+- Los números 1 a 28 son los del plan original; del 29 en adelante son las tareas agregadas para cubrir las tareas
+  de minería de datos y los requisitos de la Práctica 6.
+- Columna **Minería / P6**: qué tarea de minería (apuntes, Unidad IV) o qué sección de la Práctica 6 cubre.
+
+## S1 · Bases y datos limpios
+
+| # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Objetivo v2 y definición del problema de minería | Melanie (en lugar de Juan) | `docs/objetivo_v2.md`; falta que los 3 lo aprueben | Comprensión del negocio · §2 a §4 | 2026-11-30 |
+| 2 | Repositorio y entorno | Melanie | Estructura, `requirements.txt`, README, `src/verificar_entorno.py` | Infraestructura · §11 | 2026-11-06 |
+| 3 | Staging y limpieza | Melanie | `sql/01` a `sql/05`; conteos coinciden con la P1 | Limpieza e integración KDD · §8, §12 | 2026-11-08 |
+| 4 | Capas geográficas | Melanie | `src/descargar_capas.py`, `src/capas.py`, esquema `geo` | Integración KDD · §6 | 2026-11-29 |
+| 5 | Malla H3 | Melanie (adelanto de Santiago) | `src/malla_h3.py`, `notebooks/02_malla_h3.ipynb` (res 8 contra res 9) | Transformación KDD | 2026-11-29 |
+| 6 | Grafo vial | Melanie (adelanto de Santiago) | `src/grafo_vial.py`, `grafo.graphml`; ruta de prueba Zócalo a CU | Base del ruteo | 2026-11-29 |
+
+## S2 · Integración y exploración
+
+| # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
+| --- | --- | --- | --- | --- | --- |
+| 7 | Hito: avance para el 2º registro | Juan | Captura del tablero, staging y mapa de la malla | Hito | Por confirmar |
+| 8 | Tabla `hechos_evento` | Melanie | `sql/06`, `src/hechos_evento.py`; 98.2% de eventos con celda | Integración KDD · §12 | 2026-11-29 |
+| 9 | EDA espacio-temporal | Melanie | `notebooks/01_eda.ipynb` y CSV para Tableau (hecho); falta el libro de Tableau | Exploración · §7, §19 | |
+| 10 | Prueba de Knox | Santiago | Observado/esperado por distancia y desfase con permutaciones; antes contra después | **Patrones secuenciales** (encharcamiento → falla) · §18 | |
+| 11 | Modelo de sesgo de reporte | Juan | Binomial negativa: reportes ~ población + IDS + % sin internet → `factor_subregistro`; celdas con residuo muy negativo reportadas como subregistro | **Regresión** y **detección de desviaciones** · §20 | |
+| 29 | Calidad de datos | Melanie | `sql/07_calidad.sql`: reglas entre atributos en `stg.v_anomalias` | Limpieza KDD · §8 (P02) | 2026-11-29 |
+| 30 | Modelo estrella | Melanie | `sql/08_modelo_estrella.sql`: esquema `dw`, hechos y 7 dimensiones, conteos validados | Data warehouse · §13 (P03) | 2026-11-29 |
+
+## S3 · Dataset de modelado y caracterización
+
+| # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
+| --- | --- | --- | --- | --- | --- |
+| 12 | Tabla de modelado celda × día | Melanie (adelanto de Santiago) | `src/modelado.py`, `modelado.parquet`; `src/validar_fuga.py` | Selección y transformación KDD | 2026-11-29 |
+| 13 | Ingeniería de variables | Melanie (adelanto de Juan y Santiago) | `src/variables.py`, `docs/diccionario_variables.md`; falta `factor_subregistro` (t11) | Transformación KDD · §16 | 2026-11-29 |
+| 14 | Tipologías de zonas (clustering) | Melanie | `notebooks/07_clustering.ipynb`: se elige y justifica el cubo C5 (cronicidad por celda); K-Means (codo y silueta) y DBSCAN; 3 a 5 tipos de zona con nombre, centroides interpretados y mapa | **Clustering** · §17, §21 | |
+| 15 | Reglas de asociación | Juan | Apriori sobre el cubo C2 (celda × semana); top 15 reglas con soporte, confianza y lift | **Reglas de asociación** · §18 | |
+| 31 | Lattice y cubos OLAP | Melanie | `sql/09_cubos_olap.sql`, `src/lattice_olap.py`: 16 y 81 cuboides, greedy HRU, 8 cubos | Cómputo de cubos · §14, §15 (P04) | 2026-11-29 |
+| 32 | Análisis de correlación | Juan | Pearson y Spearman de las variables de `modelado.parquet` contra `y` y entre sí; heatmap y top 10 interpretado (correlación no es causa) | Exploración · §7 | |
+| 33 | Excepciones en cubos | Melanie | En el cubo C1 (alcaldía × mes × familia), celdas que se alejan de lo esperado por sus totales (residuo estandarizado); top de sorpresas interpretadas | **Detección de desviaciones** (exploración guiada por descubrimiento) · §18 | |
+
+## S4 · Modelos de riesgo y niveles
+
+| # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
+| --- | --- | --- | --- | --- | --- |
+| 16 | Línea base y regresión logística | Melanie (adelanto de Santiago) | `notebooks/05_baseline.ipynb`, `metricas_modelos.csv` | **Clasificación** · §16 | 2026-11-29 |
+| 17 | Árbol, Random Forest y LightGBM | Santiago | `notebooks/06_modelos.ipynb`; el árbol usa criterio de entropía (ganancia de información, como ID3); hiperparámetros con validación temporal. Hecho: el mejor supera la línea base (PR-AUC 0.698) | **Clasificación** · §16 | |
+| 18 | Desbalance y calibración | Juan | Curva de calibración y Brier; class_weight contra submuestreo | Evaluación · §16 | |
+| 19 | Niveles de riesgo por escenario | Juan | Cortes por escenario (seco y lluvia), `predicciones.parquet`; tasa real monótona de bajo a crítico | Evaluación de patrones KDD · §20 | |
+| 20 | Interpretabilidad (SHAP) | Melanie | Resumen SHAP, 2 celdas de ejemplo; qué hace crítica una zona en 3 frases | Representación del conocimiento · §20 | |
+| 34 | Matriz de confusión y métricas completas | Santiago | Accuracy, precision, recall y F1 en el umbral de alto + crítico, junto a PR-AUC, para todos los modelos | Evaluación · §16 | |
+| 35 | Pipeline de transformación documentado | Santiago | ColumnTransformer (OneHotEncoder de mes, día y temporada; StandardScaler) y tabla de equivalencia con Spark (StringIndexer, OneHotEncoder, VectorAssembler, StandardScaler) | Transformación KDD · §16 | |
+
+## S5 · Ruteo adaptativo, evaluación y app
+
+| # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
+| --- | --- | --- | --- | --- | --- |
+| 21 | Ruteo adaptativo | Santiago | `src/ruteo.py`: `ruta(origen, destino, fecha, escenario, λ)`, 3 escenarios, λ = 0, 0.5, 1, 2. Hecho: la ruta cambia con el escenario | Despliegue CRISP-DM · §23 | |
+| 22 | Evaluación del ruteo | Santiago | `notebooks/08_ruteo.ipynb`: pares en días con encharcamiento; distancia extra contra riesgo evitado | Evaluación · §20 | |
+| 23 | Evaluación final del modelo | Juan | Métricas en prueba, sin abril, falsos negativos, desempeño por alcaldía; criterios cumplidos o no | Evaluación · §20 | |
+| 24 | App demo (front) | Melanie | `app/app.py`: mapa de niveles por fecha, escenario, ruta segura contra corta, pestaña de tipologías y de métricas. Hecho: corre con `streamlit run app/app.py` | Dashboard · §10 | |
+| 36 | Diagramas de arquitectura | Santiago | Arquitectura general (fuentes → ETL → PostgreSQL → estrella → lattice → ML → app), flujo ETL, CRISP-DM y KDD aplicados; ficha de infraestructura | §9 a §12 | |
+
+## S6 · Cierre y entrega (Práctica 6)
+
+| # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
+| --- | --- | --- | --- | --- | --- |
+| 25 | Reporte final | Juan (cada quien su sección) | Estructura de la P6: 5 capítulos, secciones 1 a 23, Word y PDF, con evidencias | Entregable 1 | |
+| 26 | Datos históricos + código fuente | Melanie | ZIP con scripts, SQL, notebooks ejecutados, README paso a paso y fuentes con SHA-256 | Entregable 3 | |
+| 27 | Presentación | Todos | 10 a 15 diapositivas con demo de la app | Entregable 4 | |
+| 28 | Hito: entrega final | Todos | Todo entregado | Hito | |
+| 37 | Carpeta de evidencias | Todos | `docs/evidencias/`: capturas de SQL, salidas, notebooks y app, nombradas por sección de la P6 | Requisito de evidencia de la P6 | |
+| 38 | Acta constitutiva final | Juan | Sección 4 de la P01 actualizada: objetivo v2, roles finales, plan real y riesgos | Entregable 2 | |
+| 39 | Video Pecha Kucha | Todos | MP4 de máximo 7 minutos con demo de la app | Entregable 5 | |
+
+## Cobertura de las tareas de minería de datos
+
+| Tarea de minería (apuntes) | Tipo | Tareas del proyecto |
+| --- | --- | --- |
+| Clasificación | Predictiva | 16, 17 (línea base, logística, árbol con entropía, Random Forest, LightGBM) |
+| Regresión | Predictiva | 11 (binomial negativa de conteos de reportes) |
+| Clustering | Descriptiva | 14 (K-Means y DBSCAN sobre el cubo C5) |
+| Reglas de asociación | Descriptiva | 15 (Apriori sobre el cubo C2) |
+| Patrones secuenciales | Descriptiva | 10 (Knox: encharcamiento → falla en espacio y tiempo) |
+| Detección de desviaciones | Predictiva | 29 (anomalías), 11 (subregistro), 33 (excepciones en cubos) |
+
+| Etapa de KDD | Dónde está |
+| --- | --- |
+| 1 Limpieza | `sql/04_staging.sql`, `sql/07_calidad.sql` |
+| 2 Integración | `sql/06_hechos_evento.sql`, `src/hechos_evento.py`, `src/capas.py` |
+| 3 Selección | `sql/08_modelo_estrella.sql`, `sql/09_cubos_olap.sql` |
+| 4 Transformación | `src/malla_h3.py`, `src/variables.py`, `src/modelado.py` |
+| 5 Minería | Tareas 10, 11, 14, 15, 16, 17, 33 |
+| 6 Evaluación de patrones | `src/metricas.py`, tareas 18, 19, 22, 23, 34 |
+| 7 Representación | Tareas 20, 24, figuras de `docs/figuras/` |
+
+## Prioridades si no alcanza el tiempo
+
+Núcleo que no se recorta: 17 → 19 → 21 → 24, más el clustering (14), que la Práctica 6 pide en §17.
+Lo primero que se recorta: 33 excepciones en cubos, 15 Apriori y 18 calibración.

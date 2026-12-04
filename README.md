@@ -73,12 +73,33 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 | `data/raw/` | Archivos originales. No se suben a git; se documenta cómo descargarlos |
 | `data/processed/` | Salidas intermedias (celdas_h3.parquet, grafo.graphml, modelado.parquet). No se suben; se regeneran con los scripts |
 | `sql/` | Scripts SQL numerados por orden de ejecución (01_crear_tablas.sql, 02_cargar_datos.sql, ...) |
-| `notebooks/` | Notebooks numerados por orden de ejecución (01_eda, 02_malla_h3, 03_cubos_olap, 05_baseline, ...) |
-| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos |
+| `notebooks/` | Notebooks numerados por orden de ejecución: 01_eda, 02_malla_h3, 03_cubos_olap, 04_caracterizacion, 05_baseline, 06_modelos, 07_clustering, 08_ruteo |
+| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, modelos y ruteo |
 | `modelos/` | Modelos de datos explicados: relacional, estrella y multidimensional (con diagramas) |
 | `app/` | App demo en Streamlit (app.py) |
-| `docs/` | Fuentes, diccionario de variables, análisis de cubos, bitácora y figuras (`docs/figuras/`) |
+| `docs/` | Tablero de tareas, fuentes, diccionario de variables, análisis de cubos, bitácora, figuras (`docs/figuras/`) y evidencias de ejecución (`docs/evidencias/`) |
 | `requirements.txt` | Dependencias con versión fija |
+
+Los notebooks 04, 06, 07 y 08, `src/modelos.py`, `src/ruteo.py` y la app están en proceso; el avance de cada tarea
+está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
+
+## Tareas de minería de datos
+
+El proyecto recorre las etapas de KDD (limpieza, integración, selección, transformación, minería, evaluación y
+representación) y aplica las seis tareas de minería a los mismos datos:
+
+| Tarea de minería | Técnica en el proyecto | Archivo | Estado |
+| --- | --- | --- | --- |
+| Clasificación | Línea base y regresión logística | `notebooks/05_baseline.ipynb` | Hecho |
+| Clasificación | Árbol (entropía), Random Forest y LightGBM | `notebooks/06_modelos.ipynb` | Pendiente |
+| Regresión | Binomial negativa de reportes (sesgo de reporte) | `notebooks/04_caracterizacion.ipynb` | Pendiente |
+| Clustering | K-Means y DBSCAN sobre el cubo C5 | `notebooks/07_clustering.ipynb` | Pendiente |
+| Reglas de asociación | Apriori sobre el cubo C2 | `notebooks/04_caracterizacion.ipynb` | Pendiente |
+| Patrones secuenciales | Prueba de Knox (encharcamiento → falla) | `notebooks/04_caracterizacion.ipynb` | Pendiente |
+| Detección de desviaciones | Reglas de calidad entre atributos | `sql/07_calidad.sql` | Hecho |
+| Detección de desviaciones | Excepciones en cubos y celdas con subregistro | `notebooks/04_caracterizacion.ipynb` | Pendiente |
+
+Además: modelo estrella y lattice de cubos OLAP (hechos), y ruteo adaptativo con los niveles de riesgo (pendiente).
 
 ## Datos
 
@@ -154,7 +175,8 @@ git push origin main
 
 Hacer `git pull` antes de empezar y antes de subir evita conflictos con los cambios de los demás.
 Una tarea se considera hecha cuando está en `main`, otra persona del equipo la revisó, está enlazada
-en su tarjeta de Trello y descrita en 2 a 3 líneas en `docs/bitacora.md`.
+en su tarjeta de Trello, descrita en 2 a 3 líneas en `docs/bitacora.md` y con su fecha de realización en
+`docs/plan_proyecto.md`.
 
 ## Convenciones
 

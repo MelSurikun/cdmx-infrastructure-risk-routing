@@ -1,40 +1,22 @@
-# Dónde estamos (corte del 30 de noviembre de 2026)
+# Dónde estamos (actualizado el 4 de diciembre de 2026)
 
-Entrega interna: **9 de diciembre**. Según el calendario estamos en el **S5** (26 nov a 2 dic), pero el trabajo
-real va en el **S4**: estamos **un sprint atrasados**. La base de datos y la tabla de modelado están completas;
-falta el modelado fuerte, los niveles de riesgo, el ruteo y la app.
+El proyecto debe quedar **terminado el domingo 6 de diciembre** y se entrega como la **Práctica 6** (reporte,
+acta constitutiva, datos + código, presentación y video). La base de datos, el OLAP y la tabla de modelado están
+completos; falta la parte de minería (modelos no lineales, clustering, caracterización), los niveles de riesgo,
+el ruteo, la app y los entregables.
 
-## 1. Estado por sprint
+## 1. Estado de las tareas
 
-| Sprint | Tarea | Responsable | Estado |
-| --- | --- | --- | --- |
-| S1 | t1 Objetivo v2 | Juan | Hecho (`docs/objetivo_v2.md`); falta que los 3 lo aprueben |
-| S1 | t2 Repositorio y entorno | Melanie | Hecho |
-| S1 | t3 Staging y limpieza | Melanie | Hecho (`sql/01` a `sql/05`, conteos de la P1 coinciden) |
-| S1 | t4 Capas geográficas | Melanie | Hecho (`src/descargar_capas.py`, `src/capas.py`) |
-| S1 | t5 Malla H3 | Santiago | Hecho (`src/malla_h3.py`, `notebooks/02_malla_h3.ipynb`) |
-| S1 | t6 Grafo vial | Santiago | Hecho (`src/grafo_vial.py`); falta usarlo en el ruteo |
-| S2 | t8 Tabla `hechos_evento` | Melanie | Hecho (`sql/06`, `src/hechos_evento.py`) |
-| S2 | t9 EDA | Melanie | Hecho en notebook (`01_eda.ipynb`); **falta armar el libro de Tableau** con los CSV de `data/processed/tableau/` |
-| S2 | t10 Prueba de Knox | Santiago | **Falta** |
-| S2 | t11 Modelo de sesgo (binomial negativa) | Juan | **Falta** |
-| S3 | t12 Tabla de modelado | Santiago | Hecho (`src/modelado.py`, prueba de fuga en `src/validar_fuga.py`) |
-| S3 | t13 Ingeniería de variables | Juan y Santiago | Hecho, salvo `factor_subregistro` (depende de t11) |
-| S3 | t14 Clustering de tipologías | Melanie | **Falta** |
-| S3 | t15 Reglas de asociación | Juan | **Falta** (el cubo C2 ya es la tabla de transacciones) |
-| S4 | t16 Línea base y regresión logística | Santiago | Hecho (`notebooks/05_baseline.ipynb`) |
-| S4 | t17 Random Forest y LightGBM | Santiago | **Falta, es lo más urgente** |
-| S4 | t18 Desbalance y calibración | Juan | **Falta** |
-| S4 | t19 Niveles de riesgo | Juan | **Falta** (las funciones ya están en `src/metricas.py`) |
-| S4 | t20 SHAP | Melanie | **Falta** |
-| S5 | t21 y t22 Ruteo adaptativo y su evaluación | Santiago | **Falta** (el grafo ya está listo) |
-| S5 | t23 Evaluación final | Juan | **Falta** |
-| S5 | t24 App Streamlit | Melanie | **Falta** |
-| S6 | t25 a t28 Reporte, ZIP, presentación | Todos | **Falta** |
+El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada una, está en
+[docs/plan_proyecto.md](docs/plan_proyecto.md).
 
-Además de lo que marcaba el plan, ya están hechos los temas de las prácticas aplicados al proyecto:
-calidad de datos (P02, `sql/07_calidad.sql`), modelo estrella (P03, `sql/08_modelo_estrella.sql`) y lattice y
-cubos OLAP (P04, `sql/09_cubos_olap.sql`, `src/lattice_olap.py`).
+- **Hechas:** 1 a 6, 8, 12, 13, 16 y las agregadas 29 (calidad, P02), 30 (modelo estrella, P03) y 31 (lattice y
+  cubos, P04). La 9 (EDA) está hecha en notebook; falta el libro de Tableau.
+- **Pendientes de minería:** 10 Knox, 11 binomial negativa, 14 clustering (K-Means y DBSCAN), 15 Apriori,
+  17 árbol / Random Forest / LightGBM (lo más urgente), 18 calibración, 19 niveles, 20 SHAP, 32 correlaciones,
+  33 excepciones en cubos, 34 métricas completas, 35 pipeline de transformación.
+- **Pendientes de producto y cierre:** 21 y 22 ruteo, 23 evaluación final, 24 app, 36 diagramas, y del S6 la 25
+  (reporte), 26 (ZIP), 27 (presentación), 37 (evidencias), 38 (acta) y 39 (video).
 
 ## Mapa de los modelos propuestos
 
@@ -99,9 +81,10 @@ greedy HRU elige materializar.
 3. **t21 y t22 Ruteo.** `ruta(origen, destino, fecha, escenario, λ)` sobre `data/processed/grafo.graphml`; cada
    arista ya trae su `celda_h3`. Costo = longitud × (1 + λ · riesgo de la celda).
 4. **t24 App Streamlit.** Mapa de niveles por fecha, selector de escenario y ruta segura contra ruta corta.
-5. **t10 Knox, t11 sesgo, t14 clustering, t15 Apriori, t20 SHAP.** Si falta tiempo, se recorta primero lo que dice
-   la sección 8.1 del documento de contexto: reglas de asociación y calibración.
-6. **Reporte final** (cada quien su sección), ZIP reproducible y presentación con demo.
+5. **t14 Clustering** (K-Means y DBSCAN sobre el cubo C5). Ya no es opcional: la Práctica 6 lo pide en §17 y §21.
+6. **t10 Knox, t11 sesgo, t15 Apriori, t20 SHAP, t32 correlaciones, t33 excepciones en cubos.** Si falta tiempo,
+   se recorta primero t33, t15 y t18 calibración.
+7. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
 
 ## 3. Cifras clave (para el reporte y para la exposición)
 

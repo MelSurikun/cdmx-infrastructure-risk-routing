@@ -62,3 +62,10 @@ está en docs/diccionario_variables.md; falta factor_subregistro (t11).
 notebooks/05_baseline.ipynb: la tasa histórica de la celda da PR-AUC 0.698 en prueba y la regresión logística
 0.695 (0.707 sin el hueco de abril), así que hace falta un modelo no lineal en t17. Los niveles son monótonos, pero
 los cortes fijados en julio se desplazan en ago a dic. Las métricas quedan en data/processed/metricas_modelos.csv.
+
+## 2026-12-04 · Planeación · Tareas de minería de datos (Práctica 6) · Melanie
+
+Con la Práctica 6 y los apuntes (KDD y tareas de minería) se agregaron las tareas 29 a 39 a los sprints y se
+ajustaron la 10, 11, 14, 17 y 24 a 27, de modo que el proyecto cubra las seis tareas de minería. El tablero quedó en
+docs/plan_proyecto.md con la fecha en que se realizó cada tarea; también se actualizaron el README, LUNES.md y el
+documento de contexto.
