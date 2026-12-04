@@ -30,11 +30,11 @@ Reglas del tablero:
 
 | # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
 | --- | --- | --- | --- | --- | --- |
-| 7 | Hito: avance para el 2º registro | Juan | Captura del tablero, staging y mapa de la malla | Hito | Por confirmar |
+| 7 | Hito: avance para el 2º registro | Juan | Captura del tablero, staging y mapa de la malla | Hito | No realizado (el hito ya pasó) |
 | 8 | Tabla `hechos_evento` | Melanie | `sql/06`, `src/hechos_evento.py`; 98.2% de eventos con celda | Integración KDD · §12 | 2026-11-29 |
 | 9 | EDA espacio-temporal | Melanie | `notebooks/01_eda.ipynb` y CSV para Tableau (hecho); falta el libro de Tableau | Exploración · §7, §19 | |
 | 10 | Prueba de Knox | Santiago | Observado/esperado por distancia y desfase con permutaciones; antes contra después | **Patrones secuenciales** (encharcamiento → falla) · §18 | |
-| 11 | Modelo de sesgo de reporte | Juan | Binomial negativa: reportes ~ población + IDS + % sin internet → `factor_subregistro`; celdas con residuo muy negativo reportadas como subregistro | **Regresión** y **detección de desviaciones** · §20 | |
+| 11 | Modelo de sesgo de reporte | Melanie (en lugar de Juan) | `src/sesgo_reporte.py`, `notebooks/04_caracterizacion.ipynb` §1: binomial negativa (IDS, % sin internet, peligro, densidad vial; offset población; ene a jul) → `factor_subregistro`; 26 celdas con posible subregistro (P(Y ≤ obs) < 0.10) | **Regresión** y **detección de desviaciones** · §20 | 2026-12-04 |
 | 29 | Calidad de datos | Melanie | `sql/07_calidad.sql`: reglas entre atributos en `stg.v_anomalias` | Limpieza KDD · §8 (P02) | 2026-11-29 |
 | 30 | Modelo estrella | Melanie | `sql/08_modelo_estrella.sql`: esquema `dw`, hechos y 7 dimensiones, conteos validados | Data warehouse · §13 (P03) | 2026-11-29 |
 
@@ -43,7 +43,7 @@ Reglas del tablero:
 | # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
 | --- | --- | --- | --- | --- | --- |
 | 12 | Tabla de modelado celda × día | Melanie (adelanto de Santiago) | `src/modelado.py`, `modelado.parquet`; `src/validar_fuga.py` | Selección y transformación KDD | 2026-11-29 |
-| 13 | Ingeniería de variables | Melanie (adelanto de Juan y Santiago) | `src/variables.py`, `docs/diccionario_variables.md`; falta `factor_subregistro` (t11) | Transformación KDD · §16 | 2026-11-29 |
+| 13 | Ingeniería de variables | Melanie (adelanto de Juan y Santiago) | `src/variables.py`, `docs/diccionario_variables.md`; `factor_subregistro` agregado el 2026-12-04 | Transformación KDD · §16 | 2026-11-29 |
 | 14 | Tipologías de zonas (clustering) | Melanie | `notebooks/07_clustering.ipynb`: se elige y justifica el cubo C5 (cronicidad por celda); K-Means (codo y silueta) y DBSCAN; 3 a 5 tipos de zona con nombre, centroides interpretados y mapa | **Clustering** · §17, §21 | |
 | 15 | Reglas de asociación | Juan | Apriori sobre el cubo C2 (celda × semana); top 15 reglas con soporte, confianza y lift | **Reglas de asociación** · §18 | |
 | 31 | Lattice y cubos OLAP | Melanie | `sql/09_cubos_olap.sql`, `src/lattice_olap.py`: 16 y 81 cuboides, greedy HRU, 8 cubos | Cómputo de cubos · §14, §15 (P04) | 2026-11-29 |
@@ -66,10 +66,10 @@ Reglas del tablero:
 
 | # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
 | --- | --- | --- | --- | --- | --- |
-| 21 | Ruteo adaptativo | Santiago | `src/ruteo.py`: `ruta(origen, destino, fecha, escenario, λ)`, 3 escenarios, λ = 0, 0.5, 1, 2. Hecho: la ruta cambia con el escenario | Despliegue CRISP-DM · §23 | |
-| 22 | Evaluación del ruteo | Santiago | `notebooks/08_ruteo.ipynb`: pares en días con encharcamiento; distancia extra contra riesgo evitado | Evaluación · §20 | |
+| 21 | Ruteo adaptativo | Santiago | `src/ruteo.py`: `ruta(origen, destino, fecha, escenario, λ)`, 3 escenarios, λ = 0, 0.5, 1, 2. Además: (a) penalización o bloqueo de las calles cercanas a encharcamientos reportados ese día o el anterior, con radio y ventana tomados de la prueba de Knox (t10); (b) peligro del Atlas de cada calle como costo fijo en el escenario de lluvia; (c) la función acepta una lista de eventos externos (puntos con tipo y hora), con el mismo formato que las alertas de Waze (FLOOD, POT_HOLE), para que esa fuente se pueda conectar sin cambiar el código. Hecho: la ruta cambia con el escenario | Despliegue CRISP-DM · §23 | |
+| 22 | Evaluación del ruteo | Santiago | `notebooks/08_ruteo.ipynb`: pares en días con encharcamiento; distancia extra contra riesgo evitado; % de rutas seguras que esquivan los encharcamientos reales de los días siguientes | Evaluación · §20 | |
 | 23 | Evaluación final del modelo | Juan | Métricas en prueba, sin abril, falsos negativos, desempeño por alcaldía; criterios cumplidos o no | Evaluación · §20 | |
-| 24 | App demo (front) | Melanie | `app/app.py`: mapa de niveles por fecha, escenario, ruta segura contra corta, pestaña de tipologías y de métricas. Hecho: corre con `streamlit run app/app.py` | Dashboard · §10 | |
+| 24 | App demo (front) | Melanie | `app/app.py`: mapa de niveles por fecha, escenario, ruta segura contra corta, pestaña de tipologías y de métricas; escenario simulado en el que el usuario marca encharcamientos en el mapa y la ruta se recalcula. Hecho: corre con `streamlit run app/app.py` | Dashboard · §10 | |
 | 36 | Diagramas de arquitectura | Santiago | Arquitectura general (fuentes → ETL → PostgreSQL → estrella → lattice → ML → app), flujo ETL, CRISP-DM y KDD aplicados; ficha de infraestructura | §9 a §12 | |
 
 ## S6 · Cierre y entrega (Práctica 6)
@@ -109,3 +109,12 @@ Reglas del tablero:
 
 Núcleo que no se recorta: 17 → 19 → 21 → 24, más el clustering (14), que la Práctica 6 pide en §17.
 Lo primero que se recorta: 33 excepciones en cubos, 15 Apriori y 18 calibración.
+
+## Waze
+
+Se revisó el 5 de diciembre de 2026 si existe un conjunto de datos de Waze ya publicado para la Ciudad de México en
+2023. No hay uno abierto: el portal de datos de la CDMX no publica alertas de Waze (el conjunto INFOVIAL de velocidades no
+viene de Waze y cubre de 2016 a 2019), y los datos de Waze solo se obtienen por convenio en el programa Waze for Cities, del
+que la SEMOVI es socia. El BID y el Banco Mundial los usan con esos convenios, pero no los publican. Por eso el historial
+que ofreció el profesor es la única vía. Mientras tanto, el ruteo (t21) acepta eventos externos con el formato de las
+alertas de Waze, así que el historial se puede conectar si llega, y en el reporte queda como trabajo futuro.

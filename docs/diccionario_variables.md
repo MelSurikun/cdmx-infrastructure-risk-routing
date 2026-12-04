@@ -75,13 +75,14 @@ Se reemplaza por precipitación de REDMET o del SMN si se aprueba esa fuente.
 | `pct_sin_internet` | 100 − % de viviendas con internet, promedio ponderado por población | Censo 2020 |
 | `ids` | Índice de Desarrollo Social, promedio ponderado por población | IDS 2020 (EVALÚA) |
 | `pct_area_urbana` | % del área de la celda cubierta por AGEB urbanas | Censo 2020 |
+| `factor_subregistro` | Propensión relativa a reportar por el perfil social de la celda: exp(b_ids · z_ids + b_internet · z_internet) de la binomial negativa de reportes del *0311 (ene a jul), normalizada a media 1. Menor a 1 = la celda reporta menos que el promedio por su perfil social | `src/sesgo_reporte.py` (t11) |
 
 Las celdas sin AGEB urbana (suelo de conservación) quedan con `peligro_inundacion`, `ids` y `pct_sin_internet`
-vacíos; el modelo los imputa con la mediana del entrenamiento.
+vacíos; el modelo los imputa con la mediana del entrenamiento. `factor_subregistro` también queda vacío en esas celdas
+y en las de menos de 100 habitantes.
 
 ## Pendiente
 
 | Variable | Tarea | Descripción |
 | --- | --- | --- |
-| `factor_subregistro` | t11 (Juan) | Cociente de reportes observados entre esperados por la binomial negativa (población, IDS, % sin internet) |
 | Waze | t13 | Alertas de inundación y baches, si llega a tiempo |

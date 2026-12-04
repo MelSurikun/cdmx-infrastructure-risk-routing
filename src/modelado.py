@@ -2,7 +2,8 @@
 
 Una fila por celda H3 res 8 y dia t de 2023 (del 1 de enero al 28 de diciembre, porque la ventana
 objetivo de 72 h necesita los tres dias siguientes). Columnas:
-    variables de la seccion 5.3 (ver src/variables.py y docs/diccionario_variables.md)
+    variables de la seccion 5.3 (ver src/variables.py y docs/diccionario_variables.md); factor_subregistro
+                      viene de src/sesgo_reporte.py (correrlo antes)
     y                 1 si hay al menos una falla secundaria en la celda en los dias t+1 a t+3
     n_fallas_72h      cuantas fallas hubo en esa ventana
     particion         'entrenamiento' (ene a jul) o 'prueba' (ago a dic)
@@ -27,6 +28,10 @@ from variables import a_tabla, calcular_variables  # noqa: E402
 def construir() -> pd.DataFrame:
     hechos = pd.read_parquet(cfg.ARCH_HECHOS, columns=["familia", "fecha", "celda_h3", "nivel_ubicacion"])
     celdas = pd.read_parquet(cfg.ARCH_CELDAS).drop(columns="geometry", errors="ignore")
+    # factor_subregistro (t11): propension social a reportar, ajustada solo con enero a julio
+    if cfg.ARCH_SUBREGISTRO.exists():
+        sub = pd.read_parquet(cfg.ARCH_SUBREGISTRO, columns=["celda_h3", "factor_subregistro"])
+        celdas = celdas.merge(sub, on="celda_h3", how="left")
     fechas = pd.date_range(cfg.FECHA_INICIO, cfg.FECHA_FIN, freq="D")
 
     df = a_tabla(calcular_variables(hechos, celdas, fechas), celdas, fechas)

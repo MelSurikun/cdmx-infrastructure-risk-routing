@@ -22,7 +22,8 @@ FAMILIAS_HISTORIAL = ["bache", "coladera", "desazolve", "fuga", "socavon", "otra
 VENTANAS_ENCHARCAMIENTO = [1, 3, 7]  # dias; se ajustan con la prueba de Knox (t10)
 VENTANAS_HISTORIAL = [30, 90]
 VARIABLES_ESTATICAS = ["peligro_inundacion", "peligro_inundacion_max", "km_via", "densidad_vial",
-                       "pct_vias_primarias", "pob", "densidad_pob", "pct_sin_internet", "ids", "pct_area_urbana"]
+                       "pct_vias_primarias", "pob", "densidad_pob", "pct_sin_internet", "ids", "pct_area_urbana",
+                       "factor_subregistro"]
 
 
 def matriz_conteos(hechos: pd.DataFrame, celdas: list[str], fechas: pd.DatetimeIndex,

@@ -18,6 +18,11 @@ ARCH_VIALIDAD_CELDA = DIR_PROCESSED / "vialidad_celda.parquet"
 ARCH_HECHOS = DIR_PROCESSED / "hechos_evento.parquet"
 ARCH_MODELADO = DIR_PROCESSED / "modelado.parquet"
 ARCH_METRICAS = DIR_PROCESSED / "metricas_modelos.csv"
+ARCH_SUBREGISTRO = DIR_PROCESSED / "subregistro_celda.parquet"
+ARCH_SESGO_COEF = DIR_PROCESSED / "sesgo_coeficientes.csv"
+ARCH_KNOX = DIR_PROCESSED / "knox.csv"
+ARCH_CORRELACIONES = DIR_PROCESSED / "correlaciones.csv"
+ARCH_TIPOLOGIAS = DIR_PROCESSED / "tipologias_celda.parquet"
 
 # Sistemas de referencia (convenciones del README)
 CRS_GEO = "EPSG:4326"

@@ -75,6 +75,7 @@ def main() -> None:
     paso("Modelo estrella (sql/08_modelo_estrella.sql)", correr_sql, "08_modelo_estrella.sql")
     paso("Cubos OLAP (sql/09_cubos_olap.sql)", correr_sql, "09_cubos_olap.sql")
     paso("Lattice y exportacion (src/lattice_olap.py)", correr_py, "lattice_olap.py")
+    paso("Sesgo de reporte y factor_subregistro (src/sesgo_reporte.py)", correr_py, "sesgo_reporte.py")
     paso("Tabla de modelado (src/modelado.py)", correr_py, "modelado.py")
     paso("Prueba de fuga de informacion (src/validar_fuga.py)", correr_py, "validar_fuga.py")
     print("\nCadena completa actualizada.")

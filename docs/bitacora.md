@@ -69,3 +69,10 @@ Con la Práctica 6 y los apuntes (KDD y tareas de minería) se agregaron las tar
 ajustaron la 10, 11, 14, 17 y 24 a 27, de modo que el proyecto cubra las seis tareas de minería. El tablero quedó en
 docs/plan_proyecto.md con la fecha en que se realizó cada tarea; también se actualizaron el README, LUNES.md y el
 documento de contexto.
+
+## 2026-12-04 · S2 tarea 11 y S3 tarea 13 · Sesgo de reporte y factor_subregistro · Melanie (en lugar de Juan)
+
+src/sesgo_reporte.py ajusta una binomial negativa por celda con los reportes del *0311 de enero a julio: una desviación
+estándar más de IDS da 57% más reportes con la misma población y contexto físico (en SACMEX, 62%). De ahí sale
+factor_subregistro, que ya entra a modelado.parquet (la prueba de fuga sigue en OK), y 26 celdas con posible
+subregistro, 14 de ellas en Iztapalapa. Análisis en notebooks/04_caracterizacion.ipynb, sección 1.
