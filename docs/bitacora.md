@@ -67,7 +67,7 @@ los cortes fijados en julio se desplazan en ago a dic. Las métricas quedan en d
 
 Con la Práctica 6 y los apuntes (KDD y tareas de minería) se agregaron las tareas 29 a 39 a los sprints y se
 ajustaron la 10, 11, 14, 17 y 24 a 27, de modo que el proyecto cubra las seis tareas de minería. El tablero quedó en
-docs/plan_proyecto.md con la fecha en que se realizó cada tarea; también se actualizaron el README, LUNES.md y el
+docs/plan_proyecto.md con la fecha en que se realizó cada tarea; también se actualizaron el README, LUNES.md (hoy ESTADO_DEL_PROYECTO.md) y el
 documento de contexto.
 
 ## 2026-12-04 · S2 tarea 11 y S3 tarea 13 · Sesgo de reporte y factor_subregistro · Melanie (en lugar de Juan)
@@ -107,3 +107,11 @@ src/diagramas_arquitectura.py genera seis diagramas (general, despliegue, flujo 
 en docs/figuras/ y docs/diagramas/, explicados en docs/arquitectura.md. src/ficha_infraestructura.py deja la ficha de
 macOS y de Linux (Docker), donde el proyecto también corrió; las evidencias están en docs/evidencias/. Falta la ficha
 de Windows.
+
+## 2026-12-05 · Unión de la rama santiago-p6, revisión de Waze y plan de cierre · Melanie
+
+Se unió a main la rama santiago-p6 (t10, t17, t21, t22, t34, t35 y t36) y se alinearon el tablero, el README, el
+resumen del proyecto y el diccionario de variables; el resumen cambió de nombre, de LUNES.md a ESTADO_DEL_PROYECTO.md.
+Se confirmó que no hay un conjunto abierto de alertas de Waze para la CDMX en 2023, así que queda como trabajo futuro.
+Se revisó el avance contra la Práctica 6 y se ordenaron las tareas que faltan por prioridad: t19, t24, t14 y luego el
+resto de minería.

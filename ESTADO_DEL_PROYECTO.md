@@ -81,7 +81,7 @@ greedy HRU elige materializar.
 3. **t14 Clustering** (K-Means y DBSCAN sobre el cubo C5). Ya no es opcional: la Práctica 6 lo pide en §17 y §21.
 4. **t15 Apriori, t20 SHAP, t32 correlaciones, t33 excepciones en cubos.** Si falta tiempo, se recorta primero
    t33, t15 y t18 calibración.
-7. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
+5. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
 
 ## 3. Cifras clave (para el reporte y para la exposición)
 
