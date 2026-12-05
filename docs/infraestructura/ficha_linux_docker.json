@@ -1,0 +1,256 @@
+{
+  "equipo": "linux_docker",
+  "fecha": "2026-12-05 02:11",
+  "hardware": {
+    "equipo": "contenedor Docker",
+    "cpu": "aarch64 (el sistema no reporta el modelo)",
+    "nucleos_fisicos": null,
+    "nucleos_detalle": "",
+    "nucleos_logicos": 10,
+    "memoria_gb": 7.8,
+    "disco_total_gb": 223.6,
+    "disco_libre_gb": 207.0,
+    "sistema_operativo": "Debian GNU/Linux 13 (trixie), kernel 6.12.76-linuxkit (contenedor Docker)",
+    "arquitectura": "aarch64"
+  },
+  "software": {
+    "python": "3.12.16",
+    "python_ejecutable": "python",
+    "en_entorno_virtual": false,
+    "psql_cliente": "no disponible",
+    "java": "no disponible",
+    "pyspark": "no disponible",
+    "jupyter": "4.6.7",
+    "ipykernel": "7.4.0",
+    "streamlit": "1.67.0",
+    "git": "no disponible",
+    "pgadmin": "no instalado",
+    "dbeaver": "no instalado",
+    "metabase": "no instalado",
+    "tableau": "no instalado"
+  },
+  "base": {
+    "disponible": true,
+    "version": "18.1",
+    "compilacion": "PostgreSQL 18.1 on x86_64-apple-darwin23.6.0, compiled by Apple clang version 16.0.0 (clang-1600.0.26.6), 64-bit",
+    "tamano_gb": 0.41,
+    "esquemas": [
+      {
+        "esquema": "dw",
+        "tablas": 8,
+        "vistas": 1,
+        "vistas_materializadas": 8,
+        "bytes": 38002688.0
+      },
+      {
+        "esquema": "geo",
+        "tablas": 5,
+        "vistas": 0,
+        "vistas_materializadas": 0,
+        "bytes": 8183808.0
+      },
+      {
+        "esquema": "raw",
+        "tablas": 2,
+        "vistas": 0,
+        "vistas_materializadas": 0,
+        "bytes": 148611072.0
+      },
+      {
+        "esquema": "stg",
+        "tablas": 4,
+        "vistas": 2,
+        "vistas_materializadas": 0,
+        "bytes": 233717760.0
+      }
+    ],
+    "conteos": [
+      {
+        "tabla": "raw.reportes_agua",
+        "filas": 313756
+      },
+      {
+        "tabla": "raw.solicitudes_0311",
+        "filas": 569362
+      },
+      {
+        "tabla": "stg.hechos_evento",
+        "filas": 223353
+      },
+      {
+        "tabla": "geo.celdas_h3",
+        "filas": 1809
+      },
+      {
+        "tabla": "dw.hechos_evento",
+        "filas": 223353
+      }
+    ],
+    "puerto": "5434"
+  },
+  "datos": [
+    {
+      "carpeta": "data/processed",
+      "tamano_mb": 211,
+      "archivos": 39
+    }
+  ],
+  "librerias": [
+    {
+      "libreria": "pandas",
+      "requerida": "3.1.1",
+      "instalada": "3.1.1",
+      "coincide": true
+    },
+    {
+      "libreria": "numpy",
+      "requerida": "2.5.4",
+      "instalada": "2.5.4",
+      "coincide": true
+    },
+    {
+      "libreria": "pyarrow",
+      "requerida": "26.0.1",
+      "instalada": "26.0.1",
+      "coincide": true
+    },
+    {
+      "libreria": "requests",
+      "requerida": "2.34.2",
+      "instalada": "2.34.2",
+      "coincide": true
+    },
+    {
+      "libreria": "geopandas",
+      "requerida": "1.2.0",
+      "instalada": "1.2.0",
+      "coincide": true
+    },
+    {
+      "libreria": "shapely",
+      "requerida": "2.2.0",
+      "instalada": "2.2.0",
+      "coincide": true
+    },
+    {
+      "libreria": "pyproj",
+      "requerida": "3.8.0",
+      "instalada": "3.8.0",
+      "coincide": true
+    },
+    {
+      "libreria": "pyogrio",
+      "requerida": "0.13.0",
+      "instalada": "0.13.0",
+      "coincide": true
+    },
+    {
+      "libreria": "h3",
+      "requerida": "4.5.0",
+      "instalada": "4.5.0",
+      "coincide": true
+    },
+    {
+      "libreria": "scipy",
+      "requerida": "1.18.1",
+      "instalada": "1.18.1",
+      "coincide": true
+    },
+    {
+      "libreria": "statsmodels",
+      "requerida": "0.15.0",
+      "instalada": "0.15.0",
+      "coincide": true
+    },
+    {
+      "libreria": "scikit-learn",
+      "requerida": "1.9.1",
+      "instalada": "1.9.1",
+      "coincide": true
+    },
+    {
+      "libreria": "lightgbm",
+      "requerida": "4.7.0",
+      "instalada": "4.7.0",
+      "coincide": true
+    },
+    {
+      "libreria": "imbalanced-learn",
+      "requerida": "0.14.2",
+      "instalada": "0.14.2",
+      "coincide": true
+    },
+    {
+      "libreria": "shap",
+      "requerida": "0.54.1",
+      "instalada": "0.54.1",
+      "coincide": true
+    },
+    {
+      "libreria": "mlxtend",
+      "requerida": "0.25.0",
+      "instalada": "0.25.0",
+      "coincide": true
+    },
+    {
+      "libreria": "networkx",
+      "requerida": "3.7",
+      "instalada": "3.7",
+      "coincide": true
+    },
+    {
+      "libreria": "osmnx",
+      "requerida": "2.1.1",
+      "instalada": "2.1.1",
+      "coincide": true
+    },
+    {
+      "libreria": "folium",
+      "requerida": "0.20.0",
+      "instalada": "0.20.0",
+      "coincide": true
+    },
+    {
+      "libreria": "matplotlib",
+      "requerida": "3.11.2",
+      "instalada": "3.11.2",
+      "coincide": true
+    },
+    {
+      "libreria": "streamlit",
+      "requerida": "1.67.0",
+      "instalada": "1.67.0",
+      "coincide": true
+    },
+    {
+      "libreria": "streamlit-folium",
+      "requerida": "0.27.4",
+      "instalada": "0.27.4",
+      "coincide": true
+    },
+    {
+      "libreria": "psycopg",
+      "requerida": "3.3.8",
+      "instalada": "3.3.8",
+      "coincide": true
+    },
+    {
+      "libreria": "SQLAlchemy",
+      "requerida": "2.1.8",
+      "instalada": "2.1.8",
+      "coincide": true
+    },
+    {
+      "libreria": "jupyter",
+      "requerida": "1.1.1",
+      "instalada": "1.1.1",
+      "coincide": true
+    },
+    {
+      "libreria": "ipykernel",
+      "requerida": "7.4.0",
+      "instalada": "7.4.0",
+      "coincide": true
+    }
+  ]
+}

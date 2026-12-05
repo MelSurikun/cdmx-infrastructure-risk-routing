@@ -1,0 +1,10 @@
+# python src/diagramas_arquitectura.py (t36), Mac M4, 4 de diciembre de 2026
+
+Guardado docs/figuras/arquitectura_1_general.png y docs/diagramas/arquitectura_1_general.drawio
+Guardado docs/figuras/arquitectura_2_despliegue.png y docs/diagramas/arquitectura_2_despliegue.drawio
+Guardado docs/figuras/arquitectura_3_flujo_etl.png y docs/diagramas/arquitectura_3_flujo_etl.drawio
+Guardado docs/figuras/arquitectura_4_crisp_dm.png y docs/diagramas/arquitectura_4_crisp_dm.drawio
+Guardado docs/figuras/arquitectura_5_kdd.png y docs/diagramas/arquitectura_5_kdd.drawio
+Guardado docs/figuras/arquitectura_6_ml.png y docs/diagramas/arquitectura_6_ml.drawio
+Piezas con borde punteado (sin archivo todavía): app, niveles, clustering, apriori, tableau, shap, calibracion
+Revisión de acomodo: ningún texto se sale de su caja ni se encima.
