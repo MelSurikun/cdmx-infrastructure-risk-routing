@@ -115,3 +115,10 @@ resumen del proyecto y el diccionario de variables; el resumen cambió de nombre
 Se confirmó que no hay un conjunto abierto de alertas de Waze para la CDMX en 2023, así que queda como trabajo futuro.
 Se revisó el avance contra la Práctica 6 y se ordenaron las tareas que faltan por prioridad: t19, t24, t14 y luego el
 resto de minería.
+
+## 2026-12-05 · S5 tarea 36 y S6 tarea 37 · Ejecución en Windows · Melanie
+
+Se reprodujeron en la laptop con Windows (i3 de 2 núcleos) las salidas de Knox, modelos y ruteo, que no se suben al
+repo: Knox da la misma razón O/E de 1.15 y LightGBM la misma PR-AUC de 0.745 (diferencias en el cuarto decimal), en 22
+minutos; verificar_knox.py y verificar_ruteo.py terminan en OK. Se agregó la ficha de Windows (ficha_melanie) y la
+evidencia quedó en docs/evidencias/11_ejecucion_windows.txt.

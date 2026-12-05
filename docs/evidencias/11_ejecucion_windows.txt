@@ -1,0 +1,218 @@
+# Ejecución del proyecto en Windows (computadora de Melanie), 5 de diciembre de 2026
+
+Equipo: HP Pavilion x360 14-cd0xxx, Intel Core i3-8130U (2 núcleos físicos, 4 lógicos), 11.8 GB de RAM, Windows 11
+(10.0.26200), Python 3.12.10 en .venv, PostgreSQL 17.11; 26 de 26 librerías con la versión de requirements.txt.
+Ficha completa: docs/infraestructura/ficha_melanie.md (python src/ficha_infraestructura.py --equipo melanie).
+
+Se reprodujeron en Windows las salidas de t10, t17 y t21 que Santiago generó en su Mac (están en el .gitignore, así
+que cada computadora las genera). Mismo modelado.parquet en las dos computadoras.
+
+## Comparación con la corrida de la Mac (docs/evidencias/16_modelos.txt)
+
+| Resultado | Mac M4 (4 dic) | Windows i3 (5 dic) |
+| --- | --- | --- |
+| Knox O/E recta, <= 500 m, <= 72 h (IC 95%) | 1.15 (1.10 a 1.22) | 1.152 (1.096 a 1.216) |
+| Knox: radio y ventana para el ruteo | 500 m, 24 h | 500 m, 24 h |
+| verificar_knox.py | OK | VERIFICACION OK |
+| PR-AUC prueba, árbol (entropía) | 0.7229 | 0.7229 |
+| PR-AUC prueba, Random Forest | 0.7401 | 0.7401 |
+| PR-AUC prueba, LightGBM (mejor modelo) | 0.7446 | 0.7447 |
+| Recall alto + crítico, LightGBM | 0.4925 | 0.4926 |
+| PAI alto + crítico, LightGBM | 4.1649 | 4.1664 |
+| Línea base y regresión logística | 0.6978 y 0.6948 | 0.6978 y 0.6948 |
+| Tiempo de src/modelos.py | 1631 s (27 min) | 1325 s (22 min) |
+| verificar_ruteo.py | OK | TODO OK |
+
+Las diferencias en el cuarto decimal vienen de Random Forest y LightGBM, que reparten el trabajo entre hilos y
+procesadores distintos (Apple M4 contra Intel). El árbol, la línea base y la logística dan exactamente lo mismo.
+
+
+## python src/knox.py
+
+Encharcamientos con coordenada: 1,566; fallas secundarias con coordenada: 82,182
+Pares a <= 2,000 m en recta y en el mes +- 7 dias: 343,616
+  de ellos a <= 2,000 m sobre la red: 196,373 (57 s)
+999 permutaciones listas (84 s)
+
+Razon O/E acumulada despues del encharcamiento, desfase <= 72 h:
+metodo  distancia_m  observado  esperado  razon_oe  ic_inf  ic_sup  p_ajustado  robusto
+ recta          100        178   129.442     1.375   1.171   1.583       0.002    False
+ recta          250        715   620.167     1.153   1.063   1.249       0.006    False
+ recta          500       2443  2120.627     1.152   1.096   1.216       0.002     True
+ recta         1000       8705  7600.152     1.145   1.108   1.189       0.002     True
+ recta         2000      30440 26783.322     1.137   1.112   1.164       0.002     True
+   red          100         66    52.315     1.262   0.992   1.615       0.044    False
+   red          250        267   225.871     1.182   1.026   1.351       0.026    False
+   red          500        984   861.341     1.142   1.063   1.233       0.004     True
+   red         1000       4287  3784.255     1.133   1.091   1.185       0.002     True
+   red         2000      17796 15457.547     1.151   1.121   1.185       0.002     True
+
+veredicto_h1_500m_72h (500 m, 72 h):
+  H1: se sostiene
+  H2: no se distingue: el IC de la diferencia incluye 0
+  H3: compatible con encadenamiento: el exceso despues es mayor que antes
+
+veredicto_celda_ruteo (500 m, 24 h):
+  H1: se sostiene
+  H2: no se distingue: el IC de la diferencia incluye 0
+  H3: compatible con encadenamiento: el exceso despues es mayor que antes
+
+Parametros para el ruteo: radio 500 m, ventana 24 h
+  ventana: ultima banda de desfase de la primera racha con exceso robusto a <= 500 m; radio: mayor distancia con exceso acumulado por encima del de la banda de 1 a 2 km (IC95 > 1)
+  exceso local relativo a la banda de 1 a 2 km: {'desfase_h': 24, 'referencia': 'banda de 1,000 a 2,000 m', 'distancia_m': [100, 250, 500, 1000], 'razon_relativa': [1.48, 1.133, 1.145, 1.042], 'ic95_inf': [1.203, 0.986, 1.061, 0.993], 'ic95_sup': [1.791, 1.289, 1.248, 1.096]}
+Guardado data\processed\knox.csv, data\processed\knox_desglose.csv y data\processed\knox_parametros.json (91 s)
+
+real	1m35.558s
+
+## python src/verificar_knox.py
+
+observado recta despues <= 100 m <= 1 h: bruto 9, knox.csv 9
+observado recta despues <= 500 m <= 72 h: bruto 2443, knox.csv 2443
+observado recta antes <= 500 m <= 72 h: bruto 1803, knox.csv 1803
+observado recta despues <= 2000 m <= 168 h: bruto 63247, knox.csv 63247
+observado recta antes <= 250 m <= 24 h: bruto 207, knox.csv 207
+observado recta despues <= 1000 m <= 6 h: bruto 719, knox.csv 719
+esperado recta despues <= 500 m <= 72 h: bruto 2120.627, knox.csv 2120.627
+esperado recta despues <= 100 m <= 24 h: bruto 51.466, knox.csv 51.466
+bandas de distancia = diferencias de acumulados: True
+Benjamini-Hochberg igual a statsmodels en las 6 tablas: True
+sin interaccion: razon mediana 0.997; celdas significativas 0 de 50
+
+VERIFICACION OK
+
+real	0m19.141s
+
+## python src/modelos.py
+
+corte 2023-02-10: ok
+corte 2023-02-19: ok
+corte 2023-03-06: ok
+corte 2023-03-28: ok
+corte 2023-04-25: ok
+corte 2023-06-15: ok
+corte 2023-06-23: ok
+corte 2023-08-09: ok
+OK: 3 variables nuevas en 8 fechas de corte; ninguna usa fechas posteriores a t
+
+42 variables; entrenamiento 383,508 filas, de ellas 338,283 entran al ajuste; prueba 271,350
+  arbol_entropia {'max_depth': 6, 'min_samples_leaf': 100}: PR-AUC medio 0.7370 (11.1 s)
+  arbol_entropia {'max_depth': 6, 'min_samples_leaf': 500}: PR-AUC medio 0.7382 (11.7 s)
+  arbol_entropia {'max_depth': 8, 'min_samples_leaf': 100}: PR-AUC medio 0.7492 (11.8 s)
+  arbol_entropia {'max_depth': 8, 'min_samples_leaf': 500}: PR-AUC medio 0.7510 (14.2 s)
+  arbol_entropia {'max_depth': 10, 'min_samples_leaf': 100}: PR-AUC medio 0.7476 (14.2 s)
+  arbol_entropia {'max_depth': 10, 'min_samples_leaf': 500}: PR-AUC medio 0.7535 (12.0 s)
+  arbol_entropia {'max_depth': 12, 'min_samples_leaf': 100}: PR-AUC medio 0.7422 (15.2 s)
+  arbol_entropia {'max_depth': 12, 'min_samples_leaf': 500}: PR-AUC medio 0.7536 (13.1 s)
+  random_forest {'max_depth': None, 'min_samples_leaf': 20}: PR-AUC medio 0.7736 (93.0 s)
+  random_forest {'max_depth': None, 'min_samples_leaf': 100}: PR-AUC medio 0.7715 (83.2 s)
+  random_forest {'max_depth': 16, 'min_samples_leaf': 20}: PR-AUC medio 0.7730 (81.5 s)
+  random_forest {'max_depth': 16, 'min_samples_leaf': 100}: PR-AUC medio 0.7713 (64.2 s)
+  lightgbm {'min_child_samples': 50, 'n_estimators': 300, 'num_leaves': 15}: PR-AUC medio 0.7762 (28.6 s)
+  lightgbm {'min_child_samples': 50, 'n_estimators': 300, 'num_leaves': 31}: PR-AUC medio 0.7757 (32.8 s)
+  lightgbm {'min_child_samples': 50, 'n_estimators': 300, 'num_leaves': 63}: PR-AUC medio 0.7720 (39.2 s)
+  lightgbm {'min_child_samples': 50, 'n_estimators': 600, 'num_leaves': 15}: PR-AUC medio 0.7749 (45.1 s)
+  lightgbm {'min_child_samples': 50, 'n_estimators': 600, 'num_leaves': 31}: PR-AUC medio 0.7710 (60.3 s)
+  lightgbm {'min_child_samples': 50, 'n_estimators': 600, 'num_leaves': 63}: PR-AUC medio 0.7613 (61.8 s)
+  lightgbm {'min_child_samples': 200, 'n_estimators': 300, 'num_leaves': 15}: PR-AUC medio 0.7761 (37.3 s)
+  lightgbm {'min_child_samples': 200, 'n_estimators': 300, 'num_leaves': 31}: PR-AUC medio 0.7760 (33.0 s)
+  lightgbm {'min_child_samples': 200, 'n_estimators': 300, 'num_leaves': 63}: PR-AUC medio 0.7728 (41.9 s)
+  lightgbm {'min_child_samples': 200, 'n_estimators': 600, 'num_leaves': 15}: PR-AUC medio 0.7752 (47.5 s)
+  lightgbm {'min_child_samples': 200, 'n_estimators': 600, 'num_leaves': 31}: PR-AUC medio 0.7707 (58.5 s)
+  lightgbm {'min_child_samples': 200, 'n_estimators': 600, 'num_leaves': 63}: PR-AUC medio 0.7624 (72.5 s)
+  arbol_entropia: PR-AUC prueba 0.7229 (22 s)
+  random_forest: PR-AUC prueba 0.7401 (170 s)
+  lightgbm: PR-AUC prueba 0.7447 (60 s)
+  sensibilidad lightgbm_sin_tasa_hist: PR-AUC prueba 0.7433
+  sensibilidad lightgbm_con_mes: PR-AUC prueba 0.7436
+  sensibilidad lightgbm_con_abril: PR-AUC prueba 0.7476
+
+Mejor modelo (PR-AUC medio de la validacion temporal): lightgbm
+                      modelo  pr_auc  roc_auc  brier  recall_alto_critico  pai_alto_critico
+       linea_base_tasa_celda  0.6978   0.9097 0.1029               0.4642            3.8729
+regresion_logistica (C=0.01)  0.6948   0.9064 0.1069               0.4605            3.8465
+              arbol_entropia  0.7229   0.9154 0.1024               0.4835            4.0668
+               random_forest  0.7401   0.9186 0.1002               0.4895            4.1234
+                    lightgbm  0.7447   0.9200 0.0991               0.4926            4.1664
+
+Guardado data\processed\probabilidades_modelos.parquet, data\processed\cv_modelos.csv, data\processed\metricas_umbral.csv, modelos/ y filas en metricas_modelos.csv (1325 s)
+
+real	22m9.381s
+
+## python src/ruteo.py
+
+Red cargada: 125,039 nodos, 294,396 aristas; niveles: provisional: p_mejor de t17 con cortes de julio [0.246, 0.75, 0.894] (t19 pendiente); Knox: radio 500 m, ventana 24 h (40 s)
+Fecha de prueba: 2023-08-21 (124 encharcamientos)
+  seco: 4 rutas en 0.5 s
+  lluvia: 4 rutas en 0.4 s
+  encharcamiento: 4 rutas en 0.4 s
+     escenario  lambda  longitud_m  desvio_pct  exposicion  exposicion_escenario  exposicion_evitada_pct  metros_cerca_inundacion  cruza_bloqueo  encharcamientos_activos
+          seco     0.0     14578.9        0.00      0.7649                0.7649                    0.00                      0.0          False                        0
+          seco     0.5     15117.6        3.70      0.6212                0.6212                   15.79                      0.0          False                        0
+          seco     1.0     15117.6        3.70      0.6212                0.6212                   15.79                      0.0          False                        0
+          seco     2.0     15948.1        9.39      0.5558                0.5558                   20.51                      0.0          False                        0
+        lluvia     0.0     14578.9        0.00      0.7649                1.1673                    0.00                      0.0          False                        0
+        lluvia     0.5     15117.6        3.70      0.6212                0.9487                   15.73                      0.0          False                        0
+        lluvia     1.0     15117.6        3.70      0.6212                0.9487                   15.73                      0.0          False                        0
+        lluvia     2.0     15948.1        9.39      0.5558                0.8663                   18.82                      0.0          False                        0
+encharcamiento     0.0     14578.9        0.00      0.7649                1.1673                    0.00                      0.0          False                      124
+encharcamiento     0.5     14618.2        0.27      0.7246                1.1273                    3.17                      0.0          False                      124
+encharcamiento     1.0     14791.9        1.46      0.6909                1.0952                    4.80                      0.0          False                      124
+encharcamiento     2.0     14791.9        1.46      0.6909                1.0952                    4.80                      0.0          False                      124
+
+Rutas distintas con lambda = 1 entre los 3 escenarios: 2; criterio de hecho (la ruta cambia con el escenario): cumple
+Guardado data\processed\rutas_prueba.geojson (43 s)
+
+real	0m45.800s
+
+## python src/verificar_ruteo.py
+
+Red de ruteo.py: 125,039 nodos y 294,396 aristas; grafo de osmnx: 125,039 nodos y 294,396 aristas (54 s)
+  ok    ruteo.py carga todos los nodos y aristas del grafo
+
+8 pares al azar de 3 a 15 km; dia 2023-08-21
+  ok    par 16730->16076: largo 8,173.7 m = networkx 8,173.7 m; continua True
+  ok               costo lambda 1: 13,727.8 = networkx 13,727.8
+  ok    par 50202->116062: largo 17,896.3 m = networkx 17,896.3 m; continua True
+  ok               costo lambda 1: 21,535.6 = networkx 21,535.6
+  ok    par 43481->98535: largo 9,616.6 m = networkx 9,616.6 m; continua True
+  ok               costo lambda 1: 12,675.8 = networkx 12,675.8
+  ok    par 30962->83821: largo 16,528.3 m = networkx 16,528.3 m; continua True
+  ok               costo lambda 1: 23,949.8 = networkx 23,949.8
+  ok    par 117696->102123: largo 13,768.5 m = networkx 13,768.5 m; continua True
+  ok               costo lambda 1: 18,714.7 = networkx 18,714.7
+  ok    par 103014->60471: largo 10,569.7 m = networkx 10,569.7 m; continua True
+  ok               costo lambda 1: 13,641.7 = networkx 13,641.7
+  ok    par 90125->29421: largo 14,973.8 m = networkx 14,973.8 m; continua True
+  ok               costo lambda 1: 24,004.3 = networkx 24,004.3
+  ok    par 74025->100306: largo 6,584.3 m = networkx 6,584.3 m; continua True
+  ok               costo lambda 1: 11,229.6 = networkx 11,229.6
+
+GeoJSON de ruta() en los tres escenarios (Zocalo -> Ciudad Universitaria)
+  ok    seco: metros_por_nivel suma 15,117.6 = longitud 15,117.6
+  ok    seco: exposicion 0.6212, exposicion_escenario 0.6212
+  ok    seco: largo geodesico del LineString 15,081 m contra longitud_m 15,118 m
+  ok    lluvia: metros_por_nivel suma 15,117.6 = longitud 15,117.6
+  ok    lluvia: exposicion 0.6212, exposicion_escenario 0.9487
+  ok    lluvia: largo geodesico del LineString 15,081 m contra longitud_m 15,118 m
+  ok    encharcamiento: metros_por_nivel suma 14,792.0 = longitud 14,791.9
+  ok    encharcamiento: exposicion 0.6909, exposicion_escenario 1.0952
+  ok    encharcamiento: largo geodesico del LineString 14,752 m contra longitud_m 14,792 m
+
+Bloqueos del escenario de encharcamiento
+  ok    par 16730->16076: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 50202->116062: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 43481->98535: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 30962->83821: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 117696->102123: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 103014->60471: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 90125->29421: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 74025->100306: cruza bloqueo False; hay ruta sin bloqueos True
+
+Alerta de Waze (HAZARD_WEATHER_FLOOD) a la mitad de la ruta corta Zocalo -> CU
+  ok    la ruta corta cruza la zona bloqueada por la alerta (19 calles bloqueadas)
+  ok    lambda 0.0: con la alerta la ruta no cruza el bloqueo (14,730 m)
+  ok    lambda 1.0: con la alerta la ruta no cruza el bloqueo (15,353 m)
+
+TODO OK (61 s)
+
+real	1m8.503s

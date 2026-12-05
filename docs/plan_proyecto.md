@@ -70,7 +70,7 @@ Reglas del tablero:
 | 22 | Evaluación del ruteo | Santiago | `src/evaluar_ruteo.py`, `notebooks/08_ruteo.ipynb`: pares en días con encharcamiento; distancia extra contra riesgo evitado; % de rutas seguras que esquivan los encharcamientos reales de los días siguientes. Resultado (CE5 de la P01): con λ = 1, fijada de antemano, no se cumple; con λ = 2 sí (desvío mediano de 2.0%), elegida después de ver la evaluación, así que va como limitación. Las rutas no esquivan mejor los encharcamientos de los días siguientes (88.8% contra 89.7% de la ruta corta) porque no hay pronóstico de lluvia | Evaluación · §20 | 2026-12-04 |
 | 23 | Evaluación final del modelo | Juan | Métricas en prueba, sin abril, falsos negativos, desempeño por alcaldía; criterios cumplidos o no | Evaluación · §20 | |
 | 24 | App demo (front) | Melanie | `app/app.py`: mapa de niveles por fecha, escenario, ruta segura contra corta, pestaña de tipologías y de métricas; escenario simulado en el que el usuario marca encharcamientos en el mapa y la ruta se recalcula. Usa `cargar_red()` (con `st.cache_resource`), `ruta()` y `comparar()` de `src/ruteo.py`, con λ = 2 por omisión (t22). Hecho: corre con `streamlit run app/app.py` | Dashboard · §10 | |
-| 36 | Diagramas de arquitectura | Santiago | Arquitectura general (fuentes → ETL → PostgreSQL → estrella → lattice → ML → app), flujo ETL, CRISP-DM y KDD aplicados; ficha de infraestructura. Resultado: `src/diagramas_arquitectura.py`, `docs/arquitectura.md`, `docs/diagramas/` (6 diagramas, también en drawio) y `src/ficha_infraestructura.py` con fichas de macOS y Linux (Docker). Falta la ficha de Windows de Melanie (`--equipo melanie`); al final hay que volver a correr el script para que las piezas punteadas salgan continuas | §9 a §12, §16 | 2026-12-04 |
+| 36 | Diagramas de arquitectura | Santiago | Arquitectura general (fuentes → ETL → PostgreSQL → estrella → lattice → ML → app), flujo ETL, CRISP-DM y KDD aplicados; ficha de infraestructura. Resultado: `src/diagramas_arquitectura.py`, `docs/arquitectura.md`, `docs/diagramas/` (6 diagramas, también en drawio) y `src/ficha_infraestructura.py` con fichas de macOS y Linux (Docker). La ficha de Windows de Melanie (`ficha_melanie`) se agregó el 2026-12-05; al final hay que volver a correr el script para que las piezas punteadas salgan continuas | §9 a §12, §16 | 2026-12-04 |
 
 ## S6 · Cierre y entrega (Práctica 6)
 
@@ -80,7 +80,7 @@ Reglas del tablero:
 | 26 | Datos históricos + código fuente | Melanie | ZIP con scripts, SQL, notebooks ejecutados, README paso a paso y fuentes con SHA-256 | Entregable 3 | |
 | 27 | Presentación | Todos | 10 a 15 diapositivas con demo de la app | Entregable 4 | |
 | 28 | Hito: entrega final | Todos | Todo entregado | Hito | |
-| 37 | Carpeta de evidencias | Todos | `docs/evidencias/`: capturas de SQL, salidas, notebooks y app, nombradas por sección de la P6. Avance: §10, §11, §12 y §16 (Santiago) | Requisito de evidencia de la P6 | |
+| 37 | Carpeta de evidencias | Todos | `docs/evidencias/`: capturas de SQL, salidas, notebooks y app, nombradas por sección de la P6. Avance: §10, §11, §12 y §16 (Santiago); §11 en Windows con Knox, modelos y ruteo reproducidos (Melanie, 2026-12-05) | Requisito de evidencia de la P6 | |
 | 38 | Acta constitutiva final | Juan | Sección 4 de la P01 actualizada: objetivo v2, roles finales, plan real y riesgos | Entregable 2 | |
 | 39 | Video Pecha Kucha | Todos | MP4 de máximo 7 minutos con demo de la app | Entregable 5 | |
 

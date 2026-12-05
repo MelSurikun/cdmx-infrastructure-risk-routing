@@ -6,6 +6,9 @@ Proyecto semestral de Minería de Datos · Licenciatura en Ciencia de Datos · E
 **Profesor:** Roberto Eswart Zagal Flores
 **Metodología:** CRISP-DM, organizada en sprints semanales
 
+**Estado actual, cifras clave y qué sigue:** [ESTADO_DEL_PROYECTO.md](ESTADO_DEL_PROYECTO.md). Tablero de tareas:
+[docs/plan_proyecto.md](docs/plan_proyecto.md).
+
 ## Objetivo
 
 Construir un modelo de minería de datos que clasifique el riesgo de falla de infraestructura en cada

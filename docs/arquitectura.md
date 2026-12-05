@@ -79,22 +79,24 @@ abiertos y Overpass API de OpenStreetMap), el repositorio en GitHub y los report
 
 El proyecto corre en Windows (la computadora de Melanie, donde se armó), en macOS (la de Santiago) y en Linux
 (Debian 13 en un contenedor de Docker sobre la Mac). La ficha de cada computadora la genera
-`src/ficha_infraestructura.py`, que solo lee y no cambia nada; Melanie y Juan agregan la suya con `--equipo melanie`
-y `--equipo juan`.
+`src/ficha_infraestructura.py`, que solo lee y no cambia nada (`docs/infraestructura/`); Juan puede agregar la suya
+con `--equipo juan`.
 
 ### Hardware y sistema operativo
 
-| | macOS (`ficha_santiago.md`) | Linux (`ficha_linux_docker.md`) |
-| --- | --- | --- |
-| Equipo | MacBook Air | contenedor Docker en la misma Mac |
-| CPU | Apple M4 | la misma, vista como aarch64 |
-| Núcleos | 10 (4 de rendimiento y 6 de eficiencia) | 10 lógicos |
-| Memoria | 16 GB | 7.8 GB (lo que Docker le da a su máquina virtual) |
-| Almacenamiento | SSD de 228 GB | disco de la máquina virtual de Docker |
-| Sistema operativo | macOS 27.2.1 (arm64) | Debian GNU/Linux 13, kernel 6.12 |
+| | Windows (`ficha_melanie.md`) | macOS (`ficha_santiago.md`) | Linux (`ficha_linux_docker.md`) |
+| --- | --- | --- | --- |
+| Equipo | HP Pavilion x360 14-cd0xxx | MacBook Air | contenedor Docker en la misma Mac |
+| CPU | Intel Core i3-8130U a 2.2 GHz | Apple M4 | la misma, vista como aarch64 |
+| Núcleos | 2 físicos, 4 lógicos | 10 (4 de rendimiento y 6 de eficiencia) | 10 lógicos |
+| Memoria | 11.8 GB | 16 GB | 7.8 GB (lo que Docker le da a su máquina virtual) |
+| Almacenamiento | disco de 476 GB | SSD de 228 GB | disco de la máquina virtual de Docker |
+| Sistema operativo | Windows 11 (10.0.26200) | macOS 27.2.1 (arm64) | Debian GNU/Linux 13, kernel 6.12 |
 
-Para el proyecto alcanza con una computadora personal. Lo más pesado es `src/modelos.py`: la tabla de 654,858 filas por
-49 columnas transformadas ocupa unos 250 MB en memoria y la corrida completa tardó 27 minutos en la Mac. La base pesa
+Para el proyecto alcanza con una computadora personal, incluso una laptop con un i3 de 2 núcleos. Lo más pesado es
+`src/modelos.py`: la tabla de 654,858 filas por 49 columnas transformadas ocupa unos 250 MB en memoria y la corrida
+completa tardó 27 minutos en la Mac y 22 en la laptop con Windows, con las mismas métricas (diferencias en el cuarto
+decimal; ver `docs/evidencias/11_ejecucion_windows.txt`). La base pesa
 0.41 GB (`raw` 142 MB, `stg` 223 MB, `dw` 36 MB y `geo` 8 MB) y en disco hay 176 MB de CSV crudos y 265 MB en
 `data/processed/`.
 
@@ -102,12 +104,12 @@ Para el proyecto alcanza con una computadora personal. Lo más pesado es `src/mo
 
 | Pieza | Versión | Para qué |
 | --- | --- | --- |
-| PostgreSQL | 17 en Windows (README), 18.1 en la Mac | base `cdmx_riesgo`: `raw`, `stg`, `geo` y `dw` |
+| PostgreSQL | 17.11 en Windows, 18.1 en la Mac | base `cdmx_riesgo`: `raw`, `stg`, `geo` y `dw` |
 | Python | 3.12 en un entorno virtual (`.venv`) | ETL en Python, variables, modelos, Knox, ruteo, notebooks y app |
 | Spark | 4.3 (pyspark en modo local) con Java 21 | equivalencia del pipeline de transformación con Spark ML (t35) |
 | JupyterLab e ipykernel | 4.6 y 7.4 | notebooks 01 a 08 |
 | Streamlit | 1.67 | app demo (t24) |
-| Tableau Desktop | 2026.2 en la Mac | exploración de los cubos (CSV de `data/processed/olap/`) |
+| Tableau Desktop | 2026.2 en la Mac; instalado en Windows | exploración de los cubos (CSV de `data/processed/olap/`) |
 | pgAdmin 4 | el que trae el instalador de PostgreSQL | revisar tablas a mano (opcional) |
 
 El enunciado menciona DBeaver y Metabase. No se usaron: las consultas del proyecto viven en `sql/` y se corren con
@@ -119,8 +121,8 @@ proyecto creciera a varios años o a toda la zona metropolitana, ese es el camin
 
 ### Librerías
 
-Las versiones están fijas en `requirements.txt` (26 paquetes). En la Mac y en el contenedor de Linux están
-instaladas exactamente esas: la ficha lo revisa paquete por paquete (26 de 26).
+Las versiones están fijas en `requirements.txt` (26 paquetes). En Windows, en la Mac y en el contenedor de Linux
+están instaladas exactamente esas: la ficha lo revisa paquete por paquete (26 de 26 en las tres).
 
 | Librería | Versión | Uso principal |
 | --- | --- | --- |
