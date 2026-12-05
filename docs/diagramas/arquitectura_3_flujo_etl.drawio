@@ -1,0 +1,151 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="arquitectura_3_flujo_etl" id="arquitectura_3_flujo_etl">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" page="1" pageWidth="1300" pageHeight="912" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;raw: 313,756 + 569,362 filas&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f3f3f3;strokeColor=#9c9c9c;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40.0" y="112.0" width="264.5" height="52.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;&lt;span style=&quot;font-size:17px;color:#191919;&quot;&gt;1  Extracción&lt;/span&gt;&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#e8f1fc;strokeColor=#257de0;strokeWidth=1.6;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="30.0" y="192.0" width="284.5" height="496.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;span style=&quot;font-size:11px;color:#666666;font-family:Courier New;&quot;&gt;descargar_capas.py&lt;br&gt;sql/01_crear_tablas.sql&lt;br&gt;sql/02_cargar_datos.sql&lt;br&gt;grafo_vial.py&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9db9e0;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="42.0" y="232.0" width="260.5" height="80.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Qué hace&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• Baja las capas del portal y anota&lt;br&gt;  URL, fecha y huella SHA-256&lt;br&gt;• Copia los dos CSV tal cual al&lt;br&gt;  esquema raw (NA → NULL)&lt;br&gt;• Baja la red vial de OSM con&lt;br&gt;  osmnx y deja la componente&lt;br&gt;  fuertemente conexa&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9db9e0;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="42.0" y="324.0" width="260.5" height="216.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Ejemplo&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#666666;font-family:Courier New;&quot;&gt;\copy raw.reportes_agua&lt;br&gt;  FROM 'ReportesAgua20222024.csv'&lt;br&gt;  WITH (FORMAT csv, HEADER true,&lt;br&gt;        NULL 'NA')&lt;br&gt;→ COPY 313756&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fffbea;strokeColor=#f2a600;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="42.0" y="552.0" width="260.5" height="122.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Validación&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;sql/03_verificacion.sql: conteos,&lt;br&gt;fechas, nulos y 153 puntos&lt;br&gt;fuera del rectángulo de la CDMX&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#eef9f5;strokeColor=#00b894;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40.0" y="728.0" width="264.5" height="92.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;stg: 2023, con banderas de calidad&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f3f3f3;strokeColor=#9c9c9c;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="358.5" y="112.0" width="264.5" height="52.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="&lt;b&gt;&lt;span style=&quot;font-size:17px;color:#191919;&quot;&gt;2  Limpieza&lt;/span&gt;&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#e8f1fc;strokeColor=#257de0;strokeWidth=1.6;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="348.5" y="192.0" width="284.5" height="496.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" value="&lt;span style=&quot;font-size:11px;color:#666666;font-family:Courier New;&quot;&gt;sql/04_staging.sql&lt;br&gt;sql/07_calidad.sql&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9db9e0;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="360.5" y="232.0" width="260.5" height="80.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Qué hace&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• Tipos de dato y solo 2023&lt;br&gt;• Filas repetidas: se marcan,&lt;br&gt;  no se borran: 39 en 2023&lt;br&gt;  (12,729 de 2022 a 2024)&lt;br&gt;• Hueco de abril marcado: 13&lt;br&gt;  reportes del 12 al 30 (6,174 en&lt;br&gt;  las mismas fechas de marzo)&lt;br&gt;• Coordenada válida: dentro de&lt;br&gt;  la CDMX y distinta de 0&lt;br&gt;• Edad fuera de 10 a 110 → NULL&lt;br&gt;• Reglas entre atributos y&lt;br&gt;  atípicos en stg.v_anomalias&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9db9e0;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="360.5" y="324.0" width="260.5" height="216.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Ejemplo&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#666666;font-family:Courier New;&quot;&gt;id_stg 928 = id_stg 927&lt;br&gt;(R-20230103-0102, Fuga)&lt;br&gt;→ fila_repetida = true&lt;br&gt;&lt;br&gt;id_stg 41368 · 2023-04-13&lt;br&gt;→ hueco_abril = true&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fffbea;strokeColor=#f2a600;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="360.5" y="552.0" width="260.5" height="122.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Validación&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;sql/05_conteos_p1.sql: las 18&lt;br&gt;cifras de la P1 dicen «coincide»&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#eef9f5;strokeColor=#00b894;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="358.5" y="728.0" width="264.5" height="92.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" value="&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;hechos_evento: 223,353 eventos&lt;br&gt;(98.16% con celda H3)&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f3f3f3;strokeColor=#9c9c9c;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="677.0" y="112.0" width="264.5" height="52.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" value="&lt;b&gt;&lt;span style=&quot;font-size:17px;color:#191919;&quot;&gt;3  Transformación&lt;/span&gt;&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#e8f1fc;strokeColor=#257de0;strokeWidth=1.6;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="667.0" y="192.0" width="284.5" height="496.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" value="&lt;span style=&quot;font-size:11px;color:#666666;font-family:Courier New;&quot;&gt;capas.py · hechos_evento.py&lt;br&gt;malla_h3.py · variables.py&lt;br&gt;modelado.py&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9db9e0;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="679.0" y="232.0" width="260.5" height="80.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Qué hace&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• Tipo original → 8 familias&lt;br&gt;  (stg.mapa_familia)&lt;br&gt;• fecha + hora → fecha_hora&lt;br&gt;• Nivel de ubicación 1 a 4; sin&lt;br&gt;  coordenada, el punto del CP&lt;br&gt;• Punto → alcaldía, colonia,&lt;br&gt;  AGEB, CP y celda H3 (res 8)&lt;br&gt;• Contexto por celda (Censo, IDS,&lt;br&gt;  Atlas, vialidad) y ventanas&lt;br&gt;  que solo usan días ≤ t&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9db9e0;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="679.0" y="324.0" width="260.5" height="216.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Ejemplo&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#666666;font-family:Courier New;&quot;&gt;SACMEX 65623 · Hundimiento&lt;br&gt;2023-07-10 13:43:40&lt;br&gt;(19.3601, -99.1308)&lt;br&gt;→ socavon · nivel 1&lt;br&gt;→ Iztapalapa&lt;br&gt;→ celda 8849958587fffff&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fffbea;strokeColor=#f2a600;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="679.0" y="552.0" width="260.5" height="122.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Validación&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;98.16% de eventos con celda;&lt;br&gt;validar_fuga.py: en 8 cortes&lt;br&gt;ninguna variable usa el futuro&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#eef9f5;strokeColor=#00b894;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="677.0" y="728.0" width="264.5" height="92.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;dw: 223,353 hechos · 8 cubos&lt;br&gt;modelado: 654,858 celda-día&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f3f3f3;strokeColor=#9c9c9c;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="995.5" y="112.0" width="264.5" height="52.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="&lt;b&gt;&lt;span style=&quot;font-size:17px;color:#191919;&quot;&gt;4  Carga&lt;/span&gt;&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#e8f1fc;strokeColor=#257de0;strokeWidth=1.6;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="985.5" y="192.0" width="284.5" height="496.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="&lt;span style=&quot;font-size:11px;color:#666666;font-family:Courier New;&quot;&gt;bd.copiar (COPY FROM STDIN)&lt;br&gt;capas.a_postgres (to_sql)&lt;br&gt;sql/08_modelo_estrella.sql&lt;br&gt;sql/09_cubos_olap.sql&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9db9e0;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="997.5" y="232.0" width="260.5" height="80.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Qué hace&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• stg.hechos_evento y geo.* se&lt;br&gt;  cargan desde Python&lt;br&gt;• Dimensiones con llave&lt;br&gt;  sustituta y miembro -1&lt;br&gt;• Hechos con sus 7 llaves&lt;br&gt;• 8 vistas materializadas&lt;br&gt;• parquet para los modelos&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9db9e0;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="997.5" y="324.0" width="260.5" height="216.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Ejemplo&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:11px;color:#666666;font-family:Courier New;&quot;&gt;evento 118196&lt;br&gt;→ id_tiempo 20230710&lt;br&gt;→ id_hora 13 · id_celda 634&lt;br&gt;→ id_familia 8 (socavon)&lt;br&gt;→ dw.hechos_evento&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#fffbea;strokeColor=#f2a600;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="997.5" y="552.0" width="260.5" height="122.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="&lt;b&gt;&lt;span style=&quot;font-size:13px;color:#191919;&quot;&gt;Validación&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;stg = dw = v_hechos: 223,353&lt;br&gt;filas; cada cuboide suma&lt;br&gt;los mismos 223,353 eventos&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#eef9f5;strokeColor=#00b894;strokeWidth=1.3;fontFamily=Arial;fontColor=#191919;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="995.5" y="728.0" width="264.5" height="92.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#00b894;strokeWidth=1.4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="172.2" y="688.0" as="sourcePoint" />
+            <mxPoint x="172.2" y="728.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c27" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#00b894;strokeWidth=1.4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="490.8" y="688.0" as="sourcePoint" />
+            <mxPoint x="490.8" y="728.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c28" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#00b894;strokeWidth=1.4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="809.2" y="688.0" as="sourcePoint" />
+            <mxPoint x="809.2" y="728.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c29" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#00b894;strokeWidth=1.4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1127.8" y="688.0" as="sourcePoint" />
+            <mxPoint x="1127.8" y="728.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c30" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#444444;strokeWidth=2.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="314.5" y="432.0" as="sourcePoint" />
+            <mxPoint x="348.5" y="432.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c31" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#5c5c5c;strokeWidth=1.4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="304.5" y="138.0" as="sourcePoint" />
+            <mxPoint x="358.5" y="138.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c32" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#444444;strokeWidth=2.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="633.0" y="432.0" as="sourcePoint" />
+            <mxPoint x="667.0" y="432.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c33" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#5c5c5c;strokeWidth=1.4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="623.0" y="138.0" as="sourcePoint" />
+            <mxPoint x="677.0" y="138.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c34" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#444444;strokeWidth=2.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="951.5" y="432.0" as="sourcePoint" />
+            <mxPoint x="985.5" y="432.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c35" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#5c5c5c;strokeWidth=1.4;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="941.5" y="138.0" as="sourcePoint" />
+            <mxPoint x="995.5" y="138.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c36" value="&lt;b&gt;&lt;span style=&quot;font-size:22px;color:#191919;&quot;&gt;Flujo ETL: de los CSV del portal a la estrella, los cubos y la tabla de modelado&lt;/span&gt;&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="26.0" y="24.5" width="809.0" height="24.9" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" value="&lt;span style=&quot;font-size:15px;color:#666666;&quot;&gt;Cuatro etapas en orden; abajo, la validación que cierra cada una. Los ejemplos son registros reales de 2023.&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="26.0" y="56.6" width="713.0" height="18.1" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" value="&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;Orquestación: src/actualizar_cubos.py corre los pasos en orden (capas, grafo si falta, hechos, malla, calidad, estrella, cubos, lattice, modelado y prueba de fuga).&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;En la computadora de prueba la cadena completa tardó 108 s sin volver a bajar el grafo; con --solo-cubos solo refresca las vistas materializadas y exporta los CSV.&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="26.0" y="847.4" width="891.9" height="34.5" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

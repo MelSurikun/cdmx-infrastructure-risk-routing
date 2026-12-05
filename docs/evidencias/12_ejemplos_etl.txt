@@ -1,0 +1,99 @@
+SELECT 'raw.reportes_agua' AS tabla, COUNT(*) AS filas FROM raw.reportes_agua
+UNION ALL
+SELECT 'raw.solicitudes_0311', COUNT(*) FROM raw.solicitudes_0311
+ORDER BY 1;
+        tabla         | filas  
+----------------------+--------
+ raw.reportes_agua    | 313756
+ raw.solicitudes_0311 | 569362
+(2 rows)
+
+SELECT id_stg, id_reporte, fecha_reporte, hora_reporte, reporte, fila_repetida
+FROM stg.reportes_agua
+WHERE id_stg IN (927, 928)
+ORDER BY id_stg;
+ id_stg |   id_reporte    | fecha_reporte | hora_reporte | reporte | fila_repetida 
+--------+-----------------+---------------+--------------+---------+---------------
+    927 | R-20230103-0102 | 2023-01-03    | 09:12:15     | Fuga    | f
+    928 | R-20230103-0102 | 2023-01-03    | 09:12:15     | Fuga    | t
+(2 rows)
+
+WITH numeradas AS (
+    SELECT r.fecha_reporte,
+           ROW_NUMBER() OVER (
+               PARTITION BY folio_incidente, fecha_registro_incidente, id_reporte, fecha_reporte,
+                            hora_reporte, clasificacion, reporte, medio_recepcion,
+                            alcaldia_catalogo, colonia_catalogo, longitud, latitud
+               ORDER BY id_reporte) AS n_copia
+    FROM raw.reportes_agua r
+)
+SELECT EXTRACT(YEAR FROM fecha_reporte)::INT AS anio,
+       COUNT(*) FILTER (WHERE n_copia > 1) AS repetidas,
+       COUNT(*) AS filas
+FROM numeradas
+GROUP BY 1
+ORDER BY 1;
+ anio | repetidas | filas  
+------+-----------+--------
+ 2022 |     12690 | 165018
+ 2023 |        39 | 130878
+ 2024 |         0 |  17860
+(3 rows)
+
+SELECT 'del 12 al 30 de marzo' AS periodo, COUNT(*) AS reportes
+FROM stg.reportes_agua WHERE fecha_reporte BETWEEN DATE '2023-03-12' AND DATE '2023-03-30'
+UNION ALL
+SELECT 'del 12 al 30 de abril', COUNT(*)
+FROM stg.reportes_agua WHERE fecha_reporte BETWEEN DATE '2023-04-12' AND DATE '2023-04-30'
+ORDER BY 1 DESC;
+        periodo        | reportes 
+-----------------------+----------
+ del 12 al 30 de marzo |     6174
+ del 12 al 30 de abril |       13
+(2 rows)
+
+Expanded display is on.
+SELECT id_evento, fuente, id_origen, tipo_original, familia, fecha_hora,
+       ROUND(lat::NUMERIC, 4) AS lat, ROUND(lon::NUMERIC, 4) AS lon, nivel_ubicacion, alcaldia, celda_h3
+FROM stg.hechos_evento
+WHERE id_evento = 118196;
+-[ RECORD 1 ]---+--------------------
+id_evento       | 118196
+fuente          | sacmex
+id_origen       | 65623
+tipo_original   | Hundimiento
+familia         | socavon
+fecha_hora      | 2023-07-10 13:43:40
+lat             | 19.3601
+lon             | -99.1308
+nivel_ubicacion | 1
+alcaldia        | Iztapalapa
+celda_h3        | 8849958587fffff
+
+Expanded display is off.
+SELECT COUNT(*) AS eventos,
+       ROUND(100.0 * AVG((celda_h3 IS NOT NULL)::INT), 2) AS pct_con_celda
+FROM stg.hechos_evento;
+ eventos | pct_con_celda 
+---------+---------------
+  223353 |         98.16
+(1 row)
+
+SELECT h.id_evento, h.id_tiempo, h.id_hora, h.id_celda, c.celda_h3, h.id_familia, f.familia
+FROM dw.hechos_evento h
+JOIN dw.dim_familia f USING (id_familia)
+JOIN dw.dim_celda c USING (id_celda)
+WHERE h.id_evento = 118196;
+ id_evento | id_tiempo | id_hora | id_celda |    celda_h3     | id_familia | familia 
+-----------+-----------+---------+----------+-----------------+------------+---------
+    118196 |  20230710 |      13 |      634 | 8849958587fffff |          8 | socavon
+(1 row)
+
+SELECT (SELECT COUNT(*) FROM stg.hechos_evento) AS stg_hechos_evento,
+       (SELECT COUNT(*) FROM dw.hechos_evento)  AS dw_hechos_evento,
+       (SELECT COUNT(*) FROM dw.v_hechos)       AS dw_v_hechos;
+ stg_hechos_evento | dw_hechos_evento | dw_v_hechos 
+-------------------+------------------+-------------
+            223353 |           223353 |      223353
+(1 row)
+

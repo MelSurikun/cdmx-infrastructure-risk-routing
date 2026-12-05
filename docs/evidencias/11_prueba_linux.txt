@@ -1,0 +1,216 @@
+
+=================== sistema
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+Linux 6.12.76-linuxkit aarch64
+Python 3.12.16
+procesadores: 10
+2026-12-05 02:10 UTC
+
+=================== apt-get install libgomp1 (OpenMP; LightGBM lo necesita en Linux)
+exit=0 en 3 s
+
+=================== copia del repositorio (sin .venv, .git, data/raw ni la cache de osmnx)
+225M
+
+=================== pip install -r requirements.txt
+exit=0 en 40 s
+
+=================== python src/verificar_entorno.py
+Python 3.12.16
+
+  OK     pandas               3.1.1
+  OK     numpy                2.5.4
+  OK     pyarrow              26.0.1
+  OK     geopandas            1.2.0
+  OK     shapely              2.2.0
+  OK     pyproj               3.8.0
+  OK     pyogrio              0.13.0
+  OK     h3                   4.5.0
+  OK     scipy                1.18.1
+  OK     statsmodels          0.15.0
+  OK     scikit-learn         1.9.1
+  OK     lightgbm             4.7.0
+  OK     imbalanced-learn     0.14.2
+  OK     shap                 0.54.1
+  OK     mlxtend              0.25.0
+  OK     networkx             3.7
+  OK     osmnx                2.1.1
+  OK     folium               0.20.0
+  OK     matplotlib           3.11.2
+  OK     streamlit            1.67.0
+  OK     streamlit-folium     0.27.4
+  OK     psycopg              3.3.8
+  OK     sqlalchemy           2.1.8
+  OK     ipykernel            7.4.0
+
+Entorno listo: 24 librerias importadas sin errores.
+exit=0
+
+=================== python src/ficha_infraestructura.py --equipo linux_docker (base de la computadora por host.docker.internal)
+# Ficha de infraestructura · linux_docker
+
+Generada con `python src/ficha_infraestructura.py --equipo linux_docker` el 2026-12-05 02:11. Solo lee: no cambia nada del proyecto.
+
+## Hardware y sistema operativo
+
+| Componente | Valor |
+| --- | --- |
+| Equipo | contenedor Docker |
+| CPU | aarch64 (el sistema no reporta el modelo) |
+| Núcleos | 10 lógicos |
+| Memoria | 7.8 GB |
+| Almacenamiento | 223.6 GB en el disco del repositorio (207.0 GB libres) |
+| Sistema operativo | Debian GNU/Linux 13 (trixie), kernel 6.12.76-linuxkit (contenedor Docker) (aarch64) |
+
+## Software
+
+| Pieza | Versión o estado | Para qué se usa |
+| --- | --- | --- |
+| Python | 3.12.16 | ETL en Python, variables, modelos, Knox, ruteo y notebooks |
+| PostgreSQL (servidor) | 18.1 | base cdmx_riesgo, puerto 5434 |
+| psql (cliente) | no disponible | corre sql/01 a sql/09 |
+| Java | no disponible | solo para Spark |
+| Spark (pyspark, modo local) | no disponible | equivalencia del pipeline con Spark ML (t35) |
+| JupyterLab · ipykernel | 4.6.7 · 7.4.0 | notebooks 01 a 08 |
+| Streamlit | 1.67.0 | app demo (t24) |
+| Git | no disponible | control de versiones (GitHub) |
+| pgAdmin 4 | no instalado | revisar tablas y planes de consulta a mano (opcional) |
+| DBeaver | no instalado | cliente SQL (opcional; las consultas del proyecto corren con psql) |
+| Metabase | no instalado | no se usa: el tablero del proyecto es la app de Streamlit |
+| Tableau Desktop | no instalado | exploración de los cubos (CSV de data/processed/olap/) |
+
+## Base cdmx_riesgo
+
+Tamaño total: 0.41 GB.
+
+| Esquema | Tablas | Vistas | Vistas materializadas | Tamaño |
+| --- | --- | --- | --- | --- |
+| dw | 8 | 1 | 8 | 36 MB |
+| geo | 5 | 0 | 0 | 8 MB |
+| raw | 2 | 0 | 0 | 142 MB |
+| stg | 4 | 2 | 0 | 223 MB |
+
+| Tabla | Filas |
+| --- | --- |
+| raw.reportes_agua | 313,756 |
+| raw.solicitudes_0311 | 569,362 |
+| stg.hechos_evento | 223,353 |
+| geo.celdas_h3 | 1,809 |
+| dw.hechos_evento | 223,353 |
+
+## Datos en disco
+
+| Carpeta | Tamaño | Archivos |
+| --- | --- | --- |
+| data/processed | 211 MB | 39 |
+
+## Librerías de requirements.txt
+
+26 de 26 con la versión exacta de requirements.txt.
+
+| Librería | Versión |
+| --- | --- |
+| pandas | 3.1.1 |
+| numpy | 2.5.4 |
+| pyarrow | 26.0.1 |
+| requests | 2.34.2 |
+| geopandas | 1.2.0 |
+| shapely | 2.2.0 |
+| pyproj | 3.8.0 |
+| pyogrio | 0.13.0 |
+| h3 | 4.5.0 |
+| scipy | 1.18.1 |
+| statsmodels | 0.15.0 |
+| scikit-learn | 1.9.1 |
+| lightgbm | 4.7.0 |
+| imbalanced-learn | 0.14.2 |
+| shap | 0.54.1 |
+| mlxtend | 0.25.0 |
+| networkx | 3.7 |
+| osmnx | 2.1.1 |
+| folium | 0.20.0 |
+| matplotlib | 3.11.2 |
+| streamlit | 1.67.0 |
+| streamlit-folium | 0.27.4 |
+| psycopg | 3.3.8 |
+| SQLAlchemy | 2.1.8 |
+| jupyter | 1.1.1 |
+| ipykernel | 7.4.0 |
+
+exit=0
+
+=================== modelos ajustados en la Mac, cargados en Linux
+tabla de prueba: 271,350 filas y 42 variables (0 s)
+arbol_entropia: diferencia máxima con lo guardado 0.0e+00 (0 s)
+random_forest: diferencia máxima con lo guardado 4.4e-16 (1 s)
+lightgbm: diferencia máxima con lo guardado 2.2e-16 (0 s)
+exit=0
+
+=================== python src/verificar_ruteo.py
+Red de ruteo.py: 125,039 nodos y 294,396 aristas; grafo de osmnx: 125,039 nodos y 294,396 aristas (20 s)
+  ok    ruteo.py carga todos los nodos y aristas del grafo
+
+8 pares al azar de 3 a 15 km; dia 2023-08-21
+  ok    par 16730->16076: largo 8,173.7 m = networkx 8,173.7 m; continua True
+  ok               costo lambda 1: 13,727.8 = networkx 13,727.8
+  ok    par 50202->116062: largo 17,896.3 m = networkx 17,896.3 m; continua True
+  ok               costo lambda 1: 21,882.9 = networkx 21,882.9
+  ok    par 43481->98535: largo 9,616.6 m = networkx 9,616.6 m; continua True
+  ok               costo lambda 1: 12,675.8 = networkx 12,675.8
+  ok    par 30962->83821: largo 16,528.3 m = networkx 16,528.3 m; continua True
+  ok               costo lambda 1: 23,949.8 = networkx 23,949.8
+  ok    par 117696->102123: largo 13,768.5 m = networkx 13,768.5 m; continua True
+  ok               costo lambda 1: 18,714.7 = networkx 18,714.7
+  ok    par 103014->60471: largo 10,569.7 m = networkx 10,569.7 m; continua True
+  ok               costo lambda 1: 13,641.7 = networkx 13,641.7
+  ok    par 90125->29421: largo 14,973.8 m = networkx 14,973.8 m; continua True
+  ok               costo lambda 1: 24,004.3 = networkx 24,004.3
+  ok    par 74025->100306: largo 6,584.3 m = networkx 6,584.3 m; continua True
+  ok               costo lambda 1: 11,229.6 = networkx 11,229.6
+
+GeoJSON de ruta() en los tres escenarios (Zocalo -> Ciudad Universitaria)
+  ok    seco: metros_por_nivel suma 15,117.6 = longitud 15,117.6
+  ok    seco: exposicion 0.6080, exposicion_escenario 0.6080
+  ok    seco: largo geodesico del LineString 15,081 m contra longitud_m 15,118 m
+  ok    lluvia: metros_por_nivel suma 15,117.6 = longitud 15,117.6
+  ok    lluvia: exposicion 0.6080, exposicion_escenario 0.9355
+  ok    lluvia: largo geodesico del LineString 15,081 m contra longitud_m 15,118 m
+  ok    encharcamiento: metros_por_nivel suma 14,791.9 = longitud 14,791.9
+  ok    encharcamiento: exposicion 0.6776, exposicion_escenario 1.0820
+  ok    encharcamiento: largo geodesico del LineString 14,752 m contra longitud_m 14,792 m
+
+Bloqueos del escenario de encharcamiento
+  ok    par 16730->16076: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 50202->116062: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 43481->98535: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 30962->83821: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 117696->102123: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 103014->60471: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 90125->29421: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 74025->100306: cruza bloqueo False; hay ruta sin bloqueos True
+
+Alerta de Waze (HAZARD_WEATHER_FLOOD) a la mitad de la ruta corta Zocalo -> CU
+  ok    la ruta corta cruza la zona bloqueada por la alerta (19 calles bloqueadas)
+  ok    lambda 0.0: con la alerta la ruta no cruza el bloqueo (14,730 m)
+  ok    lambda 1.0: con la alerta la ruta no cruza el bloqueo (15,350 m)
+
+TODO OK (23 s)
+exit=0 en 26 s
+
+=================== python src/verificar_knox.py
+observado recta despues <= 100 m <= 1 h: bruto 9, knox.csv 9
+observado recta despues <= 500 m <= 72 h: bruto 2443, knox.csv 2443
+observado recta antes <= 500 m <= 72 h: bruto 1803, knox.csv 1803
+observado recta despues <= 2000 m <= 168 h: bruto 63247, knox.csv 63247
+observado recta antes <= 250 m <= 24 h: bruto 207, knox.csv 207
+observado recta despues <= 1000 m <= 6 h: bruto 719, knox.csv 719
+esperado recta despues <= 500 m <= 72 h: bruto 2120.627, knox.csv 2120.627
+esperado recta despues <= 100 m <= 24 h: bruto 51.466, knox.csv 51.466
+bandas de distancia = diferencias de acumulados: True
+Benjamini-Hochberg igual a statsmodels en las 6 tablas: True
+sin interaccion: razon mediana 0.997; celdas significativas 0 de 50
+
+VERIFICACION OK
+exit=0 en 3 s
+
+=================== fin

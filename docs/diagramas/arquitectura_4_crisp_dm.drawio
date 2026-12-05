@@ -1,0 +1,129 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="arquitectura_4_crisp_dm" id="arquitectura_4_crisp_dm">
+    <mxGraphModel dx="0" dy="0" grid="1" gridSize="10" page="1" pageWidth="1300" pageHeight="790" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" value="&lt;b&gt;&lt;span style=&quot;font-size:16px;color:#191919;&quot;&gt;1  Comprensión del negocio&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;b&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;Sprint S1&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• Pregunta: qué zonas tendrán una falla en&lt;br&gt;  las próximas 72 h y cómo rodearlas&lt;br&gt;• Objetivo v2: clasificar el riesgo en 4&lt;br&gt;  niveles y usarlo como peso del ruteo&lt;br&gt;• Éxito: superar a la línea base en PR-AUC;&lt;br&gt;  CE5 del acta de la P1 para el ruteo&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#257de0;strokeWidth=1.8;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="60.0" y="120.0" width="400.0" height="150.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" value="&lt;b&gt;&lt;span style=&quot;font-size:16px;color:#191919;&quot;&gt;2  Comprensión de los datos&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;b&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;Sprint S1 y S2&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• SACMEX 2022 a 2024 y *0311 2023:&lt;br&gt;  883,118 filas, más capas y red vial&lt;br&gt;• EDA espacio-temporal y calidad&lt;br&gt;  (01_eda, sql/07_calidad.sql)&lt;br&gt;• Hallazgos: hueco de abril; 60% del&lt;br&gt;  *0311 sin coordenada útil&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#257de0;strokeWidth=1.8;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="840.0" y="120.0" width="400.0" height="150.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" value="&lt;b&gt;&lt;span style=&quot;font-size:16px;color:#191919;&quot;&gt;3  Preparación de los datos&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;b&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;Sprint S1 a S3&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• Staging, capas, malla H3 res 8 y tabla&lt;br&gt;  integrada de 223,353 eventos&lt;br&gt;• Estrella, lattice y 8 cubos OLAP&lt;br&gt;• Tabla celda × día: 654,858 filas&lt;br&gt;  y 40 variables sin fuga&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#257de0;strokeWidth=1.8;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="840.0" y="340.0" width="400.0" height="150.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" value="&lt;b&gt;&lt;span style=&quot;font-size:16px;color:#191919;&quot;&gt;4  Modelado&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;b&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;Sprint S3 a S5&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• Clasificación: línea base, logística,&lt;br&gt;  árbol, Random Forest y LightGBM&lt;br&gt;• Knox, sesgo de reporte, clustering&lt;br&gt;  y reglas de asociación&lt;br&gt;• Ruteo con el riesgo como costo&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#00b894;strokeWidth=1.8;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="840.0" y="560.0" width="400.0" height="150.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" value="&lt;b&gt;&lt;span style=&quot;font-size:16px;color:#191919;&quot;&gt;5  Evaluación&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;b&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;Sprint S4 y S5&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• Partición temporal: ene a jul / ago a dic&lt;br&gt;• PR-AUC 0.745 contra 0.698 de la&lt;br&gt;  línea base; niveles monótonos&lt;br&gt;• Ruteo: el CE5 se cumple con λ = 2&lt;br&gt;• Bootstrap por días e IC 95%&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#00b894;strokeWidth=1.8;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="60.0" y="560.0" width="400.0" height="150.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" value="&lt;b&gt;&lt;span style=&quot;font-size:16px;color:#191919;&quot;&gt;6  Despliegue (propuesto)&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;b&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;Sprint S5 y S6&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;• App en Streamlit: niveles por fecha&lt;br&gt;  y escenario, ruta segura contra corta&lt;br&gt;• actualizar_cubos.py rehace todo con&lt;br&gt;  un nuevo corte del portal&lt;br&gt;• Eventos externos con el formato&lt;br&gt;  de las alertas de Waze&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6a4ce2;strokeWidth=1.8;fontFamily=Arial;fontColor=#191919;align=left;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="60.0" y="340.0" width="400.0" height="150.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" value="&lt;b&gt;&lt;span style=&quot;font-size:17px;color:#191919;&quot;&gt;Datos&lt;/span&gt;&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;CSV del portal&lt;br&gt;→ PostgreSQL&lt;br&gt;(raw, stg, geo, dw)&lt;br&gt;→ parquet&lt;br&gt;(celda × día)&lt;/span&gt;" style="shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=9;whiteSpace=wrap;html=1;fillColor=#dde8f7;strokeColor=#1757ac;strokeWidth=1.6;fontFamily=Arial;fontColor=#191919;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="565.0" y="322.0" width="170.0" height="186.0" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#444444;strokeWidth=2.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460.0" y="182.0" as="sourcePoint" />
+            <mxPoint x="840.0" y="182.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c10" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#5c5c5c;strokeWidth=1.4;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="840.0" y="232.0" as="sourcePoint" />
+            <mxPoint x="460.0" y="232.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c11" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#444444;strokeWidth=2.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1040.0" y="270.0" as="sourcePoint" />
+            <mxPoint x="1040.0" y="340.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c12" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#444444;strokeWidth=2.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1000.0" y="490.0" as="sourcePoint" />
+            <mxPoint x="1000.0" y="560.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c13" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#5c5c5c;strokeWidth=1.4;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1080.0" y="560.0" as="sourcePoint" />
+            <mxPoint x="1080.0" y="490.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c14" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#444444;strokeWidth=2.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="840.0" y="640.0" as="sourcePoint" />
+            <mxPoint x="460.0" y="640.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c15" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#444444;strokeWidth=2.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200.0" y="560.0" as="sourcePoint" />
+            <mxPoint x="200.0" y="490.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c16" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#5c5c5c;strokeWidth=1.4;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460.0" y="600.0" as="sourcePoint" />
+            <mxPoint x="400.0" y="270.0" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="510.0" y="600.0" />
+              <mxPoint x="510.0" y="296.0" />
+              <mxPoint x="400.0" y="296.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c17" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#444444;strokeWidth=2.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="40.0" y="752.0" as="sourcePoint" />
+            <mxPoint x="85.0" y="752.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c18" value="" style="html=1;rounded=0;endArrow=block;endFill=1;startArrow=none;startFill=1;endSize=7;startSize=7;strokeColor=#5c5c5c;strokeWidth=1.4;dashed=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="230.0" y="752.0" as="sourcePoint" />
+            <mxPoint x="275.0" y="752.0" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c19" value="&lt;b&gt;&lt;span style=&quot;font-size:22px;color:#191919;&quot;&gt;CRISP-DM aplicado al proyecto&lt;/span&gt;&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="26.0" y="24.5" width="331.0" height="24.9" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" value="&lt;span style=&quot;font-size:15px;color:#666666;&quot;&gt;Las seis fases, lo que se hizo en cada una y el sprint en que se trabajó. Las flechas punteadas son vueltas que sí ocurrieron.&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="26.0" y="56.6" width="820.0" height="18.1" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" value="&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;objetivo v2 y criterios de éxito&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="566.0" y="157.7" width="168.0" height="16.5" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" value="&lt;span style=&quot;font-size:11px;color:#666666;&quot;&gt;los datos se publican con meses de rezago:&lt;br&gt;ruteo por escenario, no en tiempo real&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="539.0" y="242.4" width="222.0" height="28.6" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" value="&lt;span style=&quot;font-size:11px;color:#666666;&quot;&gt;banderas: hueco de abril y ubicación&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1046.0" y="297.6" width="186.0" height="15.4" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" value="&lt;span style=&quot;font-size:11px;color:#666666;&quot;&gt;variables nuevas (t17)&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1086.0" y="518.4" width="117.0" height="14.7" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" value="&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;PR-AUC, PAI, niveles y CE5&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Arial;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="569.9" y="616.7" width="160.1" height="15.5" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" value="&lt;span style=&quot;font-size:11px;color:#666666;&quot;&gt;niveles y λ = 2&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="206.0" y="518.4" width="78.0" height="14.7" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" value="&lt;span style=&quot;font-size:11px;color:#666666;&quot;&gt;el CE5 obliga a decidir&lt;br&gt;cuánto desvío se acepta&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="404.0" y="300.4" width="128.0" height="28.6" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" value="&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;paso siguiente&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="91.0" y="744.7" width="88.0" height="15.7" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" value="&lt;span style=&quot;font-size:12px;color:#666666;&quot;&gt;vuelta a una fase anterior&lt;/span&gt;" style="text;html=1;align=left;verticalAlign=middle;fontFamily=Arial;spacing=0;" vertex="1" parent="1">
+          <mxGeometry x="281.0" y="744.7" width="146.0" height="15.7" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

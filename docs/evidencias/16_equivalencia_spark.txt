@@ -1,0 +1,11 @@
+# python src/equivalencia_spark.py (t35), Mac M4, pyspark 4.3.0 y Java 21, 4 de diciembre de 2026
+# Solo las líneas de resultado; se omiten los avisos de Spark y de pyspark.
+
+Transformacion: 49 columnas en scikit-learn y 49 en Spark; maxima diferencia 1.90e-03; corrigiendo n - 1: 1.90e-03 en 2 columnas; con las mismas medianas: 2.66e-14
+  mediana distinta en factor_subregistro: 0.890351 (numpy) contra 0.889226 (Spark); 39.525% de faltantes
+  mediana distinta en tasa_hist_vecinas: 0.165267 (numpy) contra 0.165263 (Spark); 1.604% de faltantes
+Arbol de clasificacion de Spark (entropia, maxBins=32): {'pr_auc': 0.6867609490525124, 'correlacion_con_sklearn': 0.9802929007308936, 'area_under_pr_spark_por_omision': 0.5893117029150396, 'area_under_pr_spark_con_probability': 0.6942807713695786, 'hojas': 64, 'pares_hojas_hermanas': 15, 'pares_misma_clase': 0, 'segundos': 6.5}
+Arbol de clasificacion de Spark (entropia, maxBins=256): {'pr_auc': 0.687252818877365, 'correlacion_con_sklearn': 0.9826282361173949, 'area_under_pr_spark_por_omision': 0.5819650898368548, 'area_under_pr_spark_con_probability': 0.6945703393069148, 'hojas': 68, 'pares_hojas_hermanas': 14, 'pares_misma_clase': 0, 'segundos': 3.4}
+Arbol de regresion de Spark (varianza, maxBins=256): {'pr_auc': 0.7253863582560501, 'correlacion_con_sklearn': 0.9928116455628634, 'hojas': 306, 'segundos': 3.4}
+Guardado data/processed/equivalencia_spark.json (33 s)
+real 34.32
