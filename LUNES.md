@@ -1,22 +1,23 @@
-# Dónde estamos (actualizado el 4 de diciembre de 2026)
+# Dónde estamos (actualizado el 5 de diciembre de 2026)
 
 El proyecto debe quedar **terminado el domingo 6 de diciembre** y se entrega como la **Práctica 6** (reporte,
 acta constitutiva, datos + código, presentación y video). La base de datos, el OLAP y la tabla de modelado están
-completos; falta la parte de minería (modelos no lineales, clustering, caracterización), los niveles de riesgo,
-el ruteo, la app y los entregables.
+completos, y también los modelos no lineales, la prueba de Knox, el ruteo y los diagramas de arquitectura (rama
+`santiago-p6`). Faltan clustering, Apriori, los niveles por escenario, la app y los entregables.
 
 ## 1. Estado de las tareas
 
 El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada una, está en
 [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
-- **Hechas:** 1 a 6, 8, 12, 13, 16 y las agregadas 29 (calidad, P02), 30 (modelo estrella, P03) y 31 (lattice y
-  cubos, P04). La 9 (EDA) está hecha en notebook; falta el libro de Tableau.
-- **Pendientes de minería:** 10 Knox, 11 binomial negativa, 14 clustering (K-Means y DBSCAN), 15 Apriori,
-  17 árbol / Random Forest / LightGBM (lo más urgente), 18 calibración, 19 niveles, 20 SHAP, 32 correlaciones,
-  33 excepciones en cubos, 34 métricas completas, 35 pipeline de transformación.
-- **Pendientes de producto y cierre:** 21 y 22 ruteo, 23 evaluación final, 24 app, 36 diagramas, y del S6 la 25
-  (reporte), 26 (ZIP), 27 (presentación), 37 (evidencias), 38 (acta) y 39 (video).
+- **Hechas:** 1 a 6, 8, 10 (Knox), 11 (binomial negativa), 12, 13, 16, 17 (árbol, Random Forest y LightGBM),
+  21 y 22 (ruteo y su evaluación) y las agregadas 29 (calidad, P02), 30 (modelo estrella, P03), 31 (lattice y
+  cubos, P04), 34 (métricas completas), 35 (pipeline y Spark) y 36 (diagramas de arquitectura). La 9 (EDA) está
+  hecha en notebook; falta el libro de Tableau.
+- **Pendientes de minería:** 14 clustering (K-Means y DBSCAN), 15 Apriori, 18 calibración, 19 niveles por
+  escenario, 20 SHAP, 32 correlaciones y 33 excepciones en cubos.
+- **Pendientes de producto y cierre:** 23 evaluación final, 24 app, y del S6 la 25 (reporte), 26 (ZIP),
+  27 (presentación), 37 (evidencias), 38 (acta) y 39 (video).
 
 ## Mapa de los modelos propuestos
 
@@ -34,8 +35,8 @@ El proyecto encadena cinco etapas. Cada una usa la salida de la anterior:
    niveles de riesgo.
 5. **Decisión.** El ruteo usa esos niveles como costo de cada calle y la app lo muestra.
 
-Hoy están completas las etapas 1 y 2 y la base de la 4. Faltan la 3 completa, los modelos no lineales y los
-niveles de la 4, y toda la 5.
+Hoy están completas las etapas 1 y 2, la 4 salvo los niveles por escenario y el ruteo de la 5. De la 3 están Knox y
+la binomial negativa; faltan K-means y Apriori. De la 5 falta la app.
 
 ## La parte OLAP en un párrafo
 
@@ -71,19 +72,15 @@ greedy HRU elige materializar.
 
 ## 2. Qué sigue, en orden de prioridad
 
-1. **t17 LightGBM y Random Forest.** La regresión logística **no supera** a la línea base (PR-AUC 0.695 contra
-   0.698), así que el proyecto necesita un modelo no lineal que sí la supere. Usar la misma partición y
-   `M.evaluar` de `src/metricas.py`; agregar las filas a `data/processed/metricas_modelos.csv`. Idea: agregar como
-   variable la tasa histórica de la celda calculada solo con fechas anteriores a t, y entrenar sin el hueco de abril.
-2. **t19 Niveles de riesgo por escenario.** Los cortes fijados en julio se desplazan en agosto a diciembre (solo
-   0.9% de celdas-día queda en crítico en lugar de 5%). Fijar cortes por escenario (seco y lluvia) o calibrar
-   antes (t18). Esto es justo lo que necesita el ruteo.
-3. **t21 y t22 Ruteo.** `ruta(origen, destino, fecha, escenario, λ)` sobre `data/processed/grafo.graphml`; cada
-   arista ya trae su `celda_h3`. Costo = longitud × (1 + λ · riesgo de la celda).
-4. **t24 App Streamlit.** Mapa de niveles por fecha, selector de escenario y ruta segura contra ruta corta.
-5. **t14 Clustering** (K-Means y DBSCAN sobre el cubo C5). Ya no es opcional: la Práctica 6 lo pide en §17 y §21.
-6. **t10 Knox, t11 sesgo, t15 Apriori, t20 SHAP, t32 correlaciones, t33 excepciones en cubos.** Si falta tiempo,
-   se recorta primero t33, t15 y t18 calibración.
+1. **t19 Niveles de riesgo por escenario.** Partir de `p_mejor` de `probabilidades_modelos.parquet` (LightGBM).
+   Los cortes fijados en julio se desplazan en agosto a diciembre; fijar cortes por escenario (seco y lluvia) o
+   calibrar antes (t18). `src/ruteo.py` toma `predicciones.parquet` en cuanto exista y luego hay que volver a
+   correr `src/evaluar_ruteo.py`.
+2. **t24 App Streamlit.** Mapa de niveles por fecha, selector de escenario y ruta segura contra ruta corta, con
+   `cargar_red()`, `ruta()` y `comparar()` de `src/ruteo.py` y λ = 2 por omisión.
+3. **t14 Clustering** (K-Means y DBSCAN sobre el cubo C5). Ya no es opcional: la Práctica 6 lo pide en §17 y §21.
+4. **t15 Apriori, t20 SHAP, t32 correlaciones, t33 excepciones en cubos.** Si falta tiempo, se recorta primero
+   t33, t15 y t18 calibración.
 7. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
 
 ## 3. Cifras clave (para el reporte y para la exposición)
@@ -98,12 +95,16 @@ greedy HRU elige materializar.
 | Tabla de modelado | 654,858 filas celda × día, 39 variables, 23.7% de positivos |
 | Línea base (prueba, ago a dic) | PR-AUC 0.698, recall en alto y crítico 46%, PAI 3.87 |
 | Regresión logística | PR-AUC 0.695 (0.707 entrenada sin el hueco de abril) |
+| Mejor modelo: LightGBM (prueba) | PR-AUC 0.745, recall en alto y crítico 49%, PAI 4.16 |
+| Knox (≤ 500 m, ≤ 72 h después) | O/E 1.15 (IC 1.10 a 1.22); encharcamiento → desazolve en 24 h, lift 2.0 |
+| Ruteo (CE5, λ = 2) | pasa por menos fallas reales que rutas placebo con 2.0% de desvío mediano; con λ = 1 no |
 
 Hallazgos que vale la pena contar:
 
 - Si hubo un encharcamiento en la celda o en sus vecinas en los últimos 3 días, la probabilidad de falla en las
-  siguientes 72 h sube de 25% a 58% en lluvias (de 22% a 50% en secas). Es asociación, no causa: la prueba de
-  Knox es la que tiene que confirmarlo.
+  siguientes 72 h sube de 25% a 58% en lluvias (de 22% a 50% en secas). La prueba de Knox lo confirma con
+  permutaciones: el exceso está a menos de 500 m, sobre todo en las 24 h siguientes, y es más fuerte después del
+  encharcamiento que antes. La falla que más lo sigue es la solicitud de desazolve, no el bache.
 - El 42% de las celdas concentra el 97.5% de las fallas: la falla es crónica de ciertos lugares.
 - Iztapalapa casi no aparece en riesgo alto aunque es la alcaldía con más encharcamientos: es sesgo de reporte.
 - En fin de semana se reporta menos de la mitad que en un día hábil: otra señal de sesgo de reporte.
@@ -170,8 +171,9 @@ fallas por km, fallas que aparecen juntas, efecto de un encharcamiento en los d�
 celdas crónicas, horarios, relación con el Atlas y tiempo de atención).
 
 **Respuesta corta sobre el avance:** "La base de datos está completa: integración, modelo estrella, cubos y la
-tabla de modelado con su prueba de fuga de información. Ya tenemos la línea base evaluada. Esta semana entrenamos
-los modelos no lineales, fijamos los niveles de riesgo y empezamos el ruteo, porque el grafo vial ya está listo."
+tabla de modelado con su prueba de fuga de información. LightGBM supera a la línea base (PR-AUC 0.745 contra
+0.698), la prueba de Knox confirma el patrón encharcamiento → falla y el ruteo ya evita fallas con 2% de desvío.
+Faltan los niveles por escenario, el clustering y la app."
 
 ## 5. Cómo reproducir todo en otra computadora
 
@@ -182,7 +184,8 @@ python src/actualizar_cubos.py      # capas, hechos, malla, estrella, cubos, mod
 ```
 
 Antes hay que tener los CSV de SACMEX y *0311 en `data/raw/` y haber corrido `sql/01` a `sql/05` (ver README). La
-primera vez también se descarga el grafo vial y tarda unos minutos. Después se corren los notebooks en orden.
+primera vez también se descarga el grafo vial y tarda unos minutos. Después se corren `src/knox.py`,
+`src/modelos.py`, `src/ruteo.py` y `src/evaluar_ruteo.py` (paso 5 del README) y los notebooks en orden.
 
 ## 6. Dónde está cada cosa
 
@@ -195,4 +198,6 @@ primera vez también se descarga el grafo vial y tarda unos minutos. Después se
 | Fuentes y huellas SHA-256 | `docs/fuentes_datos.md` |
 | Qué hizo quién y cuándo | `docs/bitacora.md` |
 | Figuras para el reporte | `docs/figuras/`, `modelos/img/` |
-| Métricas de los modelos | `data/processed/metricas_modelos.csv` |
+| Métricas de los modelos | `data/processed/metricas_modelos.csv`, `data/processed/metricas_umbral.csv` |
+| Arquitectura, infraestructura y diagramas | `docs/arquitectura.md`, `docs/diagramas/`, `docs/infraestructura/` |
+| Evidencias de ejecución por sección de la P6 | `docs/evidencias/` |

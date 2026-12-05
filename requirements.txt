@@ -46,3 +46,7 @@ SQLAlchemy==2.1.8
 # Notebooks
 jupyter==1.1.1
 ipykernel==7.4.0
+
+# Opcional, solo para src/equivalencia_spark.py (t35): pyspark 4.3.0 y Java 17 o 21 (variable JAVA_HOME).
+# No se instala con este archivo; ver README, seccion Requisitos.
+# pyspark==4.3.0

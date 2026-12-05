@@ -32,7 +32,9 @@ Reglas comunes:
 | `ench_celda_1d`, `_3d`, `_7d` | Encharcamientos en la celda en los últimos 1, 3 y 7 días | SACMEX |
 | `ench_vecinas_1d`, `_3d`, `_7d` | Encharcamientos en las 6 celdas vecinas en los últimos 1, 3 y 7 días | SACMEX |
 
-Las ventanas 1, 3 y 7 son el punto de partida; la prueba de Knox (t10) dirá si conviene cambiarlas.
+Las ventanas 1, 3 y 7 son el punto de partida. La prueba de Knox (t10) encontró el exceso de fallas a menos de 500 m
+y sobre todo en las 24 horas siguientes al encharcamiento, que ya quedan dentro de `ench_celda_1d` y
+`ench_vecinas_1d`, así que las ventanas se dejan igual.
 
 ## Historial
 
@@ -80,6 +82,20 @@ Se reemplaza por precipitación de REDMET o del SMN si se aprueba esa fuente.
 Las celdas sin AGEB urbana (suelo de conservación) quedan con `peligro_inundacion`, `ids` y `pct_sin_internet`
 vacíos; el modelo los imputa con la mediana del entrenamiento. `factor_subregistro` también queda vacío en esas celdas
 y en las de menos de 100 habitantes.
+
+## Variables que agrega `src/modelos.py` (t17)
+
+No están en `modelado.parquet`: `src/modelos.py` las calcula al cargar la tabla y `python src/modelos.py
+--validar-fuga` comprueba en 8 fechas de corte que solo usan información hasta t.
+
+| Variable | Fórmula | Fuente |
+| --- | --- | --- |
+| `tasa_hist_celda` | Proporción de días s ≤ t−3 con y = 1 en la celda (la ventana de y_s termina en s+3 ≤ t), suavizada hacia la tasa de toda la ciudad con un peso de 30 días: (k + 30 p0) / (n + 30) | hechos_evento |
+| `tasa_hist_vecinas` | Lo mismo con las 6 celdas vecinas juntas | hechos_evento |
+| `dias_con_falla_30d` | Días de los últimos 30 (t−29 a t) con al menos una falla objetivo en la celda | hechos_evento |
+
+Los modelos de t17 no usan `mes`: agosto a diciembre nunca aparecen en el entrenamiento, así que la estacionalidad
+entra con `temporada_lluvias` y con los encharcamientos recientes.
 
 ## Pendiente
 

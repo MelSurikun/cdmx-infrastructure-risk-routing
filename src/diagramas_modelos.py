@@ -169,8 +169,8 @@ def modelos_propuestos() -> None:
             ("Tablero", "Tableau Public con los CSV", "6 hojas interpretadas", "parcial", "t9"),
         ]),
         (0.410, "3. Caracterización", [
-            ("Prueba de Knox", "espacio y tiempo, 199 permutaciones", "ventanas de tiempo y distancia", "falta", "t10"),
-            ("Sesgo de reporte", "binomial negativa por AGEB", "factor_subregistro", "falta", "t11"),
+            ("Prueba de Knox", "999 permutaciones dentro del mes", "500 m y 24 h; O/E 1.15", "hecho", "t10"),
+            ("Sesgo de reporte", "binomial negativa por celda", "factor_subregistro, 26 celdas", "hecho", "t11"),
             ("Tipologías de zona", "K-means, k de 3 a 7, codo y silueta", "3 a 5 tipos de zona con nombre", "falta", "t14"),
             ("Reglas de asociación", "Apriori sobre el cubo C2", "top 15 reglas con lift", "falta", "t15"),
         ]),
@@ -178,13 +178,13 @@ def modelos_propuestos() -> None:
             ("Tabla celda × día", "variables hasta t, objetivo t+1 a t+3", "654,858 filas, prueba de fuga", "hecho", "t12 t13"),
             ("Línea base", "tasa histórica de la celda", "PR-AUC 0.698", "hecho", "t16"),
             ("Regresión logística", "balanced, validación temporal", "PR-AUC 0.695 (0.707 sin abril)", "hecho", "t16"),
-            ("Árbol, RF y LightGBM", "búsqueda con validación temporal", "debe superar a la línea base", "falta", "t17"),
+            ("Árbol, RF y LightGBM", "búsqueda con validación temporal", "LightGBM: PR-AUC 0.745", "hecho", "t17"),
             ("Calibración y niveles", "calibrar; cortes 5, 10, 25 y 60%", "bajo, medio, alto, crítico", "falta", "t18 t19"),
             ("Interpretabilidad", "SHAP e importancia de variables", "qué hace crítica una zona", "falta", "t20"),
         ]),
         (0.810, "5. Decisión", [
-            ("Ruteo adaptativo", "Dijkstra: largo × (1 + λ·riesgo)", "ruta segura contra ruta corta", "falta", "t21"),
-            ("Evaluación del ruteo", "100 pares, días con encharcamiento", "% riesgo evitado y % distancia extra", "falta", "t22"),
+            ("Ruteo adaptativo", "Dijkstra: largo × (1 + λ·riesgo)", "3 escenarios, radio de Knox", "hecho", "t21"),
+            ("Evaluación del ruteo", "400 pares, días con encharcamiento", "CE5 con λ = 2, desvío de 2.0%", "hecho", "t22"),
             ("App demo", "Streamlit + folium", "mapa, escenario y rutas", "falta", "t24"),
         ]),
     ]
@@ -204,7 +204,7 @@ def modelos_propuestos() -> None:
         ax.add_patch(FancyBboxPatch((xl, 0.018), 0.018, 0.022, boxstyle="round,pad=0.002", facecolor=fondo,
                                     edgecolor=borde, linewidth=1.3, linestyle=linea))
         ax.text(xl + 0.024, 0.029, etiqueta, va="center", fontsize=8, color=TEXTO_SECUNDARIO)
-    ax.text(0.99, 0.029, "Estado al 30 de noviembre de 2026", ha="right", va="center", fontsize=8, color=TEXTO_SECUNDARIO)
+    ax.text(0.99, 0.029, "Estado al 5 de diciembre de 2026", ha="right", va="center", fontsize=8, color=TEXTO_SECUNDARIO)
     ax.set_title("Modelos propuestos del proyecto: de los datos a la ruta", loc="left", fontsize=12)
     fig.savefig(DIR_IMG / "modelos_propuestos.png")
     plt.close(fig)

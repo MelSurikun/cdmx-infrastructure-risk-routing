@@ -76,3 +76,34 @@ src/sesgo_reporte.py ajusta una binomial negativa por celda con los reportes del
 estándar más de IDS da 57% más reportes con la misma población y contexto físico (en SACMEX, 62%). De ahí sale
 factor_subregistro, que ya entra a modelado.parquet (la prueba de fuga sigue en OK), y 26 celdas con posible
 subregistro, 14 de ellas en Iztapalapa. Análisis en notebooks/04_caracterizacion.ipynb, sección 1.
+
+## 2026-12-04 · S2 tarea 10 · Prueba de Knox · Santiago
+
+src/knox.py compara encharcamientos y fallas secundarias con coordenada por distancia y desfase, con 999 permutaciones
+de fechas dentro del mes, antes contra después y robustez sin abril y por mitades del año (src/verificar_knox.py lo
+comprueba a mano). Hay un exceso a menos de 500 m en las 72 h siguientes (O/E 1.15, IC 1.10 a 1.22) y la regla más
+fuerte es encharcamiento → desazolve en 24 h (lift 2.0). De ahí salen el radio de 500 m y la ventana de 24 h del
+ruteo. Análisis en notebooks/04_knox.ipynb.
+
+## 2026-12-04 · S4 tareas 17, 34 y 35 · Árbol, Random Forest y LightGBM · Santiago
+
+src/modelos.py entrena el árbol (entropía), Random Forest y LightGBM con validación temporal, sin el hueco de abril y
+con 3 días de embargo; agrega tres variables de historia de la celda con su prueba de fuga. LightGBM llega a PR-AUC
+0.745 contra 0.698 de la línea base, y las métricas en alto + crítico quedan en metricas_umbral.csv. Una sola
+ColumnTransformer sin el mes (agosto a diciembre no están en el entrenamiento) y src/equivalencia_spark.py la reproduce
+en Spark ML. Análisis en notebooks/06_modelos.ipynb.
+
+## 2026-12-04 · S5 tareas 21 y 22 · Ruteo adaptativo y su evaluación · Santiago
+
+src/ruteo.py arma rutas con costo largo × (1 + λ × riesgo) en los escenarios seco, lluvia y encharcamiento, con el
+Atlas, el radio y la ventana de Knox y eventos externos con formato de Waze. src/evaluar_ruteo.py prueba el CE5 contra
+rutas placebo: con λ = 1, fijada de antemano, no se cumple; con λ = 2 sí, con 2.0% de desvío mediano, y se propone
+como valor por omisión de la app. Los niveles son provisionales (p_mejor de t17) hasta que t19 entregue
+predicciones.parquet. Análisis en notebooks/08_ruteo.ipynb.
+
+## 2026-12-04 · S5 tarea 36 · Diagramas de arquitectura · Santiago
+
+src/diagramas_arquitectura.py genera seis diagramas (general, despliegue, flujo ETL, CRISP-DM, KDD y machine learning)
+en docs/figuras/ y docs/diagramas/, explicados en docs/arquitectura.md. src/ficha_infraestructura.py deja la ficha de
+macOS y de Linux (Docker), donde el proyecto también corrió; las evidencias están en docs/evidencias/. Falta la ficha
+de Windows.

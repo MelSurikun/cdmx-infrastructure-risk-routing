@@ -1,6 +1,6 @@
 # Tablero de tareas del proyecto
 
-Versión del 4 de diciembre de 2026. Es la misma tabla del §8 del documento de contexto (Word), ahora en el repo.
+Versión del 5 de diciembre de 2026 (incluye lo que entregó Santiago en la rama `santiago-p6`). Es la misma tabla del §8 del documento de contexto (Word), ahora en el repo.
 El proyecto debe quedar terminado el **domingo 6 de diciembre de 2026** y se entrega como la **Práctica 6**
 (reporte Word y PDF, acta constitutiva final, datos + código, presentación de 10 a 15 diapositivas y video Pecha
 Kucha de máximo 7 minutos, todo con evidencia de ejecución).
@@ -33,7 +33,7 @@ Reglas del tablero:
 | 7 | Hito: avance para el 2º registro | Juan | Captura del tablero, staging y mapa de la malla | Hito | No realizado (el hito ya pasó) |
 | 8 | Tabla `hechos_evento` | Melanie | `sql/06`, `src/hechos_evento.py`; 98.2% de eventos con celda | Integración KDD · §12 | 2026-11-29 |
 | 9 | EDA espacio-temporal | Melanie | `notebooks/01_eda.ipynb` y CSV para Tableau (hecho); falta el libro de Tableau | Exploración · §7, §19 | |
-| 10 | Prueba de Knox | Santiago | Observado/esperado por distancia y desfase con permutaciones; antes contra después | **Patrones secuenciales** (encharcamiento → falla) · §18 | |
+| 10 | Prueba de Knox | Santiago | `src/knox.py`, `notebooks/04_knox.ipynb`, `src/verificar_knox.py`: observado/esperado por distancia (100 m a 2 km) y desfase (1 h a 7 días) con 999 permutaciones dentro del mes; antes contra después; robustez sin abril y por mitades del año. Hecho: exceso a menos de 500 m en las 72 h siguientes (O/E 1.15, IC 1.10 a 1.22); regla encharcamiento → desazolve (lift 2.0 en 24 h); radio de 500 m y ventana de 24 h para el ruteo | **Patrones secuenciales** (encharcamiento → falla) · §18 | 2026-12-04 |
 | 11 | Modelo de sesgo de reporte | Melanie (en lugar de Juan) | `src/sesgo_reporte.py`, `notebooks/04_caracterizacion.ipynb` §1: binomial negativa (IDS, % sin internet, peligro, densidad vial; offset población; ene a jul) → `factor_subregistro`; 26 celdas con posible subregistro (P(Y ≤ obs) < 0.10) | **Regresión** y **detección de desviaciones** · §20 | 2026-12-04 |
 | 29 | Calidad de datos | Melanie | `sql/07_calidad.sql`: reglas entre atributos en `stg.v_anomalias` | Limpieza KDD · §8 (P02) | 2026-11-29 |
 | 30 | Modelo estrella | Melanie | `sql/08_modelo_estrella.sql`: esquema `dw`, hechos y 7 dimensiones, conteos validados | Data warehouse · §13 (P03) | 2026-11-29 |
@@ -55,22 +55,22 @@ Reglas del tablero:
 | # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
 | --- | --- | --- | --- | --- | --- |
 | 16 | Línea base y regresión logística | Melanie (adelanto de Santiago) | `notebooks/05_baseline.ipynb`, `metricas_modelos.csv` | **Clasificación** · §16 | 2026-11-29 |
-| 17 | Árbol, Random Forest y LightGBM | Santiago | `notebooks/06_modelos.ipynb`; el árbol usa criterio de entropía (ganancia de información, como ID3); hiperparámetros con validación temporal. Hecho: el mejor supera la línea base (PR-AUC 0.698) | **Clasificación** · §16 | |
+| 17 | Árbol, Random Forest y LightGBM | Santiago | `notebooks/06_modelos.ipynb`; el árbol usa criterio de entropía (ganancia de información, como ID3); hiperparámetros con validación temporal. Hecho: el mejor supera la línea base (PR-AUC 0.698). Resultado: LightGBM con PR-AUC 0.745 en la prueba (IC de la diferencia 0.040 a 0.054); se agregan 3 variables de historia (ver `docs/diccionario_variables.md`) | **Clasificación** · §16 | 2026-12-04 |
 | 18 | Desbalance y calibración | Juan | Curva de calibración y Brier; class_weight contra submuestreo | Evaluación · §16 | |
-| 19 | Niveles de riesgo por escenario | Juan | Cortes por escenario (seco y lluvia), `predicciones.parquet`; tasa real monótona de bajo a crítico | Evaluación de patrones KDD · §20 | |
+| 19 | Niveles de riesgo por escenario | Juan | Cortes por escenario (seco y lluvia), `predicciones.parquet` (celda_h3, fecha, nivel y, si se puede, escenario); tasa real monótona de bajo a crítico. Parte de `p_mejor` de `probabilidades_modelos.parquet` (t17). `src/ruteo.py` lo toma en cuanto exista; mientras, usa niveles provisionales con los cortes de julio | Evaluación de patrones KDD · §20 | |
 | 20 | Interpretabilidad (SHAP) | Melanie | Resumen SHAP, 2 celdas de ejemplo; qué hace crítica una zona en 3 frases | Representación del conocimiento · §20 | |
-| 34 | Matriz de confusión y métricas completas | Santiago | Accuracy, precision, recall y F1 en el umbral de alto + crítico, junto a PR-AUC, para todos los modelos | Evaluación · §16 | |
-| 35 | Pipeline de transformación documentado | Santiago | ColumnTransformer (OneHotEncoder de mes, día y temporada; StandardScaler) y tabla de equivalencia con Spark (StringIndexer, OneHotEncoder, VectorAssembler, StandardScaler) | Transformación KDD · §16 | |
+| 34 | Matriz de confusión y métricas completas | Santiago | Accuracy, precision, recall y F1 en el umbral de alto + crítico, junto a PR-AUC, para todos los modelos (`metricas_umbral.csv`, notebook 06) | Evaluación · §16 | 2026-12-04 |
+| 35 | Pipeline de transformación documentado | Santiago | ColumnTransformer (OneHotEncoder de día y temporada; imputación con mediana, log(1 + x) en conteos y StandardScaler) y tabla de equivalencia con Spark (StringIndexer, OneHotEncoder, Imputer, StandardScaler, VectorAssembler). El mes se dejó fuera: agosto a diciembre no aparecen en el entrenamiento y la estacionalidad entra con la temporada. `src/equivalencia_spark.py` comprueba con Spark que las dos matrices coinciden | Transformación KDD · §16 | 2026-12-04 |
 
 ## S5 · Ruteo adaptativo, evaluación y app
 
 | # | Tarea | Responsable | Entregable y criterio de hecho | Minería / P6 | Realizado |
 | --- | --- | --- | --- | --- | --- |
-| 21 | Ruteo adaptativo | Santiago | `src/ruteo.py`: `ruta(origen, destino, fecha, escenario, λ)`, 3 escenarios, λ = 0, 0.5, 1, 2. Además: (a) penalización o bloqueo de las calles cercanas a encharcamientos reportados ese día o el anterior, con radio y ventana tomados de la prueba de Knox (t10); (b) peligro del Atlas de cada calle como costo fijo en el escenario de lluvia; (c) la función acepta una lista de eventos externos (puntos con tipo y hora), con el mismo formato que las alertas de Waze (FLOOD, POT_HOLE), para que esa fuente se pueda conectar sin cambiar el código. Hecho: la ruta cambia con el escenario | Despliegue CRISP-DM · §23 | |
-| 22 | Evaluación del ruteo | Santiago | `notebooks/08_ruteo.ipynb`: pares en días con encharcamiento; distancia extra contra riesgo evitado; % de rutas seguras que esquivan los encharcamientos reales de los días siguientes | Evaluación · §20 | |
+| 21 | Ruteo adaptativo | Santiago | `src/ruteo.py`: `ruta(origen, destino, fecha, escenario, λ)`, 3 escenarios, λ = 0, 0.5, 1, 2. Además: (a) penalización o bloqueo de las calles cercanas a encharcamientos reportados ese día o el anterior, con radio y ventana tomados de la prueba de Knox (t10); (b) peligro del Atlas de cada calle como costo fijo en el escenario de lluvia; (c) la función acepta una lista de eventos externos (puntos con tipo y hora), con el mismo formato que las alertas de Waze (FLOOD, POT_HOLE), para que esa fuente se pueda conectar sin cambiar el código. Hecho: la ruta cambia con el escenario. Resultado: escenarios seco, lluvia y encharcamiento; radio de 500 m y ventana de 24 h de Knox; salida en GeoJSON; verificado con `src/verificar_ruteo.py` | Despliegue CRISP-DM · §23 | 2026-12-04 |
+| 22 | Evaluación del ruteo | Santiago | `src/evaluar_ruteo.py`, `notebooks/08_ruteo.ipynb`: pares en días con encharcamiento; distancia extra contra riesgo evitado; % de rutas seguras que esquivan los encharcamientos reales de los días siguientes. Resultado (CE5 de la P01): con λ = 1, fijada de antemano, no se cumple; con λ = 2 sí (desvío mediano de 2.0%), elegida después de ver la evaluación, así que va como limitación. Las rutas no esquivan mejor los encharcamientos de los días siguientes (88.8% contra 89.7% de la ruta corta) porque no hay pronóstico de lluvia | Evaluación · §20 | 2026-12-04 |
 | 23 | Evaluación final del modelo | Juan | Métricas en prueba, sin abril, falsos negativos, desempeño por alcaldía; criterios cumplidos o no | Evaluación · §20 | |
-| 24 | App demo (front) | Melanie | `app/app.py`: mapa de niveles por fecha, escenario, ruta segura contra corta, pestaña de tipologías y de métricas; escenario simulado en el que el usuario marca encharcamientos en el mapa y la ruta se recalcula. Hecho: corre con `streamlit run app/app.py` | Dashboard · §10 | |
-| 36 | Diagramas de arquitectura | Santiago | Arquitectura general (fuentes → ETL → PostgreSQL → estrella → lattice → ML → app), flujo ETL, CRISP-DM y KDD aplicados; ficha de infraestructura | §9 a §12 | |
+| 24 | App demo (front) | Melanie | `app/app.py`: mapa de niveles por fecha, escenario, ruta segura contra corta, pestaña de tipologías y de métricas; escenario simulado en el que el usuario marca encharcamientos en el mapa y la ruta se recalcula. Usa `cargar_red()` (con `st.cache_resource`), `ruta()` y `comparar()` de `src/ruteo.py`, con λ = 2 por omisión (t22). Hecho: corre con `streamlit run app/app.py` | Dashboard · §10 | |
+| 36 | Diagramas de arquitectura | Santiago | Arquitectura general (fuentes → ETL → PostgreSQL → estrella → lattice → ML → app), flujo ETL, CRISP-DM y KDD aplicados; ficha de infraestructura. Resultado: `src/diagramas_arquitectura.py`, `docs/arquitectura.md`, `docs/diagramas/` (6 diagramas, también en drawio) y `src/ficha_infraestructura.py` con fichas de macOS y Linux (Docker). Falta la ficha de Windows de Melanie (`--equipo melanie`); al final hay que volver a correr el script para que las piezas punteadas salgan continuas | §9 a §12, §16 | 2026-12-04 |
 
 ## S6 · Cierre y entrega (Práctica 6)
 
@@ -80,7 +80,7 @@ Reglas del tablero:
 | 26 | Datos históricos + código fuente | Melanie | ZIP con scripts, SQL, notebooks ejecutados, README paso a paso y fuentes con SHA-256 | Entregable 3 | |
 | 27 | Presentación | Todos | 10 a 15 diapositivas con demo de la app | Entregable 4 | |
 | 28 | Hito: entrega final | Todos | Todo entregado | Hito | |
-| 37 | Carpeta de evidencias | Todos | `docs/evidencias/`: capturas de SQL, salidas, notebooks y app, nombradas por sección de la P6 | Requisito de evidencia de la P6 | |
+| 37 | Carpeta de evidencias | Todos | `docs/evidencias/`: capturas de SQL, salidas, notebooks y app, nombradas por sección de la P6. Avance: §10, §11, §12 y §16 (Santiago) | Requisito de evidencia de la P6 | |
 | 38 | Acta constitutiva final | Juan | Sección 4 de la P01 actualizada: objetivo v2, roles finales, plan real y riesgos | Entregable 2 | |
 | 39 | Video Pecha Kucha | Todos | MP4 de máximo 7 minutos con demo de la app | Entregable 5 | |
 
@@ -92,7 +92,7 @@ Reglas del tablero:
 | Regresión | Predictiva | 11 (binomial negativa de conteos de reportes) |
 | Clustering | Descriptiva | 14 (K-Means y DBSCAN sobre el cubo C5) |
 | Reglas de asociación | Descriptiva | 15 (Apriori sobre el cubo C2) |
-| Patrones secuenciales | Descriptiva | 10 (Knox: encharcamiento → falla en espacio y tiempo) |
+| Patrones secuenciales | Descriptiva | 10 (Knox: encharcamiento → falla en espacio y tiempo; regla encharcamiento → desazolve) |
 | Detección de desviaciones | Predictiva | 29 (anomalías), 11 (subregistro), 33 (excepciones en cubos) |
 
 | Etapa de KDD | Dónde está |
@@ -100,14 +100,16 @@ Reglas del tablero:
 | 1 Limpieza | `sql/04_staging.sql`, `sql/07_calidad.sql` |
 | 2 Integración | `sql/06_hechos_evento.sql`, `src/hechos_evento.py`, `src/capas.py` |
 | 3 Selección | `sql/08_modelo_estrella.sql`, `sql/09_cubos_olap.sql` |
-| 4 Transformación | `src/malla_h3.py`, `src/variables.py`, `src/modelado.py` |
+| 4 Transformación | `src/malla_h3.py`, `src/variables.py`, `src/modelado.py`, ColumnTransformer de `src/modelos.py` (t35) |
 | 5 Minería | Tareas 10, 11, 14, 15, 16, 17, 33 |
-| 6 Evaluación de patrones | `src/metricas.py`, tareas 18, 19, 22, 23, 34 |
+| 6 Evaluación de patrones | `src/metricas.py`, `src/evaluar_ruteo.py`, tareas 18, 19, 22, 23, 34 |
 | 7 Representación | Tareas 20, 24, figuras de `docs/figuras/` |
 
 ## Prioridades si no alcanza el tiempo
 
-Núcleo que no se recorta: 17 → 19 → 21 → 24, más el clustering (14), que la Práctica 6 pide en §17.
+Núcleo que no se recorta: 17 → 19 → 21 → 24, más el clustering (14), que la Práctica 6 pide en §17. La 17 y la 21
+ya están; falta 19 → 24 y la 14. Cuando la 19 entregue `predicciones.parquet` hay que volver a correr
+`src/evaluar_ruteo.py` y, al final, `src/diagramas_arquitectura.py`.
 Lo primero que se recorta: 33 excepciones en cubos, 15 Apriori y 18 calibración.
 
 ## Waze

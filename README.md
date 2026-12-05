@@ -18,6 +18,8 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 - Python 3.11 o superior (el entorno se probó con Python 3.12)
 - Git
 - PostgreSQL 17 (PostGIS es opcional: los cruces espaciales se hacen en Python)
+- Opcional, solo para `src/equivalencia_spark.py` (comprobación con Spark ML): `pip install pyspark==4.3.0` y Java 17
+  o 21 con la variable `JAVA_HOME`. No está en `requirements.txt` porque el resto del proyecto no lo necesita
 
 ## Instalación
 
@@ -73,15 +75,15 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 | `data/raw/` | Archivos originales. No se suben a git; se documenta cómo descargarlos |
 | `data/processed/` | Salidas intermedias (celdas_h3.parquet, grafo.graphml, modelado.parquet). No se suben; se regeneran con los scripts |
 | `sql/` | Scripts SQL numerados por orden de ejecución (01_crear_tablas.sql, 02_cargar_datos.sql, ...) |
-| `notebooks/` | Notebooks numerados por orden de ejecución: 01_eda, 02_malla_h3, 03_cubos_olap, 04_caracterizacion, 05_baseline, 06_modelos, 07_clustering, 08_ruteo |
-| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, modelos y ruteo |
+| `notebooks/` | Notebooks numerados por orden de ejecución: 01_eda, 02_malla_h3, 03_cubos_olap, 04_caracterizacion y 04_knox (los dos de caracterización), 05_baseline, 06_modelos, 07_clustering, 08_ruteo |
+| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, sesgo de reporte, Knox, modelos, ruteo, diagramas de arquitectura y ficha de infraestructura |
 | `modelos/` | Modelos de datos explicados: relacional, estrella y multidimensional (con diagramas) |
 | `app/` | App demo en Streamlit (app.py) |
-| `docs/` | Tablero de tareas, fuentes, diccionario de variables, análisis de cubos, bitácora, figuras (`docs/figuras/`) y evidencias de ejecución (`docs/evidencias/`) |
+| `docs/` | Tablero de tareas, fuentes, diccionario de variables, análisis de cubos, arquitectura (`arquitectura.md`, `diagramas/`, `infraestructura/`), bitácora, figuras (`docs/figuras/`) y evidencias de ejecución (`docs/evidencias/`) |
 | `requirements.txt` | Dependencias con versión fija |
 
-Los notebooks 04, 06, 07 y 08, `src/modelos.py`, `src/ruteo.py` y la app están en proceso; el avance de cada tarea
-está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
+Siguen en proceso el notebook 07 (clustering), las secciones de Apriori y excepciones del notebook 04, los niveles por
+escenario (t19) y la app; el avance de cada tarea está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
 ## Tareas de minería de datos
 
@@ -91,15 +93,17 @@ representación) y aplica las seis tareas de minería a los mismos datos:
 | Tarea de minería | Técnica en el proyecto | Archivo | Estado |
 | --- | --- | --- | --- |
 | Clasificación | Línea base y regresión logística | `notebooks/05_baseline.ipynb` | Hecho |
-| Clasificación | Árbol (entropía), Random Forest y LightGBM | `notebooks/06_modelos.ipynb` | Pendiente |
-| Regresión | Binomial negativa de reportes (sesgo de reporte) | `notebooks/04_caracterizacion.ipynb` | Pendiente |
+| Clasificación | Árbol (entropía), Random Forest y LightGBM | `notebooks/06_modelos.ipynb` | Hecho |
+| Regresión | Binomial negativa de reportes (sesgo de reporte) | `notebooks/04_caracterizacion.ipynb` | Hecho |
 | Clustering | K-Means y DBSCAN sobre el cubo C5 | `notebooks/07_clustering.ipynb` | Pendiente |
 | Reglas de asociación | Apriori sobre el cubo C2 | `notebooks/04_caracterizacion.ipynb` | Pendiente |
-| Patrones secuenciales | Prueba de Knox (encharcamiento → falla) | `notebooks/04_caracterizacion.ipynb` | Pendiente |
+| Patrones secuenciales | Prueba de Knox (encharcamiento → falla) | `notebooks/04_knox.ipynb` | Hecho |
 | Detección de desviaciones | Reglas de calidad entre atributos | `sql/07_calidad.sql` | Hecho |
-| Detección de desviaciones | Excepciones en cubos y celdas con subregistro | `notebooks/04_caracterizacion.ipynb` | Pendiente |
+| Detección de desviaciones | Celdas con posible subregistro | `notebooks/04_caracterizacion.ipynb` | Hecho |
+| Detección de desviaciones | Excepciones en cubos | `notebooks/04_caracterizacion.ipynb` | Pendiente |
 
-Además: modelo estrella y lattice de cubos OLAP (hechos), y ruteo adaptativo con los niveles de riesgo (pendiente).
+Además: modelo estrella y lattice de cubos OLAP (hechos), y ruteo adaptativo con los niveles de riesgo (hecho en
+`notebooks/08_ruteo.ipynb`, con niveles provisionales hasta que t19 entregue los niveles por escenario).
 
 ## Datos
 
@@ -151,16 +155,31 @@ y cada uno está documentado con su URL, fecha de descarga y huella SHA-256 en
    | 6 | `sql/08_modelo_estrella.sql` | esquema `dw` (hechos y 7 dimensiones) |
    | 7 | `sql/09_cubos_olap.sql` | 8 cubos `dw.mv_c*` |
    | 8 | `src/lattice_olap.py` | `data/processed/olap/*.csv` |
-   | 9 | `src/modelado.py` | `modelado.parquet` |
-   | 10 | `src/validar_fuga.py` | prueba de que ninguna variable usa fechas futuras |
+   | 9 | `src/sesgo_reporte.py` | `subregistro_celda.parquet` (factor_subregistro, t11) |
+   | 10 | `src/modelado.py` | `modelado.parquet` |
+   | 11 | `src/validar_fuga.py` | prueba de que ninguna variable usa fechas futuras |
 
    Con `--solo-cubos` solo refresca los cubos y exporta los CSV. Después se corren los notebooks en orden.
 
    La base no necesita PostGIS: los cruces espaciales se hacen en Python y la geometría se guarda como texto WKT.
 
+5. Knox, modelos y ruteo (en este orden: el ruteo usa las salidas de Knox y de los modelos):
+
+   ```
+   python src/knox.py                 # knox.csv y knox_parametros.json: radio y ventana del ruteo (t10)
+   python src/modelos.py              # árbol, Random Forest y LightGBM (t17, t34, t35; unos 27 minutos)
+   python src/ruteo.py                # ruta de prueba Zócalo a CU en los tres escenarios (t21)
+   python src/evaluar_ruteo.py        # evaluación del ruteo con el CE5 (t22; tarda varios minutos)
+   ```
+
+   Comprobaciones: `src/verificar_knox.py` y `src/verificar_ruteo.py` deben terminar en OK. Los diagramas de
+   arquitectura se regeneran con `python src/diagramas_arquitectura.py` y la ficha de cada computadora con
+   `python src/ficha_infraestructura.py --equipo <nombre>`.
+
 ## Flujo de trabajo con Git
 
-Todo el trabajo se hace en una sola rama: `main`. No se crean otras ramas.
+La rama principal es `main`. Si alguien trabaja en una rama aparte (como `santiago-p6`), Melanie la une a `main` al
+terminar y la tarea cuenta como hecha hasta que está en `main`.
 
 Pasos para una tarea:
 
