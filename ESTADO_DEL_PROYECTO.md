@@ -3,8 +3,8 @@
 El proyecto debe quedar **terminado el domingo 6 de diciembre** y se entrega como la **Práctica 6** (reporte,
 acta constitutiva, datos + código, presentación y video). La base de datos, el OLAP y la tabla de modelado están
 completos, y también los modelos no lineales, la prueba de Knox, el ruteo y los diagramas de arquitectura (rama
-`santiago-p6`), los niveles de riesgo por temporada y la calibración. Faltan clustering, Apriori, la app y los
-entregables.
+`santiago-p6`), los niveles de riesgo por temporada y la calibración. También está la app
+(Streamlit). Faltan clustering, Apriori y los entregables.
 
 ## 1. Estado de las tareas
 
@@ -12,12 +12,12 @@ El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada un
 [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
 - **Hechas:** 1 a 6, 8, 10 (Knox), 11 (binomial negativa), 12, 13, 16, 17 (árbol, Random Forest y LightGBM),
-  18 (calibración y desbalance), 19 (niveles de riesgo por temporada), 21 y 22 (ruteo y su evaluación) y las agregadas 29 (calidad, P02), 30 (modelo estrella, P03), 31 (lattice y
+  18 (calibración y desbalance), 19 (niveles de riesgo por temporada), 21 y 22 (ruteo y su evaluación), 24 (app) y las agregadas 29 (calidad, P02), 30 (modelo estrella, P03), 31 (lattice y
   cubos, P04), 34 (métricas completas), 35 (pipeline y Spark) y 36 (diagramas de arquitectura). La 9 (EDA) está
   hecha en notebook; falta el libro de Tableau.
 - **Pendientes de minería:** 14 clustering (K-Means y DBSCAN), 15 Apriori, 20 SHAP, 32 correlaciones y 33
   excepciones en cubos.
-- **Pendientes de producto y cierre:** 23 evaluación final, 24 app, y del S6 la 25 (reporte), 26 (ZIP),
+- **Pendientes de producto y cierre:** 23 evaluación final y, del S6, la 25 (reporte), 26 (ZIP),
   27 (presentación), 37 (evidencias), 38 (acta) y 39 (video).
 
 ## Mapa de los modelos propuestos
@@ -36,8 +36,8 @@ El proyecto encadena cinco etapas. Cada una usa la salida de la anterior:
    niveles de riesgo.
 5. **Decisión.** El ruteo usa esos niveles como costo de cada calle y la app lo muestra.
 
-Hoy están completas las etapas 1, 2 y 4 y el ruteo de la 5. De la 3 están Knox y
-la binomial negativa; faltan K-means y Apriori. De la 5 falta la app.
+Hoy están completas las etapas 1, 2, 4 y 5. De la 3 están Knox y
+la binomial negativa; faltan K-means y Apriori. La app ya muestra los niveles y el ruteo.
 
 ## La parte OLAP en un párrafo
 
@@ -73,12 +73,10 @@ greedy HRU elige materializar.
 
 ## 2. Qué sigue, en orden de prioridad
 
-1. **t24 App Streamlit.** Mapa de niveles por fecha, selector de escenario y ruta segura contra ruta corta, con
-   `cargar_red()`, `ruta()` y `comparar()` de `src/ruteo.py` y λ = 1 por omisión (2 y 4 en el selector).
-2. **t14 Clustering** (K-Means y DBSCAN sobre el cubo C5). Ya no es opcional: la Práctica 6 lo pide en §17 y §21.
-3. **t20 SHAP, t32 correlaciones, t23 evaluación final, t15 Apriori y t33 excepciones en cubos.** Si falta tiempo,
+1. **t14 Clustering** (K-Means y DBSCAN sobre el cubo C5). Ya no es opcional: la Práctica 6 lo pide en §17 y §21.
+2. **t20 SHAP, t32 correlaciones, t23 evaluación final, t15 Apriori y t33 excepciones en cubos.** Si falta tiempo,
    se recortan primero t33 y t15.
-4. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
+3. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
 
 ## 3. Cifras clave (para el reporte y para la exposición)
 
@@ -173,7 +171,7 @@ celdas crónicas, horarios, relación con el Atlas y tiempo de atención).
 **Respuesta corta sobre el avance:** "La base de datos está completa: integración, modelo estrella, cubos y la
 tabla de modelado con su prueba de fuga de información. LightGBM supera a la línea base (PR-AUC 0.745 contra
 0.698), la prueba de Knox confirma el patrón encharcamiento → falla y, con los niveles de riesgo por temporada, el
-ruteo evita fallas con menos de 1% de desvío mediano. Faltan el clustering y la app."
+ruteo evita fallas con menos de 1% de desvío mediano. La app ya lo muestra. Falta el clustering."
 
 ## 5. Cómo reproducir todo en otra computadora
 
@@ -201,3 +199,4 @@ primera vez también se descarga el grafo vial y tarda unos minutos. Después se
 | Métricas de los modelos | `data/processed/metricas_modelos.csv`, `data/processed/metricas_umbral.csv` |
 | Arquitectura, infraestructura y diagramas | `docs/arquitectura.md`, `docs/diagramas/`, `docs/infraestructura/` |
 | Evidencias de ejecución por sección de la P6 | `docs/evidencias/` |
+| La app demo | `streamlit run app/app.py` (prueba: `python src/verificar_app.py`) |

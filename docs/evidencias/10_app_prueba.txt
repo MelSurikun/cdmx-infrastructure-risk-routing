@@ -1,0 +1,26 @@
+# t24 · App demo (Streamlit), Windows (laptop de Melanie), 5 de diciembre de 2026
+
+## streamlit run app/app.py
+
+2026-12-05 17:04:37.636 Uvicorn server started on :::8599
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8599
+
+
+GET /_stcore/health -> 200 ok; GET / -> 200
+
+## python src/verificar_app.py
+
+  ok    21 ago, seco, lambda 1, Zocalo a CU: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 8%; cerca de encharcamientos 0 m; cruza bloqueo no (98 s)
+  ok    encharcamiento, lambda 1: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 5%; cerca de encharcamientos 0 m; cruza bloqueo no (99 s)
+  ok    encharcamiento, lambda 2: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 5%; cerca de encharcamientos 0 m; cruza bloqueo no (101 s)
+  ok    lluvia, lambda 2: ruta segura 16.4 km (+12.2% contra la corta); riesgo evitado 13%; cerca de encharcamientos 0 m; cruza bloqueo no (102 s)
+  ok    lluvia, lambda 0 (debe ser la ruta corta): ruta segura 14.6 km (+0.0% contra la corta); riesgo evitado 0%; cerca de encharcamientos 0 m; cruza bloqueo no (104 s)
+  ok    seco, lambda 1, con un encharcamiento simulado: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 8%; cerca de encharcamientos 1,119 m; cruza bloqueo no (109 s)
+  ok    Aeropuerto a Santa Fe: ruta segura 24.6 km (+0.4% contra la corta); riesgo evitado 7%; cerca de encharcamientos 0 m; cruza bloqueo no (112 s)
+  ok    5 dic, Aeropuerto a Santa Fe: ruta segura 25.3 km (+3.4% contra la corta); riesgo evitado 17%; cerca de encharcamientos 0 m; cruza bloqueo no (113 s)
+  ok    pestanas: ['Ruta segura', 'Niveles del día', 'Modelos y evaluación', 'Tipologías de zona']
+
+TODO OK (113 s)

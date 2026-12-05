@@ -85,7 +85,7 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 | `docs/` | Tablero de tareas, fuentes, diccionario de variables, análisis de cubos, arquitectura (`arquitectura.md`, `diagramas/`, `infraestructura/`), bitácora, figuras (`docs/figuras/`) y evidencias de ejecución (`docs/evidencias/`) |
 | `requirements.txt` | Dependencias con versión fija |
 
-Siguen en proceso el notebook 07 (clustering), las secciones de Apriori y excepciones del notebook 04 y la app; el avance de cada tarea está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
+Siguen en proceso el notebook 07 (clustering), las secciones de Apriori y excepciones del notebook 04; el avance de cada tarea está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
 ## Tareas de minería de datos
 
@@ -179,6 +179,16 @@ y cada uno está documentado con su URL, fecha de descarga y huella SHA-256 en
    Comprobaciones: `src/verificar_knox.py` y `src/verificar_ruteo.py` deben terminar en OK. Los diagramas de
    arquitectura se regeneran con `python src/diagramas_arquitectura.py` y la ficha de cada computadora con
    `python src/ficha_infraestructura.py --equipo <nombre>`.
+
+6. App demo (t24), cuando ya existan las salidas del paso 5:
+
+   ```
+   streamlit run app/app.py           # se abre en http://localhost:8501; la primera carga tarda cerca de un minuto
+   python src/verificar_app.py        # prueba la app sin navegador en 8 casos; debe terminar en TODO OK
+   ```
+
+   En la pestaña **Ruta segura** se eligen la fecha, el escenario y λ (1 por omisión) y, con un clic en el mapa, el
+   origen, el destino o un evento simulado (encharcamiento, bache o cierre); la ruta se recalcula sola.
 
 ## Flujo de trabajo con Git
 

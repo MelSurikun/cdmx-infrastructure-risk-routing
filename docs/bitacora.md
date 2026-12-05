@@ -131,3 +131,10 @@ se mantiene entre 15% y 18% cada mes (con los cortes de julio caía a 9%). src/c
 sobreestima de octubre a diciembre y que class_weight o submuestreo no mejoran la PR-AUC y empeoran el Brier. Con los
 niveles nuevos se volvió a correr la evaluación del ruteo: el CE5 ya se cumple con λ = 1, fijada de antemano, y el
 notebook 08 quedó actualizado.
+
+## 2026-12-05 · S5 tarea 24 · App demo · Melanie
+
+app/app.py (Streamlit) muestra los niveles de riesgo del día en el mapa y la ruta segura contra la más corta en los
+tres escenarios, con λ = 1 por omisión; con un clic en el mapa se marcan el origen, el destino o un encharcamiento,
+bache o cierre simulado, y la ruta se recalcula. Tiene pestañas de niveles, de modelos y evaluación y de tipologías
+(se llena con t14). src/verificar_app.py la recorre sin navegador en 8 casos y termina en TODO OK.
