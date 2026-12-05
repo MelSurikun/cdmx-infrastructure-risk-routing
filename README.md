@@ -79,14 +79,13 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 | `data/processed/` | Salidas intermedias (celdas_h3.parquet, grafo.graphml, modelado.parquet). No se suben; se regeneran con los scripts |
 | `sql/` | Scripts SQL numerados por orden de ejecución (01_crear_tablas.sql, 02_cargar_datos.sql, ...) |
 | `notebooks/` | Notebooks numerados por orden de ejecución: 01_eda, 02_malla_h3, 03_cubos_olap, 04_caracterizacion y 04_knox (los dos de caracterización), 05_baseline, 06_modelos, 07_clustering, 08_ruteo |
-| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, sesgo de reporte, Knox, modelos, ruteo, diagramas de arquitectura y ficha de infraestructura |
+| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, sesgo de reporte, Knox, modelos, calibración, niveles de riesgo, ruteo, diagramas de arquitectura y ficha de infraestructura |
 | `modelos/` | Modelos de datos explicados: relacional, estrella y multidimensional (con diagramas) |
 | `app/` | App demo en Streamlit (app.py) |
 | `docs/` | Tablero de tareas, fuentes, diccionario de variables, análisis de cubos, arquitectura (`arquitectura.md`, `diagramas/`, `infraestructura/`), bitácora, figuras (`docs/figuras/`) y evidencias de ejecución (`docs/evidencias/`) |
 | `requirements.txt` | Dependencias con versión fija |
 
-Siguen en proceso el notebook 07 (clustering), las secciones de Apriori y excepciones del notebook 04, los niveles por
-escenario (t19) y la app; el avance de cada tarea está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
+Siguen en proceso el notebook 07 (clustering), las secciones de Apriori y excepciones del notebook 04 y la app; el avance de cada tarea está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
 ## Tareas de minería de datos
 
@@ -106,7 +105,7 @@ representación) y aplica las seis tareas de minería a los mismos datos:
 | Detección de desviaciones | Excepciones en cubos | `notebooks/04_caracterizacion.ipynb` | Pendiente |
 
 Además: modelo estrella y lattice de cubos OLAP (hechos), y ruteo adaptativo con los niveles de riesgo (hecho en
-`notebooks/08_ruteo.ipynb`, con niveles provisionales hasta que t19 entregue los niveles por escenario).
+`notebooks/08_ruteo.ipynb`, con los niveles de riesgo por temporada de `src/niveles.py`, t19).
 
 ## Datos
 
@@ -171,6 +170,8 @@ y cada uno está documentado con su URL, fecha de descarga y huella SHA-256 en
    ```
    python src/knox.py                 # knox.csv y knox_parametros.json: radio y ventana del ruteo (t10)
    python src/modelos.py              # árbol, Random Forest y LightGBM (t17, t34, t35; unos 27 minutos)
+   python src/calibracion.py          # curva de calibración, Brier y class_weight contra submuestreo (t18)
+   python src/niveles.py              # niveles de riesgo por temporada: predicciones.parquet (t19)
    python src/ruteo.py                # ruta de prueba Zócalo a CU en los tres escenarios (t21)
    python src/evaluar_ruteo.py        # evaluación del ruteo con el CE5 (t22; tarda varios minutos)
    ```

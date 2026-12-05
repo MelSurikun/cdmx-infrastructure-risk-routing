@@ -122,3 +122,12 @@ Se reprodujeron en la laptop con Windows (i3 de 2 núcleos) las salidas de Knox,
 repo: Knox da la misma razón O/E de 1.15 y LightGBM la misma PR-AUC de 0.745 (diferencias en el cuarto decimal), en 22
 minutos; verificar_knox.py y verificar_ruteo.py terminan en OK. Se agregó la ficha de Windows (ficha_melanie) y la
 evidencia quedó en docs/evidencias/11_ejecucion_windows.txt.
+
+## 2026-12-05 · S4 tareas 18 y 19 y S5 tarea 22 · Calibración, niveles por temporada y ruteo · Melanie (en lugar de Juan)
+
+src/niveles.py fija los cortes de los niveles por temporada en la validación (seca: febrero, marzo y mayo; lluvias:
+junio y julio) y deja predicciones.parquet: la tasa real sube de bajo a crítico en las dos temporadas y alto + crítico
+se mantiene entre 15% y 18% cada mes (con los cortes de julio caía a 9%). src/calibracion.py muestra que LightGBM
+sobreestima de octubre a diciembre y que class_weight o submuestreo no mejoran la PR-AUC y empeoran el Brier. Con los
+niveles nuevos se volvió a correr la evaluación del ruteo: el CE5 ya se cumple con λ = 1, fijada de antemano, y el
+notebook 08 quedó actualizado.

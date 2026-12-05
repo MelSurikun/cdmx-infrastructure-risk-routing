@@ -30,7 +30,7 @@ vez que corre, así que cuando la tarea esté lista basta con correrlo otra vez 
 | Pieza | Tarea | Responsable | Sale continua cuando existe |
 | --- | --- | --- | --- |
 | App demo | t24 | Melanie | `app/app.py` |
-| Niveles de riesgo | t19 | Juan | `data/processed/predicciones.parquet` |
+| Niveles de riesgo | t19 | Melanie (en lugar de Juan) | `data/processed/predicciones.parquet` |
 | Clustering | t14 | Melanie | `notebooks/07_clustering.ipynb` o `data/processed/tipologias_celda.parquet` |
 | Reglas de asociación | t15 | Juan | un notebook o script de `src/` que use `apriori(` de mlxtend |
 | Libro de Tableau | t9 | Melanie | un `.twb` o `.twbx` en el repositorio |
@@ -197,8 +197,9 @@ que hubo de verdad:
   lluvia, encharcamiento) y no en tiempo real.
 - De modelado a preparación: en t17 se agregaron tres variables (`tasa_hist_celda`, `tasa_hist_vecinas` y
   `dias_con_falla_30d`), con su propia prueba de fuga.
-- De evaluación a negocio: el CE5 de la P1 obligó a decidir cuánto desvío se acepta; con λ = 1 no se cumple y con
-  λ = 2 sí, con 2.0% de desvío mediano.
+- De evaluación a negocio: el CE5 de la P1 obligó a decidir cuánto desvío se acepta. Con los niveles provisionales
+  se cumplía solo desde λ = 2; con los niveles por temporada de t19 se cumple con λ = 1, fijada de antemano, con 0.6%
+  de desvío mediano (λ = 2 evita más con 2.1%).
 
 ## 6. Etapas de KDD
 
@@ -227,4 +228,4 @@ celdas-día con 40 variables, y de ahí a las seis tareas de minería y su evalu
 - **Modelos.** PR-AUC de prueba: línea base 0.698, logística 0.695, árbol con entropía 0.723, Random Forest 0.740 y
   LightGBM 0.745.
 - **Salidas.** `probabilidades_modelos.parquet` alimenta los niveles de riesgo (t18 y t19) y el ruteo (t21 y t22,
-  λ = 2 recomendada); los modelos ajustados quedan en `data/processed/modelos/*.joblib` para SHAP (t20) y la app.
+  λ = 1 por omisión); los modelos ajustados quedan en `data/processed/modelos/*.joblib` para SHAP (t20) y la app.

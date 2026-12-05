@@ -1,0 +1,181 @@
+# t22 · Ruteo y su evaluación (CE5) con los niveles de t19, Windows (laptop de Melanie), 5 de diciembre de 2026
+
+Antes (niveles provisionales con los cortes de julio, Mac de Santiago, 4 de diciembre): con lambda = 1 el CE5 no se
+cumplía (diferencia contra el placebo -0.06, IC de -0.26 a 0.14); con lambda = 2 sí (-0.23, IC de -0.46 a -0.02).
+Ahora (niveles de t19): con lambda = 1 se cumple (-0.23, IC de -0.38 a -0.10), ver abajo.
+
+## python src/ruteo.py
+
+Red cargada: 125,039 nodos, 294,396 aristas; niveles: t19 (data/processed/predicciones.parquet); Knox: radio 500 m, ventana 24 h (41 s)
+Fecha de prueba: 2023-08-21 (124 encharcamientos)
+  seco: 4 rutas en 0.5 s
+  lluvia: 4 rutas en 0.4 s
+  encharcamiento: 4 rutas en 0.5 s
+     escenario  lambda  longitud_m  desvio_pct  exposicion  exposicion_escenario  exposicion_evitada_pct  metros_cerca_inundacion  cruza_bloqueo  encharcamientos_activos
+          seco     0.0     14578.9        0.00      0.7649                0.7649                    0.00                      0.0          False                        0
+          seco     0.5     14791.9        1.46      0.6909                0.6909                    8.35                      0.0          False                        0
+          seco     1.0     14791.9        1.46      0.6909                0.6909                    8.35                      0.0          False                        0
+          seco     2.0     14791.9        1.46      0.6909                0.6909                    8.35                      0.0          False                        0
+        lluvia     0.0     14578.9        0.00      0.7649                1.1673                    0.00                      0.0          False                        0
+        lluvia     0.5     14618.2        0.27      0.7246                1.1273                    3.17                      0.0          False                        0
+        lluvia     1.0     15117.6        3.70      0.7073                1.0348                    8.07                      0.0          False                        0
+        lluvia     2.0     16357.2       12.20      0.6407                0.9000                   13.49                      0.0          False                        0
+encharcamiento     0.0     14578.9        0.00      0.7649                1.1673                    0.00                      0.0          False                      124
+encharcamiento     0.5     14618.2        0.27      0.7246                1.1273                    3.17                      0.0          False                      124
+encharcamiento     1.0     14791.9        1.46      0.6909                1.0952                    4.80                      0.0          False                      124
+encharcamiento     2.0     14791.9        1.46      0.6909                1.0952                    4.80                      0.0          False                      124
+
+Rutas distintas con lambda = 1 entre los 3 escenarios: 2; criterio de hecho (la ruta cambia con el escenario): cumple
+Guardado data\processed\rutas_prueba.geojson (44 s)
+
+real	0m46.930s
+
+## python src/verificar_ruteo.py
+
+Red de ruteo.py: 125,039 nodos y 294,396 aristas; grafo de osmnx: 125,039 nodos y 294,396 aristas (57 s)
+  ok    ruteo.py carga todos los nodos y aristas del grafo
+
+8 pares al azar de 3 a 15 km; dia 2023-08-21
+  ok    par 16730->16076: largo 8,173.7 m = networkx 8,173.7 m; continua True
+  ok               costo lambda 1: 13,812.2 = networkx 13,812.2
+  ok    par 50202->116062: largo 17,896.3 m = networkx 17,896.3 m; continua True
+  ok               costo lambda 1: 22,293.1 = networkx 22,293.1
+  ok    par 43481->98535: largo 9,616.6 m = networkx 9,616.6 m; continua True
+  ok               costo lambda 1: 12,993.8 = networkx 12,993.8
+  ok    par 30962->83821: largo 16,528.3 m = networkx 16,528.3 m; continua True
+  ok               costo lambda 1: 25,021.0 = networkx 25,021.0
+  ok    par 117696->102123: largo 13,768.5 m = networkx 13,768.5 m; continua True
+  ok               costo lambda 1: 18,714.7 = networkx 18,714.7
+  ok    par 103014->60471: largo 10,569.7 m = networkx 10,569.7 m; continua True
+  ok               costo lambda 1: 13,663.2 = networkx 13,663.2
+  ok    par 90125->29421: largo 14,973.8 m = networkx 14,973.8 m; continua True
+  ok               costo lambda 1: 24,660.7 = networkx 24,660.7
+  ok    par 74025->100306: largo 6,584.3 m = networkx 6,584.3 m; continua True
+  ok               costo lambda 1: 11,229.6 = networkx 11,229.6
+
+GeoJSON de ruta() en los tres escenarios (Zocalo -> Ciudad Universitaria)
+  ok    seco: metros_por_nivel suma 14,792.0 = longitud 14,791.9
+  ok    seco: exposicion 0.6909, exposicion_escenario 0.6909
+  ok    seco: largo geodesico del LineString 14,752 m contra longitud_m 14,792 m
+  ok    lluvia: metros_por_nivel suma 15,117.7 = longitud 15,117.6
+  ok    lluvia: exposicion 0.7073, exposicion_escenario 1.0348
+  ok    lluvia: largo geodesico del LineString 15,081 m contra longitud_m 15,118 m
+  ok    encharcamiento: metros_por_nivel suma 14,792.0 = longitud 14,791.9
+  ok    encharcamiento: exposicion 0.6909, exposicion_escenario 1.0952
+  ok    encharcamiento: largo geodesico del LineString 14,752 m contra longitud_m 14,792 m
+
+Bloqueos del escenario de encharcamiento
+  ok    par 16730->16076: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 50202->116062: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 43481->98535: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 30962->83821: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 117696->102123: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 103014->60471: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 90125->29421: cruza bloqueo False; hay ruta sin bloqueos True
+  ok    par 74025->100306: cruza bloqueo False; hay ruta sin bloqueos True
+
+Alerta de Waze (HAZARD_WEATHER_FLOOD) a la mitad de la ruta corta Zocalo -> CU
+  ok    la ruta corta cruza la zona bloqueada por la alerta (19 calles bloqueadas)
+  ok    lambda 0.0: con la alerta la ruta no cruza el bloqueo (14,730 m)
+  ok    lambda 1.0: con la alerta la ruta no cruza el bloqueo (15,029 m)
+
+TODO OK (63 s)
+
+real	1m9.987s
+
+## python src/evaluar_ruteo.py
+
+Red cargada (42 s); niveles: t19 (data/processed/predicciones.parquet); Knox: radio 500 m, ventana 24 h
+Dias de la prueba con encharcamientos: 40
+  1/40 2023-08-01: 1009 fallas y 23 encharcamientos en t+1 a t+3 (6 s)
+  2/40 2023-08-02: 809 fallas y 13 encharcamientos en t+1 a t+3 (12 s)
+  3/40 2023-08-03: 671 fallas y 6 encharcamientos en t+1 a t+3 (18 s)
+  4/40 2023-08-05: 881 fallas y 6 encharcamientos en t+1 a t+3 (24 s)
+  5/40 2023-08-07: 923 fallas y 19 encharcamientos en t+1 a t+3 (30 s)
+  6/40 2023-08-10: 476 fallas y 17 encharcamientos en t+1 a t+3 (35 s)
+  7/40 2023-08-11: 551 fallas y 5 encharcamientos en t+1 a t+3 (40 s)
+  8/40 2023-08-12: 730 fallas y 2 encharcamientos en t+1 a t+3 (46 s)
+  9/40 2023-08-13: 877 fallas y 0 encharcamientos en t+1 a t+3 (52 s)
+  10/40 2023-08-18: 745 fallas y 179 encharcamientos en t+1 a t+3 (58 s)
+  11/40 2023-08-19: 908 fallas y 156 encharcamientos en t+1 a t+3 (64 s)
+  12/40 2023-08-21: 1010 fallas y 33 encharcamientos en t+1 a t+3 (70 s)
+  13/40 2023-08-22: 885 fallas y 1 encharcamientos en t+1 a t+3 (75 s)
+  14/40 2023-08-23: 795 fallas y 9 encharcamientos en t+1 a t+3 (81 s)
+  15/40 2023-08-26: 852 fallas y 96 encharcamientos en t+1 a t+3 (88 s)
+  16/40 2023-08-28: 850 fallas y 62 encharcamientos en t+1 a t+3 (95 s)
+  17/40 2023-08-31: 558 fallas y 38 encharcamientos en t+1 a t+3 (100 s)
+  18/40 2023-09-02: 835 fallas y 55 encharcamientos en t+1 a t+3 (106 s)
+  19/40 2023-09-03: 1009 fallas y 53 encharcamientos en t+1 a t+3 (111 s)
+  20/40 2023-09-04: 974 fallas y 31 encharcamientos en t+1 a t+3 (118 s)
+  21/40 2023-09-05: 851 fallas y 8 encharcamientos en t+1 a t+3 (123 s)
+  22/40 2023-09-06: 732 fallas y 1 encharcamientos en t+1 a t+3 (128 s)
+  23/40 2023-09-07: 607 fallas y 0 encharcamientos en t+1 a t+3 (134 s)
+  24/40 2023-09-14: 452 fallas y 71 encharcamientos en t+1 a t+3 (139 s)
+  25/40 2023-09-15: 682 fallas y 20 encharcamientos en t+1 a t+3 (145 s)
+  26/40 2023-09-16: 906 fallas y 36 encharcamientos en t+1 a t+3 (151 s)
+  27/40 2023-09-17: 1059 fallas y 27 encharcamientos en t+1 a t+3 (158 s)
+  28/40 2023-09-18: 1017 fallas y 25 encharcamientos en t+1 a t+3 (164 s)
+  29/40 2023-09-19: 971 fallas y 0 encharcamientos en t+1 a t+3 (170 s)
+  30/40 2023-10-03: 822 fallas y 5 encharcamientos en t+1 a t+3 (177 s)
+  31/40 2023-10-05: 486 fallas y 4 encharcamientos en t+1 a t+3 (183 s)
+  32/40 2023-10-06: 592 fallas y 1 encharcamientos en t+1 a t+3 (188 s)
+  33/40 2023-10-07: 721 fallas y 1 encharcamientos en t+1 a t+3 (194 s)
+  34/40 2023-10-10: 700 fallas y 0 encharcamientos en t+1 a t+3 (200 s)
+  35/40 2023-10-26: 419 fallas y 0 encharcamientos en t+1 a t+3 (206 s)
+  36/40 2023-11-09: 412 fallas y 0 encharcamientos en t+1 a t+3 (212 s)
+  37/40 2023-11-21: 513 fallas y 10 encharcamientos en t+1 a t+3 (218 s)
+  38/40 2023-11-22: 462 fallas y 1 encharcamientos en t+1 a t+3 (225 s)
+  39/40 2023-11-24: 373 fallas y 0 encharcamientos en t+1 a t+3 (231 s)
+  40/40 2023-12-05: 586 fallas y 0 encharcamientos en t+1 a t+3 (238 s)
+
+ce5_por_lambda:
+ lambda  desvio_mediano_pct  desvio_mediano_placebo_pct  mediana_propuesta  mediana_placebo  mediana_corta  promedio_propuesta  promedio_placebo  dif_promedio_placebo   ic95_dif_placebo  pct_pares_menor_que_placebo  pct_pares_mayor_que_placebo  wilcoxon_p_holm  cumple
+    0.5                0.06                        0.35                2.0              2.0            2.0              2.7475            2.7875               -0.0400  [-0.1175, 0.0375]                         19.2                         14.0         0.098284   False
+    1.0                0.56                        1.30                2.0              2.0            2.0              2.5700            2.8037               -0.2338 [-0.3762, -0.0987]                         26.2                         19.0         0.002663    True
+    2.0                2.09                        2.83                2.0              2.0            2.0              2.4100            2.7938               -0.3837 [-0.5587, -0.2275]                         37.2                         21.2         0.000031    True
+    4.0                4.70                        6.65                2.0              2.0            2.0              2.3650            2.7375               -0.3725 [-0.5587, -0.2013]                         35.8                         25.5         0.000465    True
+
+secundaria_por_lambda:
+ lambda  desvio_mediano_pct  desvio_mediano_placebo_pct  mediana_propuesta  mediana_placebo  mediana_corta  promedio_propuesta  promedio_placebo  dif_promedio_placebo   ic95_dif_placebo  pct_pares_menor_que_placebo  pct_pares_mayor_que_placebo  wilcoxon_p_holm  cumple
+    0.5                0.06                        0.35             0.4782           0.5102         0.5084              0.4794            0.5034               -0.0240 [-0.0308, -0.0175]                         51.0                         24.2     6.074522e-13    True
+    1.0                0.56                        1.30             0.4650           0.5015         0.5084              0.4665            0.5008               -0.0343 [-0.0422, -0.0267]                         58.2                         26.0     1.628161e-15    True
+    2.0                2.09                        2.83             0.4263           0.4872         0.5084              0.4356            0.4913               -0.0557 [-0.0678, -0.0443]                         67.5                         23.0     2.923822e-22    True
+    4.0                4.70                        6.65             0.4085           0.4975         0.5084              0.4176            0.4894               -0.0718 [-0.0835, -0.0604]                         69.8                         25.0     1.962179e-25    True
+{
+  "cumple_ce5": true,
+  "cumple_con_medida_secundaria": true,
+  "esquivan_encharcamientos_futuros_pct": {
+    "a_100m": {
+      "corta": 89.7,
+      "escenario_encharcamiento": 89.7,
+      "propuesta": 89.1
+    },
+    "a_radio_knox": {
+      "corta": 79.7,
+      "escenario_encharcamiento": 81.6,
+      "propuesta": 80.9
+    },
+    "pares": 320
+  },
+  "escenario_encharcamiento": {
+    "desvio_mediano_pct": 0.76,
+    "fallas_promedio": 2.572,
+    "fallas_promedio_corta": 2.915,
+    "metros_cerca_activos_promedio": 165.9,
+    "metros_cerca_activos_promedio_corta": 234.8,
+    "pct_pares_con_metros_cerca_corta": 13.5,
+    "pct_pares_con_metros_cerca": 12.2,
+    "pct_cruza_bloqueo": 0.0,
+    "pct_cruza_bloqueo_corta": 6.0
+  }
+}
+ lambda  desvio_mediano  desvio_p90  exposicion_predicha  fallas_100m  fallas_100m_km  fraccion_celdas_con_falla
+   0.00          0.0000      0.0000               0.4420       2.9150          0.2400                     0.4999
+   0.25          0.0000      0.4588               0.4271       2.7950          0.2317                     0.4877
+   0.50          0.0553      1.7761               0.4143       2.7475          0.2272                     0.4794
+   1.00          0.5551      4.6167               0.3961       2.5700          0.2128                     0.4665
+   2.00          2.0858     12.3228               0.3684       2.4100          0.1964                     0.4356
+   4.00          4.7004     20.2823               0.3483       2.3650          0.1898                     0.4176
+Guardado data\processed\evaluacion_ruteo.parquet y data\processed\evaluacion_ruteo.json (285 s)
+
+real	4m48.185s

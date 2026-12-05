@@ -3,7 +3,8 @@
 El proyecto debe quedar **terminado el domingo 6 de diciembre** y se entrega como la **Práctica 6** (reporte,
 acta constitutiva, datos + código, presentación y video). La base de datos, el OLAP y la tabla de modelado están
 completos, y también los modelos no lineales, la prueba de Knox, el ruteo y los diagramas de arquitectura (rama
-`santiago-p6`). Faltan clustering, Apriori, los niveles por escenario, la app y los entregables.
+`santiago-p6`), los niveles de riesgo por temporada y la calibración. Faltan clustering, Apriori, la app y los
+entregables.
 
 ## 1. Estado de las tareas
 
@@ -11,11 +12,11 @@ El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada un
 [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
 - **Hechas:** 1 a 6, 8, 10 (Knox), 11 (binomial negativa), 12, 13, 16, 17 (árbol, Random Forest y LightGBM),
-  21 y 22 (ruteo y su evaluación) y las agregadas 29 (calidad, P02), 30 (modelo estrella, P03), 31 (lattice y
+  18 (calibración y desbalance), 19 (niveles de riesgo por temporada), 21 y 22 (ruteo y su evaluación) y las agregadas 29 (calidad, P02), 30 (modelo estrella, P03), 31 (lattice y
   cubos, P04), 34 (métricas completas), 35 (pipeline y Spark) y 36 (diagramas de arquitectura). La 9 (EDA) está
   hecha en notebook; falta el libro de Tableau.
-- **Pendientes de minería:** 14 clustering (K-Means y DBSCAN), 15 Apriori, 18 calibración, 19 niveles por
-  escenario, 20 SHAP, 32 correlaciones y 33 excepciones en cubos.
+- **Pendientes de minería:** 14 clustering (K-Means y DBSCAN), 15 Apriori, 20 SHAP, 32 correlaciones y 33
+  excepciones en cubos.
 - **Pendientes de producto y cierre:** 23 evaluación final, 24 app, y del S6 la 25 (reporte), 26 (ZIP),
   27 (presentación), 37 (evidencias), 38 (acta) y 39 (video).
 
@@ -35,7 +36,7 @@ El proyecto encadena cinco etapas. Cada una usa la salida de la anterior:
    niveles de riesgo.
 5. **Decisión.** El ruteo usa esos niveles como costo de cada calle y la app lo muestra.
 
-Hoy están completas las etapas 1 y 2, la 4 salvo los niveles por escenario y el ruteo de la 5. De la 3 están Knox y
+Hoy están completas las etapas 1, 2 y 4 y el ruteo de la 5. De la 3 están Knox y
 la binomial negativa; faltan K-means y Apriori. De la 5 falta la app.
 
 ## La parte OLAP en un párrafo
@@ -72,16 +73,12 @@ greedy HRU elige materializar.
 
 ## 2. Qué sigue, en orden de prioridad
 
-1. **t19 Niveles de riesgo por escenario.** Partir de `p_mejor` de `probabilidades_modelos.parquet` (LightGBM).
-   Los cortes fijados en julio se desplazan en agosto a diciembre; fijar cortes por escenario (seco y lluvia) o
-   calibrar antes (t18). `src/ruteo.py` toma `predicciones.parquet` en cuanto exista y luego hay que volver a
-   correr `src/evaluar_ruteo.py`.
-2. **t24 App Streamlit.** Mapa de niveles por fecha, selector de escenario y ruta segura contra ruta corta, con
-   `cargar_red()`, `ruta()` y `comparar()` de `src/ruteo.py` y λ = 2 por omisión.
-3. **t14 Clustering** (K-Means y DBSCAN sobre el cubo C5). Ya no es opcional: la Práctica 6 lo pide en §17 y §21.
-4. **t15 Apriori, t20 SHAP, t32 correlaciones, t33 excepciones en cubos.** Si falta tiempo, se recorta primero
-   t33, t15 y t18 calibración.
-5. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
+1. **t24 App Streamlit.** Mapa de niveles por fecha, selector de escenario y ruta segura contra ruta corta, con
+   `cargar_red()`, `ruta()` y `comparar()` de `src/ruteo.py` y λ = 1 por omisión (2 y 4 en el selector).
+2. **t14 Clustering** (K-Means y DBSCAN sobre el cubo C5). Ya no es opcional: la Práctica 6 lo pide en §17 y §21.
+3. **t20 SHAP, t32 correlaciones, t23 evaluación final, t15 Apriori y t33 excepciones en cubos.** Si falta tiempo,
+   se recortan primero t33 y t15.
+4. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
 
 ## 3. Cifras clave (para el reporte y para la exposición)
 
@@ -96,8 +93,10 @@ greedy HRU elige materializar.
 | Línea base (prueba, ago a dic) | PR-AUC 0.698, recall en alto y crítico 46%, PAI 3.87 |
 | Regresión logística | PR-AUC 0.695 (0.707 entrenada sin el hueco de abril) |
 | Mejor modelo: LightGBM (prueba) | PR-AUC 0.745, recall en alto y crítico 49%, PAI 4.16 |
+| Niveles de riesgo por temporada (t19) | tasa real de bajo a crítico 2%, 39%, 67% y 85%; alto + crítico entre 15% y 18% cada mes |
+| Calibración (t18) | Brier 0.099; class_weight y submuestreo no mejoran la PR-AUC y suben el Brier a 0.132 |
 | Knox (≤ 500 m, ≤ 72 h después) | O/E 1.15 (IC 1.10 a 1.22); encharcamiento → desazolve en 24 h, lift 2.0 |
-| Ruteo (CE5, λ = 2) | pasa por menos fallas reales que rutas placebo con 2.0% de desvío mediano; con λ = 1 no |
+| Ruteo (CE5, λ = 1, con los niveles de t19) | 0.23 fallas menos por ruta que rutas placebo con el mismo desvío (IC 0.10 a 0.38), con 0.6% de desvío mediano; con λ = 2, 0.38 menos con 2.1% |
 
 Hallazgos que vale la pena contar:
 
@@ -122,9 +121,10 @@ ese día (1 = días sin encharcamientos).
 
 ![Calidad de ubicación por canal](docs/figuras/cubo_c4_canal.png)
 
-**Niveles de riesgo en la prueba.** La tasa real de fallas sube de bajo a crítico en los dos modelos.
+**Niveles de riesgo en la prueba.** Con los cortes por temporada (t19), la tasa real de fallas sube de bajo a
+crítico en las dos temporadas.
 
-![Niveles de riesgo en la prueba](docs/figuras/baseline_niveles.png)
+![Niveles de riesgo en la prueba](docs/figuras/niveles_1_tasa_real.png)
 
 ## 4. Si el profesor pregunta por el modelo estrella o la tabla de hechos
 
@@ -172,8 +172,8 @@ celdas crónicas, horarios, relación con el Atlas y tiempo de atención).
 
 **Respuesta corta sobre el avance:** "La base de datos está completa: integración, modelo estrella, cubos y la
 tabla de modelado con su prueba de fuga de información. LightGBM supera a la línea base (PR-AUC 0.745 contra
-0.698), la prueba de Knox confirma el patrón encharcamiento → falla y el ruteo ya evita fallas con 2% de desvío.
-Faltan los niveles por escenario, el clustering y la app."
+0.698), la prueba de Knox confirma el patrón encharcamiento → falla y, con los niveles de riesgo por temporada, el
+ruteo evita fallas con menos de 1% de desvío mediano. Faltan el clustering y la app."
 
 ## 5. Cómo reproducir todo en otra computadora
 

@@ -1,0 +1,56 @@
+# t19 y t18 · Niveles de riesgo por temporada y calibración, Windows (laptop de Melanie), 5 de diciembre de 2026
+
+## python src/niveles.py (t19)
+
+Cortes por temporada (fijados en la validacion, sin abril):
+  lluvias  [0.229, 0.722, 0.878]  meses [6, 7]
+  seca     [0.208, 0.662, 0.837]  meses [2, 3, 5]
+
+Validez en la prueba (agosto a diciembre):
+  total    monotona True; tasa real bajo a critico [0.0208, 0.3896, 0.67, 0.8524]; recall alto + critico 0.527; 16.52% de celdas-dia en alto + critico
+  lluvias  monotona True; tasa real bajo a critico [0.0255, 0.4468, 0.7446, 0.9001]; recall alto + critico 0.512; 16.66% de celdas-dia en alto + critico
+  seca     monotona True; tasa real bajo a critico [0.0175, 0.3496, 0.6189, 0.8181]; recall alto + critico 0.539; 16.42% de celdas-dia en alto + critico
+
+% de celdas-dia en alto + critico por mes de la prueba:
+     por_temporada  cortes_de_julio  tasa_real
+mes                                           
+8             17.3             15.4       26.8
+9             16.0             14.2       25.2
+10            18.4             13.0       23.4
+11            15.6             10.2       20.3
+12            15.1              9.2       18.8
+
+Guardado data\processed\predicciones.parquet (598,779 filas), data\processed\niveles_cortes.json, data\processed\niveles_tabla.csv y niveles_1_tasa_real.png, niveles_2_por_mes.png
+VALIDEZ OK: la tasa real sube de bajo a critico en total y en cada temporada
+
+## python src/calibracion.py (t18)
+
+Desbalance: lightgbm {'min_child_samples': 50, 'n_estimators': 300, 'num_leaves': 15}; 338,283 filas de ajuste, 25.0% de positivos
+  sin_ajuste             PR-AUC 0.7447  Brier 0.0991  p media 0.263 (16 s)
+  class_weight_balanced  PR-AUC 0.7444  Brier 0.1315  p media 0.360 (18 s)
+  submuestreo_1a1        PR-AUC 0.7433  Brier 0.1316  p media 0.361 (12 s)
+
+Calibracion y desbalance:
+                        modelo             conjunto  pr_auc  roc_auc  brier  recall_alto_critico  p_media
+                      lightgbm validacion_sin_abril  0.7889   0.9277 0.0956               0.4762   0.2506
+                      lightgbm               prueba  0.7447   0.9200 0.0991               0.4926   0.2626
+                lightgbm_platt               prueba  0.7447   0.9200 0.0994               0.4926   0.2666
+            lightgbm_isotonica               prueba  0.7398   0.9199 0.0993               0.4928   0.2666
+           lightgbm_sin_ajuste               prueba  0.7447   0.9200 0.0991               0.4926   0.2626
+lightgbm_class_weight_balanced               prueba  0.7444   0.9200 0.1315               0.4920   0.3603
+      lightgbm_submuestreo_1a1               prueba  0.7433   0.9199 0.1316               0.4919   0.3610
+
+p media contra tasa real por mes (sin abril):
+ mes   conjunto  p_media  tasa_real  celdas_dia
+   2 validacion    0.261      0.233       50652
+   3 validacion    0.245      0.238       56079
+   5 validacion    0.226      0.264       56079
+   6 validacion    0.250      0.247       54270
+   7 validacion    0.272      0.289       56079
+   8     prueba    0.282      0.268       56079
+   9     prueba    0.274      0.252       54270
+  10     prueba    0.265      0.234       56079
+  11     prueba    0.248      0.203       54270
+  12     prueba    0.242      0.188       50652
+
+Guardado data\processed\calibracion.csv, data\processed\calibracion_curvas.csv, data\processed\calibracion_mensual.csv y calibracion_1_curva.png, calibracion_2_por_mes.png (50 s)
