@@ -1,0 +1,17 @@
+# §6 Fuentes de datos · huellas SHA-256 de data/raw contra docs/fuentes_datos.md, Windows (laptop de Melanie), 5 de diciembre de 2026
+
+Las huellas se calculan con hashlib.sha256 en src/empaquetar_entrega.py (paso 1) y se comparan con la tabla de
+docs/fuentes_datos.md, que guarda la huella de la descarga del portal de datos abiertos.
+
+1. Huellas de data/raw contra docs/fuentes_datos.md:
+   coincide                                 ReportesAgua20222024.csv
+   coincide                                 locatel0311-2023.csv
+   coincide                                 capas/alcaldias/alcaldias.geojson
+   coincide                                 capas/colonias/colonias.geojson
+   coincide                                 capas/codigos_postales/codigos_postales.geojson
+   coincide                                 capas/atlas_inundaciones/atlas_inundaciones.zip
+   coincide                                 capas/censo_ageb_demografia/censo_ageb_demografia.geojson
+   coincide                                 capas/censo_ageb_internet/censo_ageb_internet.geojson
+   coincide                                 capas/ids_ageb/ids_ageb.csv
+   coincide                                 capas/ids_ageb/ids_ageb_diccionario.xlsx
+

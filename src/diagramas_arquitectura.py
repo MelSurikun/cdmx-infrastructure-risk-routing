@@ -696,7 +696,7 @@ def arquitectura_general(c: dict) -> Lienzo:
                  f"{c['variables_modelado']} variables · y a 72 h", True),
                 ("caja", "Clasificación", f"árbol, Random Forest y\nLightGBM: PR-AUC {c['pr_auc_mejor']:.3f}\n"
                  f"(línea base {c['pr_auc_base']:.3f})", True),
-                ("caja", "Niveles de riesgo", "bajo, medio, alto, crítico\npor escenario (t18 y t19)",
+                ("caja", "Niveles de riesgo", "bajo, medio, alto, crítico\npor temporada (t18 y t19)",
                  listo("niveles")),
                 ("caja", "Ruteo adaptativo", "largo × (1 + λ · riesgo)\ngrafo de 125,039 nodos", True)]
     fila_a = [lz.forma(tipo, x, y + 16, w, 96, [T(t, 9.8), D(d, 8.4)], borde=CAPA["ml"][0], punteada=not ok)
@@ -724,7 +724,7 @@ def arquitectura_general(c: dict) -> Lienzo:
     piezas = [("componente", "App Streamlit (t24)", "niveles por fecha y\nescenario; ruta segura\ncontra ruta corta",
                listo("app")),
               ("componente", "Tableau", "exploración de los\ncubos (CSV de olap/)", listo("tableau")),
-              ("artefacto", "Notebooks 01 a 08", "ejecutados, con figuras\nen docs/figuras/", True),
+              ("artefacto", "Notebooks 01 a 09", "ejecutados, con figuras\nen docs/figuras/", True),
               ("artefacto", "Rutas en GeoJSON", "contrato de la P1;\nalertas con formato\nde Waze", True)]
     for (x, w), (tipo, t, d, ok) in zip(repartir(X_CMP + 16, W_CMP - 32, 4, 18), piezas):
         lz.forma(tipo, x, y + 14, w, h - 28, [T(t, 9.6), D(d, 8.2)], borde=CAPA["tablero"][0], punteada=not ok)
@@ -813,7 +813,7 @@ def despliegue(c: dict) -> Lienzo:
                   ("Variables y modelos", "variables.py · modelado.py · sesgo_reporte.py\n"
                                           "modelos.py · metricas.py · knox.py"),
                   ("Ruteo", "ruteo.py · evaluar_ruteo.py · verificar_ruteo.py"),
-                  ("Notebooks 01 a 08", "Jupyter con el kernel cdmx_riesgo"),
+                  ("Notebooks 01 a 09", "Jupyter con el kernel cdmx_riesgo"),
                   ("data/processed/", "parquet · GraphML · joblib · CSV · JSON")]
     for k, (nombre, det) in enumerate(artefactos):
         lz.forma("artefacto", 522, 334 + k * 77, 366, 64, [T(nombre, 9.6), D(det, 8.2)], borde=CAPA["ml"][0])
@@ -963,7 +963,7 @@ def crisp_dm(c: dict) -> Lienzo:
                        "• Partición temporal: ene a jul / ago a dic\n"
                        f"• PR-AUC {c['pr_auc_mejor']:.3f} contra {c['pr_auc_base']:.3f} de la\n"
                        "  línea base; niveles monótonos\n"
-                       "• Ruteo: el CE5 se cumple con λ = 2\n• Bootstrap por días e IC 95%"),
+                       "• Ruteo: el CE5 se cumple con λ = 1\n• Bootstrap por días e IC 95%"),
         "despliegue": ((60, 340, 400, 150), "6  Despliegue (propuesto)", "S5 y S6",
                        "• App en Streamlit: niveles por fecha\n  y escenario, ruta segura contra corta\n"
                        "• actualizar_cubos.py rehace todo con\n  un nuevo corte del portal\n"
@@ -994,12 +994,13 @@ def crisp_dm(c: dict) -> Lienzo:
     lz.linea([(m.x, m.y + 80), (e.x + e.w, e.y + 80)], **gris)
     lz.texto(650, m.y + 64, [D("PR-AUC, PAI, niveles y CE5", 8.4)])
     lz.linea([(e.x + e.w / 2 - 60, e.y), (s.x + s.w / 2 - 60, s.y + s.h)], **gris)
-    lz.texto(s.x + s.w / 2 - 50, (s.y + s.h + e.y) / 2, [D("niveles y λ = 2", 8.2)], alinear="left")
-    # Vuelta de la evaluación al negocio: el CE5 no se cumple con λ = 1 y obliga a decidir cuánto desvío se acepta
+    lz.texto(s.x + s.w / 2 - 50, (s.y + s.h + e.y) / 2, [D("niveles y λ = 1", 8.2)], alinear="left")
+    # Vuelta de la evaluación al negocio: con los cortes de julio el CE5 solo se cumplía con λ = 2; eso llevó a
+    # fijar los niveles por temporada (t19), y con ellos se cumple con λ = 1
     xv = e.x + e.w + 50
     lz.linea([(e.x + e.w, e.y + 40), (xv, e.y + 40), (xv, n.y + n.h + 26), (n.x + n.w - 60, n.y + n.h + 26),
               (n.x + n.w - 60, n.y + n.h)], **vuelta)
-    lz.texto(n.x + n.w - 52, n.y + n.h + 44, [D("el CE5 obliga a decidir\ncuánto desvío se acepta", 8.2)],
+    lz.texto(n.x + n.w - 52, n.y + n.h + 44, [D("el CE5 llevó a fijar los\nniveles por temporada", 8.2)],
              alinear="left")
     yl = 752
     lz.linea([(40, yl), (85, yl)], **gris)
@@ -1026,7 +1027,7 @@ def kdd(c: dict) -> Lienzo:
               ("5 Minería", "clasificación,\nregresión, clustering,\nasociación, secuencias\ny desviaciones",
                "tareas 10, 11,\n14, 15, 16, 17\ny 33", "6 tareas de\nminería de datos"),
               ("6 Evaluación", "partición temporal,\nPR-AUC, PAI,\nniveles y CE5",
-               "metricas.py\ntareas 18, 19,\n22, 23 y 34", f"PR-AUC {c['pr_auc_mejor']:.3f}\nniveles monótonos\nCE5 con λ = 2"),
+               "metricas.py\ntareas 18, 19,\n22, 23 y 34", f"PR-AUC {c['pr_auc_mejor']:.3f}\nniveles monótonos\nCE5 con λ = 1"),
               ("7 Representación", "app, mapas,\nSHAP y figuras",
                "tareas 20 y 24\ndocs/figuras/", "app, mapas\ny figuras")]
     cols = repartir(30, 1240, 7, 24)
@@ -1207,8 +1208,8 @@ def arquitectura_ml(c: dict) -> Lienzo:
     # E. Salidas y uso
     seccion(1078, 140, "E  Salidas y uso")
     salidas = [("artefacto", "probabilidades_\nmodelos.parquet", "p de los 5 modelos por\ncelda y día", True),
-               ("caja", "Niveles (t18, t19)", "calibración y cortes\npor escenario", listo("niveles")),
-               ("caja", "Ruteo (t21, t22)", "largo × (1 + λ · riesgo)\nλ = 2 recomendada", True),
+               ("caja", "Niveles (t18, t19)", "calibración y cortes\npor temporada", listo("niveles")),
+               ("caja", "Ruteo (t21, t22)", "largo × (1 + λ · riesgo)\nλ = 1 por omisión", True),
                ("caja", "App (t24)", "mapa de niveles y\nruta segura", listo("app")),
                ("artefacto", "modelos/*.joblib", "SHAP (t20) y\nla app", True)]
     cajas = [lz.forma(tipo, x, 1112, w, 92, [T(t, 9.2), D(d, 8.2)], borde=verde, punteada=not ok)

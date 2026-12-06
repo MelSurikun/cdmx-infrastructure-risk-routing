@@ -79,7 +79,7 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 | `data/processed/` | Salidas intermedias (celdas_h3.parquet, grafo.graphml, modelado.parquet). No se suben; se regeneran con los scripts |
 | `sql/` | Scripts SQL numerados por orden de ejecución (01_crear_tablas.sql, 02_cargar_datos.sql, ...) |
 | `notebooks/` | Notebooks numerados por orden de ejecución: 01_eda, 02_malla_h3, 03_cubos_olap, 04_caracterizacion y 04_knox (los dos de caracterización), 05_baseline, 06_modelos, 07_clustering, 08_ruteo, 09_interpretacion_y_evaluacion (correlaciones, SHAP y evaluación final) |
-| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, sesgo de reporte, Knox, modelos, calibración, niveles de riesgo, clustering, Apriori, excepciones en cubos, correlaciones, SHAP, evaluación final, ruteo, diagramas de arquitectura y ficha de infraestructura |
+| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, sesgo de reporte, Knox, modelos, calibración, niveles de riesgo, clustering, Apriori, excepciones en cubos, correlaciones, SHAP, evaluación final, ruteo, diagramas de arquitectura, ficha de infraestructura y ZIP del entregable 3 |
 | `modelos/` | Modelos de datos explicados: relacional, estrella y multidimensional (con diagramas) |
 | `app/` | App demo en Streamlit (app.py) |
 | `docs/` | Tablero de tareas, fuentes, diccionario de variables, análisis de cubos, arquitectura (`arquitectura.md`, `diagramas/`, `infraestructura/`), bitácora, figuras (`docs/figuras/`) y evidencias de ejecución (`docs/evidencias/`) |
@@ -115,6 +115,14 @@ Las fuentes principales provienen del [Portal de Datos Abiertos de la CDMX](http
 Reportes de agua (SACMEX) y Solicitudes *0311 (ADIP / Locatel). Los archivos se guardan en `data/raw/`
 y cada uno está documentado con su URL, fecha de descarga y huella SHA-256 en
 [docs/fuentes_datos.md](docs/fuentes_datos.md).
+
+**Si recibiste el ZIP del entregable 3** (`E3_entregable3_datos_y_codigo.zip`), ya trae `data/raw/` con los datos
+que usa el proyecto y `data/processed/` con las salidas, salvo el grafo vial. Primero comprueba las huellas con
+`python src/empaquetar_entrega.py --verificar .` (debe terminar en TODO OK; `ENTREGA.md` explica el contenido).
+Con eso ya se pueden abrir los notebooks; para la app y el ruteo hay que descargar antes el grafo con
+`python src/grafo_vial.py` (OpenStreetMap cambia con el tiempo, así que las cifras del ruteo pueden variar un poco).
+Para rehacer todo desde los CSV, sigue los pasos de "Base de datos". El ZIP se arma con
+`python src/empaquetar_entrega.py` (queda en `temp/entrega/`, que git ignora).
 
 ## Base de datos
 

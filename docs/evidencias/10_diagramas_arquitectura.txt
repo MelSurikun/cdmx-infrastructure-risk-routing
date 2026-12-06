@@ -1,3 +1,21 @@
+# python src/diagramas_arquitectura.py (t36), Windows (laptop de Melanie), 5 de diciembre de 2026
+
+Vuelto a correr al cerrar la minería: app, niveles, clustering, Apriori, SHAP y calibración ya salen con borde continuo.
+Se actualizaron los textos de λ (el ruteo usa λ = 1 por omisión desde t19) y la lista de notebooks (01 a 09).
+El aviso de equivalencia_spark.json es porque esa salida de Santiago está en el .gitignore; el script usa la cifra documentada.
+
+  aviso: se usa la cifra documentada porque no se pudo leer equivalencia_spark.json: [Errno 2] No such file or directory: 'C:\\Users\\Melanie\\Desktop\\ruteoproyect\\cdmx-infrastructure-risk-routing\\data\\processed\\equivalencia_spark.json'
+Guardado docs\figuras\arquitectura_1_general.png y docs/diagramas/arquitectura_1_general.drawio
+Guardado docs\figuras\arquitectura_2_despliegue.png y docs/diagramas/arquitectura_2_despliegue.drawio
+Guardado docs\figuras\arquitectura_3_flujo_etl.png y docs/diagramas/arquitectura_3_flujo_etl.drawio
+Guardado docs\figuras\arquitectura_4_crisp_dm.png y docs/diagramas/arquitectura_4_crisp_dm.drawio
+Guardado docs\figuras\arquitectura_5_kdd.png y docs/diagramas/arquitectura_5_kdd.drawio
+Guardado docs\figuras\arquitectura_6_ml.png y docs/diagramas/arquitectura_6_ml.drawio
+Piezas con borde punteado (sin archivo todavía): tableau
+Revisión de acomodo: ningún texto se sale de su caja ni se encima.
+
+---
+
 # python src/diagramas_arquitectura.py (t36), Mac M4, 4 de diciembre de 2026
 
 Guardado docs/figuras/arquitectura_1_general.png y docs/diagramas/arquitectura_1_general.drawio

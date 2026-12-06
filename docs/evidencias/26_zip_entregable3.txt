@@ -1,0 +1,37 @@
+# t26 · Entregable 3 (datos históricos + código fuente), Windows (laptop de Melanie), 5 de diciembre de 2026
+
+## python src/empaquetar_entrega.py
+
+1. Huellas de data/raw contra docs/fuentes_datos.md:
+   coincide                                 ReportesAgua20222024.csv
+   coincide                                 locatel0311-2023.csv
+   coincide                                 capas/alcaldias/alcaldias.geojson
+   coincide                                 capas/colonias/colonias.geojson
+   coincide                                 capas/codigos_postales/codigos_postales.geojson
+   coincide                                 capas/atlas_inundaciones/atlas_inundaciones.zip
+   coincide                                 capas/censo_ageb_demografia/censo_ageb_demografia.geojson
+   coincide                                 capas/censo_ageb_internet/censo_ageb_internet.geojson
+   coincide                                 capas/ids_ageb/ids_ageb.csv
+   coincide                                 capas/ids_ageb/ids_ageb_diccionario.xlsx
+
+2. 241 archivos (272.8 MB sin comprimir) + SHA256SUMS.txt y ENTREGA.md
+   data/raw                        184.5 MB
+   data/processed                   70.8 MB
+   docs                             10.1 MB
+   notebooks                         6.2 MB
+   modelos                           0.6 MB
+   src                               0.4 MB
+   sql                               0.0 MB
+   app                               0.0 MB
+   ESTADO_DEL_PROYECTO.md            0.0 MB
+   README.md                         0.0 MB
+   .gitignore                        0.0 MB
+   requirements.txt                  0.0 MB
+
+3. Guardado temp\entrega\E3_entregable3_datos_y_codigo.zip: 112.3 MB comprimido
+   SHA-256 del ZIP: 52bc100c12e95c1a7ec4b458b143ee25819553f1f0ccb52c94bb094307d89022
+
+## python src/empaquetar_entrega.py --verificar <carpeta donde se descomprimió el ZIP>
+
+241 de 241 archivos coinciden con SHA256SUMS.txt
+TODO OK

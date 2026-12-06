@@ -24,8 +24,9 @@ El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada un
 - **Pendientes de minería:** ninguna.
 - **Criterios del acta de la P01:** se cumplen CE1 a CE6; **CE7 (interpretabilidad) queda parcial hasta que el
   profesor lo valide** (notebook 09, parte 3).
-- **Pendientes de producto y cierre:** del S6, la 25 (reporte), 26 (ZIP),
-  27 (presentación), 37 (evidencias), 38 (acta) y 39 (video).
+- **Pendientes de producto y cierre:** del S6, la 25 (reporte), 27 (presentación), 38 (acta) y 39 (video), y
+  las capturas que faltan en la 37 (app, Tableau y DBeaver; ver `docs/evidencias/README.md`). La 26 (ZIP) ya se arma
+  con `python src/empaquetar_entrega.py`; hay que volver a correrlo justo antes de entregar.
 
 ## Mapa de los modelos propuestos
 
@@ -226,3 +227,5 @@ primera vez también se descarga el grafo vial y tarda unos minutos. Después se
 | Tipologías de zona (clustering) | `notebooks/07_clustering.ipynb` y `src/clustering.py` |
 | Correlaciones, SHAP y evaluación final | `notebooks/09_interpretacion_y_evaluacion.ipynb` (`src/correlaciones.py`, `src/shap_modelo.py`, `src/evaluacion_final.py`) |
 | Sesgo de reporte, Apriori y excepciones en cubos | `notebooks/04_caracterizacion.ipynb` (`src/sesgo_reporte.py`, `src/apriori_c2.py`, `src/excepciones_c1.py`) |
+| Qué evidencia va en cada sección de la P6 | `docs/evidencias/README.md` |
+| ZIP del entregable 3 | `python src/empaquetar_entrega.py` → `temp/entrega/E3_entregable3_datos_y_codigo.zip` |

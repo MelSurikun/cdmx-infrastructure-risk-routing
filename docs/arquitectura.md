@@ -26,6 +26,7 @@ código 1 y dice dónde. Los `.drawio` se abren en diagrams.net por si hay que m
 
 Un borde punteado quiere decir que esa tarea todavía no deja su archivo en el repositorio. El script lo revisa cada
 vez que corre, así que cuando la tarea esté lista basta con correrlo otra vez para que el borde salga continuo.
+Al volver a correrlo el 5 de diciembre de 2026 (Windows) solo queda punteado el libro de Tableau.
 
 | Pieza | Tarea | Responsable | Sale continua cuando existe |
 | --- | --- | --- | --- |
@@ -107,7 +108,7 @@ decimal; ver `docs/evidencias/11_ejecucion_windows.txt`). La base pesa
 | PostgreSQL | 17.11 en Windows, 18.1 en la Mac | base `cdmx_riesgo`: `raw`, `stg`, `geo` y `dw` |
 | Python | 3.12 en un entorno virtual (`.venv`) | ETL en Python, variables, modelos, Knox, ruteo, notebooks y app |
 | Spark | 4.3 (pyspark en modo local) con Java 21 | equivalencia del pipeline de transformación con Spark ML (t35) |
-| JupyterLab e ipykernel | 4.6 y 7.4 | notebooks 01 a 08 |
+| JupyterLab e ipykernel | 4.6 y 7.4 | notebooks 01 a 09 |
 | Streamlit | 1.67 | app demo (t24) |
 | Tableau Desktop | 2026.2 en la Mac; instalado en Windows | exploración de los cubos (CSV de `data/processed/olap/`) |
 | pgAdmin 4 | el que trae el instalador de PostgreSQL | revisar tablas a mano (opcional) |
@@ -197,7 +198,7 @@ que hubo de verdad:
   lluvia, encharcamiento) y no en tiempo real.
 - De modelado a preparación: en t17 se agregaron tres variables (`tasa_hist_celda`, `tasa_hist_vecinas` y
   `dias_con_falla_30d`), con su propia prueba de fuga.
-- De evaluación a negocio: el CE5 de la P1 obligó a decidir cuánto desvío se acepta. Con los niveles provisionales
+- De evaluación a negocio: el CE5 de la P1 llevó a fijar los niveles por temporada. Con los niveles provisionales
   se cumplía solo desde λ = 2; con los niveles por temporada de t19 se cumple con λ = 1, fijada de antemano, con 0.6%
   de desvío mediano (λ = 2 evita más con 2.1%).
 

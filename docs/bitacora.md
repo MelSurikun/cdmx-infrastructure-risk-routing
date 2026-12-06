@@ -171,3 +171,10 @@ Con el reporte de la P01 se agregaron a src/evaluacion_final.py los criterios CE
 CE1 a CE6: datos trazables, 96.1% del *0311 con unidad espacial (92.1% del control a ≤ 250 m de su CP), Knox,
 49.4% de las fallas en el 10% con mayor índice contra 44.9% de la línea base, ruteo y equidad (Spearman con el IDS
 de +0.58 a +0.39, en parte mecánico). CE7 queda parcial: falta la validación del profesor.
+
+## 2026-12-05 · S6 tareas 26 y 37 y S5 tarea 36 · ZIP del entregable 3, evidencias y diagramas · Melanie
+
+src/empaquetar_entrega.py arma el ZIP del entregable 3 (código, notebooks ejecutados, documentación, datos crudos de
+2023 y salidas, sin el grafo vial) con la huella SHA-256 de cada archivo; antes comprueba que los datos crudos tengan
+las huellas de docs/fuentes_datos.md (10 de 10). docs/evidencias/README.md indica qué evidencia corresponde a cada
+sección de la P6. Se volvieron a generar los diagramas de arquitectura: solo Tableau sigue punteado.
