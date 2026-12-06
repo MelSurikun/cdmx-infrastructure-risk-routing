@@ -138,3 +138,11 @@ app/app.py (Streamlit) muestra los niveles de riesgo del día en el mapa y la ru
 tres escenarios, con λ = 1 por omisión; con un clic en el mapa se marcan el origen, el destino o un encharcamiento,
 bache o cierre simulado, y la ruta se recalcula. Tiene pestañas de niveles, de modelos y evaluación y de tipologías
 (se llena con t14). src/verificar_app.py la recorre sin navegador en 8 casos y termina en TODO OK.
+
+## 2026-12-05 · S3 tarea 14 · Tipologías de zonas con clustering · Melanie
+
+src/clustering.py y notebooks/07_clustering.ipynb agrupan las 1,053 celdas con fallas a partir del cubo C5 (más la
+mezcla de fallas y la parte inundable del C7). K-Means con k = 3 (la mayor silueta entre 3 y 5, 0.25) da tres tipos:
+crónica de fugas, crónica inundable (drenaje y baches) y esporádica de baja intensidad; las 756 celdas sin fallas son
+un cuarto tipo. DBSCAN no encuentra grupos separados, solo 18 celdas atípicas, así que los tipos son un continuo. Sin
+ver el modelo, los tipos separan la tasa real de falla en la prueba (52%, 43% y 4%), y la app ya los muestra.

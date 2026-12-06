@@ -1,0 +1,70 @@
+# t14 · Tipologías de zonas con clustering (K-Means y DBSCAN), Windows (laptop de Melanie), 5 de diciembre de 2026
+
+## python src/clustering.py
+
+Celdas: 1,809; con fallas (entran al clustering): 1,053; sin fallas: 756; conteos iguales al cubo C5: True
+
+K-Means, inercia y silueta por k:
+ k  inercia  silueta
+ 2 5115.968    0.329
+ 3 4001.942    0.252
+ 4 3480.000    0.234
+ 5 3115.326    0.237
+ 6 2830.563    0.240
+ 7 2579.567    0.225
+ 8 2394.521    0.220
+k elegido (mayor silueta entre 3 y 5): 3 (silueta 0.252)
+
+Perfiles por tipologia:
+tipologia                                                   crónica de fugas                      crónica inundable (drenaje y baches)                   esporádica de baja intensidad                                         sin fallas reportadas
+celdas                                                                   439                                                       424                                             190                                                           756
+pct_fallas                                                             43.17                                                     56.03                                             0.8                                                           0.0
+log_fallas_km                                                            2.0                                                      2.32                                             0.6                                                           0.0
+meses_con_falla                                                        11.07                                                     11.55                                            3.29                                                           0.0
+coef_variacion                                                           0.7                                                      0.59                                            2.15                                                           NaN
+pct_fuga                                                                0.67                                                      0.38                                            0.51                                                           NaN
+pct_bache                                                               0.13                                                      0.24                                            0.19                                                           NaN
+log_ench_km2                                                            0.57                                                       0.9                                            0.08                                                          0.01
+peligro_inundacion                                                      2.66                                                      3.99                                            1.86                                                           2.6
+fallas_anio                                                           131.96                                                    177.33                                            5.64                                                           0.0
+fallas_km                                                               9.29                                                     11.55                                            1.08                                                           0.0
+ench_km2                                                                1.56                                                      2.63                                            0.14                                                          0.02
+pct_drenaje                                                             0.21                                                      0.37                                             0.3                                                           NaN
+pob                                                                  9440.64                                                  10583.61                                          2199.5                                                        112.54
+ids                                                                      0.8                                                      0.83                                             0.7                                                          0.67
+pct_sin_internet                                                       25.52                                                      22.4                                           39.42                                                         44.18
+densidad_vial                                                          18.24                                                     19.21                                            9.35                                                          1.82
+km_via                                                                 15.51                                                     16.35                                            7.95                                                          1.55
+factor_subregistro                                                      1.03                                                      1.18                                            0.67                                                          0.56
+alcaldias_principales  Iztapalapa (73), Gustavo A. Madero (54), Tlalpan (50)  Gustavo A. Madero (56), Iztapalapa (50), Cuauhtémoc (36)  Milpa Alta (41), Tlalpan (40), Xochimilco (28)  Milpa Alta (303), Tlalpan (251), La Magdalena Contreras (50)
+tasa_real_72h                                                           42.6                                                      52.2                                             3.8                                                           0.0
+pct_alto_critico                                                        25.8                                                      43.8                                             0.0                                                           0.0
+
+DBSCAN: min_samples 14, eps 1.607 (percentil 90 de la k-distancia); sensibilidad:
+ percentil   eps  grupos  ruido  pct_ruido
+        50 1.051       2    258       24.5
+        75 1.293       1     85        8.1
+        90 1.607       1     18        1.7
+        95 1.811       1      6        0.6
+ARI entre DBSCAN (sin ruido) y K-Means: 0.000
+
+Guardado data\processed\tipologias_celda.parquet, data\processed\clustering_k.csv, data\processed\clustering_perfiles.csv, data\processed\clustering_resumen.json y clustering_1_k.png, clustering_2_perfiles.png, clustering_3_mapa.png, clustering_4_dbscan.png
+
+## notebooks/07_clustering.ipynb
+
+Ejecutado de principio a fin con nbconvert (--execute --inplace) sin errores. Figuras: docs/figuras/clustering_1_k.png,
+clustering_2_perfiles.png, clustering_3_mapa.png y clustering_4_dbscan.png.
+
+## python src/verificar_app.py (con tipologias_celda.parquet)
+
+  ok    21 ago, seco, lambda 1, Zocalo a CU: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 8%; cerca de encharcamientos 0 m; cruza bloqueo no (58 s)
+  ok    encharcamiento, lambda 1: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 5%; cerca de encharcamientos 0 m; cruza bloqueo no (60 s)
+  ok    encharcamiento, lambda 2: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 5%; cerca de encharcamientos 0 m; cruza bloqueo no (62 s)
+  ok    lluvia, lambda 2: ruta segura 16.4 km (+12.2% contra la corta); riesgo evitado 13%; cerca de encharcamientos 0 m; cruza bloqueo no (63 s)
+  ok    lluvia, lambda 0 (debe ser la ruta corta): ruta segura 14.6 km (+0.0% contra la corta); riesgo evitado 0%; cerca de encharcamientos 0 m; cruza bloqueo no (65 s)
+  ok    seco, lambda 1, con un encharcamiento simulado: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 8%; cerca de encharcamientos 1,119 m; cruza bloqueo no (70 s)
+  ok    Aeropuerto a Santa Fe: ruta segura 24.6 km (+0.4% contra la corta); riesgo evitado 7%; cerca de encharcamientos 0 m; cruza bloqueo no (74 s)
+  ok    5 dic, Aeropuerto a Santa Fe: ruta segura 25.3 km (+3.4% contra la corta); riesgo evitado 17%; cerca de encharcamientos 0 m; cruza bloqueo no (76 s)
+  ok    pestanas: ['Ruta segura', 'Niveles del día', 'Modelos y evaluación', 'Tipologías de zona']
+
+TODO OK (76 s)

@@ -85,7 +85,7 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 | `docs/` | Tablero de tareas, fuentes, diccionario de variables, análisis de cubos, arquitectura (`arquitectura.md`, `diagramas/`, `infraestructura/`), bitácora, figuras (`docs/figuras/`) y evidencias de ejecución (`docs/evidencias/`) |
 | `requirements.txt` | Dependencias con versión fija |
 
-Siguen en proceso el notebook 07 (clustering), las secciones de Apriori y excepciones del notebook 04; el avance de cada tarea está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
+Siguen en proceso las secciones de Apriori y excepciones del notebook 04; el avance de cada tarea está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
 ## Tareas de minería de datos
 
@@ -97,7 +97,7 @@ representación) y aplica las seis tareas de minería a los mismos datos:
 | Clasificación | Línea base y regresión logística | `notebooks/05_baseline.ipynb` | Hecho |
 | Clasificación | Árbol (entropía), Random Forest y LightGBM | `notebooks/06_modelos.ipynb` | Hecho |
 | Regresión | Binomial negativa de reportes (sesgo de reporte) | `notebooks/04_caracterizacion.ipynb` | Hecho |
-| Clustering | K-Means y DBSCAN sobre el cubo C5 | `notebooks/07_clustering.ipynb` | Pendiente |
+| Clustering | K-Means y DBSCAN sobre el cubo C5 | `notebooks/07_clustering.ipynb` | Hecho |
 | Reglas de asociación | Apriori sobre el cubo C2 | `notebooks/04_caracterizacion.ipynb` | Pendiente |
 | Patrones secuenciales | Prueba de Knox (encharcamiento → falla) | `notebooks/04_knox.ipynb` | Hecho |
 | Detección de desviaciones | Reglas de calidad entre atributos | `sql/07_calidad.sql` | Hecho |
@@ -172,6 +172,7 @@ y cada uno está documentado con su URL, fecha de descarga y huella SHA-256 en
    python src/modelos.py              # árbol, Random Forest y LightGBM (t17, t34, t35; unos 27 minutos)
    python src/calibracion.py          # curva de calibración, Brier y class_weight contra submuestreo (t18)
    python src/niveles.py              # niveles de riesgo por temporada: predicciones.parquet (t19)
+   python src/clustering.py           # tipologías de zona con K-Means y DBSCAN: tipologias_celda.parquet (t14)
    python src/ruteo.py                # ruta de prueba Zócalo a CU en los tres escenarios (t21)
    python src/evaluar_ruteo.py        # evaluación del ruteo con el CE5 (t22; tarda varios minutos)
    ```

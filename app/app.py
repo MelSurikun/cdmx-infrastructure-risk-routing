@@ -290,11 +290,16 @@ def pestana_tipologias() -> None:
         st.info("Los tipos de zona salen del clustering (t14, `notebooks/07_clustering.ipynb`). Esta pestaña se llena "
                 "en cuanto exista `data/processed/tipologias_celda.parquet`.")
         return
+    import clustering as CL  # aquí y no arriba: solo esta pestaña lo usa
+
+    st.caption("K-Means con k = 3 sobre las celdas con fallas en 2023 (cubo C5, mezcla de fallas, encharcamientos y "
+               "peligro del Atlas). Detalle en `notebooks/07_clustering.ipynb`.")
     t = pd.read_parquet(cfg.ARCH_TIPOLOGIAS)
     col = "tipologia" if "tipologia" in t.columns else [c for c in t.columns if c != "celda_h3"][0]
     g = celdas().merge(t[["celda_h3", col]], on="celda_h3", how="inner")
-    tipos = sorted(g[col].astype(str).unique())
-    color = {tp: SERIES[i % len(SERIES)] for i, tp in enumerate(tipos)}
+    tipos = [tp for tp in CL.COLORES if tp in set(g[col].astype(str))]
+    tipos += sorted(set(g[col].astype(str)) - set(tipos))
+    color = {tp: CL.COLORES.get(tp, SERIES[i % len(SERIES)]) for i, tp in enumerate(tipos)}
     g["tipo_txt"] = g[col].astype(str)
     m = mapa_base()
     folium.GeoJson(g[["celda_h3", "alcaldia", "tipo_txt", "geometry"]].to_json(),
@@ -304,7 +309,18 @@ def pestana_tipologias() -> None:
                    ).add_to(m)
     leyenda(m, [(color[tp], tp) for tp in tipos])
     st_folium(m, height=560, use_container_width=True, returned_objects=[], key="mapa_tipologias")
-    st.dataframe(g.groupby("tipo_txt").agg(celdas=("celda_h3", "size")).rename_axis("tipo de zona"))
+    if CL.ARCH_PERFILES.exists():
+        p = pd.read_csv(CL.ARCH_PERFILES, encoding="utf-8").set_index("tipologia")
+        p["pct_fuga"] *= 100
+        p["pct_bache"] *= 100
+        cols ={"celdas": "celdas", "pct_fallas": "% de las fallas", "fallas_km": "fallas por km de vía",
+                "meses_con_falla": "meses con falla", "pct_fuga": "% fugas", "pct_bache": "% baches",
+                "ench_km2": "encharcamientos por km²", "peligro_inundacion": "peligro del Atlas",
+                "tasa_real_72h": "tasa real en la prueba (%)", "pct_alto_critico": "% de días en alto o crítico",
+                "alcaldias_principales": "alcaldías principales"}
+        st.dataframe(p[list(cols)].rename(columns=cols).rename_axis("tipo de zona").round(1), width="stretch")
+    else:
+        st.dataframe(g.groupby("tipo_txt").agg(celdas=("celda_h3", "size")).rename_axis("tipo de zona"))
 
 
 # ---------------------------------------------------------------- pagina
