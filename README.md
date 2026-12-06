@@ -171,7 +171,8 @@ Para rehacer todo desde los CSV, sigue los pasos de "Base de datos". El ZIP se a
    | 10 | `src/modelado.py` | `modelado.parquet` |
    | 11 | `src/validar_fuga.py` | prueba de que ninguna variable usa fechas futuras |
 
-   Con `--solo-cubos` solo refresca los cubos y exporta los CSV. Después se corren los notebooks en orden.
+   Con `--solo-cubos` solo refresca los cubos y exporta los CSV. Después se corren los notebooks 01 a 05. Los 06 a
+   09 van después del paso 5, porque usan sus salidas.
 
    La base no necesita PostGIS: los cruces espaciales se hacen en Python y la geometría se guarda como texto WKT.
 
@@ -185,12 +186,15 @@ Para rehacer todo desde los CSV, sigue los pasos de "Base de datos". El ZIP se a
    python src/clustering.py           # tipologías de zona con K-Means y DBSCAN: tipologias_celda.parquet (t14)
    python src/correlaciones.py        # Pearson y Spearman de las variables del modelo: correlaciones.csv (t32)
    python src/shap_modelo.py          # SHAP del LightGBM en la prueba (t20; un par de minutos)
-   python src/evaluacion_final.py     # métricas, meses, falsos negativos, alcaldías y criterios CE1 a CE7 (t23)
    python src/apriori_c2.py           # reglas de asociación sobre el cubo C2: apriori_reglas.csv (t15)
    python src/excepciones_c1.py       # excepciones del cubo C1: excepciones_c1.csv (t33)
    python src/ruteo.py                # ruta de prueba Zócalo a CU en los tres escenarios (t21)
    python src/evaluar_ruteo.py        # evaluación del ruteo con el CE5 (t22; tarda varios minutos)
+   python src/evaluacion_final.py     # métricas, meses, falsos negativos, alcaldías y criterios CE1 a CE7 (t23)
    ```
+
+   `evaluacion_final.py` va al final porque lee `evaluacion_ruteo.json`, que escribe `evaluar_ruteo.py`, y la fila
+   de la línea base que escribe el notebook 05.
 
    Comprobaciones: `src/verificar_knox.py` y `src/verificar_ruteo.py` deben terminar en OK. Los diagramas de
    arquitectura se regeneran con `python src/diagramas_arquitectura.py` y la ficha de cada computadora con
@@ -200,11 +204,16 @@ Para rehacer todo desde los CSV, sigue los pasos de "Base de datos". El ZIP se a
 
    ```
    streamlit run app/app.py           # se abre en http://localhost:8501; la primera carga tarda cerca de un minuto
-   python src/verificar_app.py        # prueba la app sin navegador en 8 casos; debe terminar en TODO OK
+   python src/verificar_app.py        # prueba la app sin navegador en 10 casos; debe terminar en TODO OK
    ```
 
-   En la pestaña **Ruta segura** se eligen la fecha, el escenario y λ (1 por omisión) y, con un clic en el mapa, el
-   origen, el destino o un evento simulado (encharcamiento, bache o cierre); la ruta se recalcula sola.
+   En la pestaña **Ruta segura** se fijan la fecha, el escenario y λ (1 por omisión). El origen y el destino se
+   eligen en sus selectores o con un clic en el mapa, que también marca eventos simulados (encharcamiento, bache o
+   cierre); la ruta se recalcula sola. Si un cambio no tiene ruta (el mismo punto como origen y destino, o un clic
+   fuera de la red vial), la app lo avisa y deja la ruta anterior.
+
+   `.streamlit/config.toml` oculta el botón Deploy y las opciones de desarrollador del menú; para verlas, se corre
+   `streamlit run app/app.py --client.toolbarMode developer`.
 
 ## Flujo de trabajo con Git
 

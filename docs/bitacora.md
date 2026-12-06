@@ -178,3 +178,10 @@ src/empaquetar_entrega.py arma el ZIP del entregable 3 (código, notebooks ejecu
 2023 y salidas, sin el grafo vial) con la huella SHA-256 de cada archivo; antes comprueba que los datos crudos tengan
 las huellas de docs/fuentes_datos.md (10 de 10). docs/evidencias/README.md indica qué evidencia corresponde a cada
 sección de la P6. Se volvieron a generar los diagramas de arquitectura: solo Tableau sigue punteado.
+
+## 2026-12-06 · S5 tarea 24 · Mejoras de la app demo · Santiago
+
+Con el visto bueno de Melanie: si un cambio no tiene ruta (origen y destino en el mismo punto, o un clic fuera de la
+red vial), la app avisa y deja la ruta anterior; el clic en el mapa mueve el punto aunque el selector tenga un lugar;
+mapa base en gris, sin el botón Deploy y con tablas y figuras legibles. src/ruteo.py da un ValueError claro con
+origen = destino, src/verificar_app.py pasa a 10 casos y el README corrige el orden de los pasos 4 y 5.
