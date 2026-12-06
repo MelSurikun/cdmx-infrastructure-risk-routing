@@ -4,8 +4,9 @@ El proyecto debe quedar **terminado el domingo 6 de diciembre** y se entrega com
 acta constitutiva, datos + código, presentación y video). La base de datos, el OLAP y la tabla de modelado están
 completos, y también los modelos no lineales, la prueba de Knox, el ruteo y los diagramas de arquitectura (rama
 `santiago-p6`), los niveles de riesgo por temporada y la calibración. También está la app
-(Streamlit), el clustering de tipologías de zona, las correlaciones, SHAP y la evaluación final del modelo. Faltan
-Apriori, las excepciones en cubos y los entregables.
+(Streamlit), el clustering de tipologías de zona, las correlaciones, SHAP, la evaluación final del modelo (con los
+criterios CE1 a CE7 del acta de la P01), Apriori y las excepciones en cubos. Ya no falta minería: faltan Tableau y
+los entregables.
 
 ## 1. Estado de las tareas
 
@@ -13,14 +14,17 @@ El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada un
 [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
 - **Hechas:** 1 a 6, 8, 10 (Knox), 11 (binomial negativa), 12, 13, 16, 17 (árbol, Random Forest y LightGBM),
-  18 (calibración y desbalance), 19 (niveles de riesgo por temporada), 14 (clustering), 20 (SHAP), 21 y 22 (ruteo y su evaluación), 23 (evaluación final), 24 (app), 32 (correlaciones) y
+  18 (calibración y desbalance), 19 (niveles de riesgo por temporada), 14 (clustering), 15 (Apriori), 20 (SHAP),
+  21 y 22 (ruteo y su evaluación), 23 (evaluación final), 24 (app), 32 (correlaciones), 33 (excepciones en cubos) y
   las agregadas 29 (calidad, P02), 30 (modelo estrella, P03), 31 (lattice y cubos, P04), 34 (métricas completas),
   35 (pipeline y Spark) y 36 (diagramas de arquitectura). La 9 (EDA) está hecha en notebook; falta el libro de
   Tableau.
 - **Nota sobre la app (t24):** funciona y pasa su verificación, pero **faltan detalles de frontend** (presentación
   visual, textos y acomodo de la pantalla) antes de grabar el video y tomar las capturas finales.
-- **Pendientes de minería:** 15 Apriori y 33 excepciones en cubos.
-- **Pendientes de producto y cierre:** 23 evaluación final y, del S6, la 25 (reporte), 26 (ZIP),
+- **Pendientes de minería:** ninguna.
+- **Criterios del acta de la P01:** se cumplen CE1 a CE6; **CE7 (interpretabilidad) queda parcial hasta que el
+  profesor lo valide** (notebook 09, parte 3).
+- **Pendientes de producto y cierre:** del S6, la 25 (reporte), 26 (ZIP),
   27 (presentación), 37 (evidencias), 38 (acta) y 39 (video).
 
 ## Mapa de los modelos propuestos
@@ -39,8 +43,8 @@ El proyecto encadena cinco etapas. Cada una usa la salida de la anterior:
    niveles de riesgo.
 5. **Decisión.** El ruteo usa esos niveles como costo de cada calle y la app lo muestra.
 
-Hoy están completas las etapas 1, 2, 4 y 5. De la 3 están Knox y
-la binomial negativa; faltan K-means y Apriori. La app ya muestra los niveles y el ruteo.
+Hoy están completas las cinco etapas. En la 3 están Knox, la binomial negativa, K-means, Apriori y las
+excepciones en cubos. La app ya muestra los niveles, el ruteo y las tipologías.
 
 ## La parte OLAP en un párrafo
 
@@ -76,8 +80,9 @@ greedy HRU elige materializar.
 
 ## 2. Qué sigue, en orden de prioridad
 
-1. **t15 Apriori y t33 excepciones en cubos** (van en el notebook 04). Son lo primero que se recorta si falta tiempo.
+1. **Tableau (t9)** y los detalles de frontend de la app.
 2. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
+3. **Validación del profesor** para cerrar el CE7 del acta.
 
 ## 3. Cifras clave (para el reporte y para la exposición)
 
@@ -96,6 +101,9 @@ greedy HRU elige materializar.
 | Tipologías de zona (t14, K-Means k = 3) | crónica de fugas 439 celdas, crónica inundable 424, esporádica 190 y sin fallas 756; tasa real en la prueba 43%, 52%, 4% y 0% (descriptivo: los tipos usan todo 2023) |
 | Evaluación final (t23) | LightGBM − línea base: +0.047 de PR-AUC (IC95 por días +0.040 a +0.053), mejor todos los meses; PR-AUC por alcaldía de 0.87 (Cuauhtémoc) a 0.23 (Milpa Alta) |
 | SHAP (t20) | historia de la celda 45% de la importancia, contexto de la zona 41%, vecinas 8%, encharcamientos recientes 0.2% |
+| Criterios del acta P01 (t23) | CE1 a CE6 se cumplen: 96.1% del *0311 con unidad espacial; 49.4% de las fallas en el 10% con mayor índice (línea base 44.9%); Spearman con el IDS de +0.58 a +0.39 al corregir; CE7 parcial |
+| Apriori (t15, cubo C2) | 80 reglas; descontando la actividad de la celda, el lift baja a cerca de 1.2; encharcamiento → desazolve se sostiene (lift controlado 1.6, confianza 48%) |
+| Excepciones (t33, cubo C1) | 7 de 1,152 celdas (residuo ajustado ≥ 3): hueco de abril desigual entre alcaldías y campañas de reporte en Coyoacán |
 | Calibración (t18) | Brier 0.099; class_weight y submuestreo no mejoran la PR-AUC y suben el Brier a 0.132 |
 | Knox (≤ 500 m, ≤ 72 h después) | O/E 1.15 (IC 1.10 a 1.22); encharcamiento → desazolve en 24 h, lift 2.0 |
 | Ruteo (CE5, λ = 1, con los niveles de t19) | 0.23 fallas menos por ruta que rutas placebo con el mismo desvío (IC 0.10 a 0.38), con 0.6% de desvío mediano; con λ = 2, 0.38 menos con 2.1% |
@@ -116,6 +124,10 @@ Hallazgos que vale la pena contar:
   crónicas y el modelo le atribuye el riesgo a esa historia. Por eso el ruteo suma aparte el efecto inmediato del
   encharcamiento con el radio y la ventana de Knox.
 - En fin de semana se reporta menos de la mitad que en un día hábil: otra señal de sesgo de reporte.
+- Apriori confirma a Knox con otra técnica: en casi la mitad de las celdas-semana con encharcamiento alguien pide
+  desazolve. Las demás reglas (baches, coladeras, fugas) solo reflejan que las zonas activas reportan de todo.
+- El hueco de captura de abril no fue parejo: las fugas cayeron a 12% de lo normal en Iztapalapa y solo a 51% en
+  Gustavo A. Madero. Las excepciones del cubo C1 lo encontraron sin que nadie se lo indicara.
 
 **Dónde se concentran las fallas.** Fallas secundarias de 2023 por celda H3, en total y por km de vía.
 
@@ -213,3 +225,4 @@ primera vez también se descarga el grafo vial y tarda unos minutos. Después se
 | La app demo | `streamlit run app/app.py` (prueba: `python src/verificar_app.py`) |
 | Tipologías de zona (clustering) | `notebooks/07_clustering.ipynb` y `src/clustering.py` |
 | Correlaciones, SHAP y evaluación final | `notebooks/09_interpretacion_y_evaluacion.ipynb` (`src/correlaciones.py`, `src/shap_modelo.py`, `src/evaluacion_final.py`) |
+| Sesgo de reporte, Apriori y excepciones en cubos | `notebooks/04_caracterizacion.ipynb` (`src/sesgo_reporte.py`, `src/apriori_c2.py`, `src/excepciones_c1.py`) |

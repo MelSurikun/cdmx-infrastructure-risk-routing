@@ -156,3 +156,18 @@ de la zona; los encharcamientos recientes casi no mueven la predicción porque o
 y por eso el ruteo los agrega aparte con Knox. La evaluación final confirma que LightGBM supera a la línea base en
 todos los meses (+0.047 de PR-AUC, IC95 por días +0.040 a +0.053) y que rinde menos donde se reporta menos
 (Iztapalapa, Cuajimalpa, Milpa Alta). Se cumplen el éxito del objetivo v2, la validez de los niveles, el CE3 y el CE5.
+
+## 2026-12-05 · S3 tareas 15 y 33 · Apriori y excepciones en cubos · Melanie (t15 en lugar de Juan)
+
+src/apriori_c2.py y src/excepciones_c1.py, con sus secciones en notebooks/04_caracterizacion.ipynb. Apriori sobre el
+cubo C2 da 80 reglas, pero casi todo su lift viene de que las celdas activas reportan de todo: con un control por
+permutación de semanas dentro de cada celda baja a cerca de 1.2. Se sostiene encharcamiento → desazolve (lift
+controlado 1.6, confianza 48%), lo mismo que Knox. Las excepciones del cubo C1 (log-lineal por IPF, residuo ajustado
+por sobredispersión) son 7: el hueco de abril no afectó igual a todas las alcaldías y Coyoacán reporta por campañas.
+
+## 2026-12-05 · S5 tarea 23 · Criterios del acta de la Práctica 01 · Melanie
+
+Con el reporte de la P01 se agregaron a src/evaluacion_final.py los criterios CE1 a CE7 de su tabla 8. Se cumplen
+CE1 a CE6: datos trazables, 96.1% del *0311 con unidad espacial (92.1% del control a ≤ 250 m de su CP), Knox,
+49.4% de las fallas en el 10% con mayor índice contra 44.9% de la línea base, ruteo y equidad (Spearman con el IDS
+de +0.58 a +0.39, en parte mecánico). CE7 queda parcial: falta la validación del profesor.

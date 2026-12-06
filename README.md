@@ -79,13 +79,13 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 | `data/processed/` | Salidas intermedias (celdas_h3.parquet, grafo.graphml, modelado.parquet). No se suben; se regeneran con los scripts |
 | `sql/` | Scripts SQL numerados por orden de ejecución (01_crear_tablas.sql, 02_cargar_datos.sql, ...) |
 | `notebooks/` | Notebooks numerados por orden de ejecución: 01_eda, 02_malla_h3, 03_cubos_olap, 04_caracterizacion y 04_knox (los dos de caracterización), 05_baseline, 06_modelos, 07_clustering, 08_ruteo, 09_interpretacion_y_evaluacion (correlaciones, SHAP y evaluación final) |
-| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, sesgo de reporte, Knox, modelos, calibración, niveles de riesgo, clustering, correlaciones, SHAP, evaluación final, ruteo, diagramas de arquitectura y ficha de infraestructura |
+| `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, sesgo de reporte, Knox, modelos, calibración, niveles de riesgo, clustering, Apriori, excepciones en cubos, correlaciones, SHAP, evaluación final, ruteo, diagramas de arquitectura y ficha de infraestructura |
 | `modelos/` | Modelos de datos explicados: relacional, estrella y multidimensional (con diagramas) |
 | `app/` | App demo en Streamlit (app.py) |
 | `docs/` | Tablero de tareas, fuentes, diccionario de variables, análisis de cubos, arquitectura (`arquitectura.md`, `diagramas/`, `infraestructura/`), bitácora, figuras (`docs/figuras/`) y evidencias de ejecución (`docs/evidencias/`) |
 | `requirements.txt` | Dependencias con versión fija |
 
-Siguen en proceso las secciones de Apriori y excepciones del notebook 04; el avance de cada tarea está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
+El avance de cada tarea, con la fecha en que se realizó, está en [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
 ## Tareas de minería de datos
 
@@ -98,11 +98,11 @@ representación) y aplica las seis tareas de minería a los mismos datos:
 | Clasificación | Árbol (entropía), Random Forest y LightGBM | `notebooks/06_modelos.ipynb` | Hecho |
 | Regresión | Binomial negativa de reportes (sesgo de reporte) | `notebooks/04_caracterizacion.ipynb` | Hecho |
 | Clustering | K-Means y DBSCAN sobre el cubo C5 | `notebooks/07_clustering.ipynb` | Hecho |
-| Reglas de asociación | Apriori sobre el cubo C2 | `notebooks/04_caracterizacion.ipynb` | Pendiente |
+| Reglas de asociación | Apriori sobre el cubo C2, con control por permutación | `notebooks/04_caracterizacion.ipynb` (`src/apriori_c2.py`) | Hecho |
 | Patrones secuenciales | Prueba de Knox (encharcamiento → falla) | `notebooks/04_knox.ipynb` | Hecho |
 | Detección de desviaciones | Reglas de calidad entre atributos | `sql/07_calidad.sql` | Hecho |
 | Detección de desviaciones | Celdas con posible subregistro | `notebooks/04_caracterizacion.ipynb` | Hecho |
-| Detección de desviaciones | Excepciones en cubos | `notebooks/04_caracterizacion.ipynb` | Pendiente |
+| Detección de desviaciones | Excepciones en el cubo C1 (log-lineal con IPF) | `notebooks/04_caracterizacion.ipynb` (`src/excepciones_c1.py`) | Hecho |
 
 Además: modelo estrella y lattice de cubos OLAP (hechos), y ruteo adaptativo con los niveles de riesgo (hecho en
 `notebooks/08_ruteo.ipynb`, con los niveles de riesgo por temporada de `src/niveles.py`, t19). La exploración de
@@ -177,7 +177,9 @@ y cada uno está documentado con su URL, fecha de descarga y huella SHA-256 en
    python src/clustering.py           # tipologías de zona con K-Means y DBSCAN: tipologias_celda.parquet (t14)
    python src/correlaciones.py        # Pearson y Spearman de las variables del modelo: correlaciones.csv (t32)
    python src/shap_modelo.py          # SHAP del LightGBM en la prueba (t20; un par de minutos)
-   python src/evaluacion_final.py     # métricas, meses, falsos negativos, alcaldías y criterios (t23)
+   python src/evaluacion_final.py     # métricas, meses, falsos negativos, alcaldías y criterios CE1 a CE7 (t23)
+   python src/apriori_c2.py           # reglas de asociación sobre el cubo C2: apriori_reglas.csv (t15)
+   python src/excepciones_c1.py       # excepciones del cubo C1: excepciones_c1.csv (t33)
    python src/ruteo.py                # ruta de prueba Zócalo a CU en los tres escenarios (t21)
    python src/evaluar_ruteo.py        # evaluación del ruteo con el CE5 (t22; tarda varios minutos)
    ```

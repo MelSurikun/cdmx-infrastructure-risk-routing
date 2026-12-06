@@ -32,7 +32,7 @@ vez que corre, así que cuando la tarea esté lista basta con correrlo otra vez 
 | App demo | t24 | Melanie | `app/app.py` |
 | Niveles de riesgo | t19 | Melanie (en lugar de Juan) | `data/processed/predicciones.parquet` |
 | Clustering | t14 | Melanie | `notebooks/07_clustering.ipynb` o `data/processed/tipologias_celda.parquet` |
-| Reglas de asociación | t15 | Juan | un notebook o script de `src/` que use `apriori(` de mlxtend |
+| Reglas de asociación | t15 | Melanie (en lugar de Juan) | un notebook o script de `src/` que use `apriori(` de mlxtend (`src/apriori_c2.py`) |
 | Libro de Tableau | t9 | Melanie | un `.twb` o `.twbx` en el repositorio |
 
 Al final de su salida el script también lista SHAP (t20) y la curva de calibración (t18), que no tienen caja propia.

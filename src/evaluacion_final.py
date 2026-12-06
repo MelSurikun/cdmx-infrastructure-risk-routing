@@ -11,7 +11,9 @@ Junta en un solo lugar lo que hay que decir del mejor modelo (LightGBM, t17) con
        tipo de zona (t14), historia reciente de la celda y encharcamientos.
     4. Desempeno por alcaldia: PR-AUC, recall en alto + critico y factor de subregistro (t11), para revisar el sesgo
        de reporte (lo pide el objetivo v2).
-    5. Criterios de exito del objetivo v2 y de la Practica 01 (CE3 Knox y CE5 ruteo): cumplido o no.
+    5. Criterios de exito del acta de la Practica 01 (tabla 8: CE1 datos, CE2 ubicacion, CE3 Knox, CE4 exposicion,
+       CE5 ruteo, CE6 equidad, CE7 interpretabilidad) y del objetivo v2: cumple, no cumple, parcial o se reporta.
+       CE2 usa el CSV crudo del *0311 2023 (data/raw/locatel0311-2023.csv) para el codigo postal declarado.
 
 Salidas
     data/processed/evaluacion_final.json       resumen (metricas, bootstrap, criterios)
@@ -162,59 +164,161 @@ def por_alcaldia(prueba: pd.DataFrame) -> pd.DataFrame:
     return t.sort_values("pr_auc_lightgbm", ascending=False).reset_index(drop=True)
 
 
-# ---------------------------------------------------------------- 5. criterios
+# ---------------------------------------------------------------- 5. criterios del acta (P01, tabla 8) y del objetivo v2
 
-def criterios(met: pd.DataFrame, boot: dict, alc: pd.DataFrame) -> pd.DataFrame:
+ARCH_RAW_0311 = cfg.DIR_RAW / "locatel0311-2023.csv"
+CLAVE_CONTENIDO = ["fuente", "familia", "tipo_original", "fecha_hora", "lat", "lon", "canal"]
+TOLERANCIA_CP_M = 250
+
+
+def ce1_datos() -> dict:
+    """CE1: ninguna fila repetida ni coordenada fuera de la ciudad en los conjuntos de analisis (hechos_evento)."""
+    h = pd.read_parquet(cfg.ARCH_HECHOS)
+    fuera = ~h["coord_en_cdmx"] & h["lat"].notna()
+    return {"eventos": len(h), "ids_repetidos": int(h.duplicated(["fuente", "id_origen"]).sum()),
+            "filas_mismo_contenido": int(h.duplicated(CLAVE_CONTENIDO).sum()),
+            "coord_fuera_de_cdmx": int(fuera.sum()),
+            "coord_fuera_usadas_como_punto": int((fuera & (h["nivel_ubicacion"] == 1)).sum()),
+            "coord_fuera_ubicadas_por_cp": int((fuera & (h["nivel_ubicacion"] == 2)).sum())}
+
+
+def ce2_ubicacion() -> dict:
+    """CE2: % de solicitudes *0311 con unidad espacial (niveles 1 a 3) y, en el subconjunto de control (coordenada
+    dentro de la CDMX y codigo postal declarado que existe en la capa), % cuya coordenada cae dentro de su CP o a
+    <= 250 m de el."""
+    import geopandas as gpd
+    h = pd.read_parquet(cfg.ARCH_HECHOS, columns=["fuente", "id_origen", "nivel_ubicacion", "lat_ubic", "lon_ubic"])
+    h = h[h["fuente"] == "0311"]
+    r = {"solicitudes": len(h), "pct_con_unidad_espacial": float(100 * (h["nivel_ubicacion"] <= 3).mean()),
+         "pct_con_coordenada": float(100 * (h["nivel_ubicacion"] == 1).mean()),
+         "por_nivel": h["nivel_ubicacion"].value_counts().sort_index().to_dict()}
+    if not ARCH_RAW_0311.exists():
+        return r
+    raw = pd.read_csv(ARCH_RAW_0311, usecols=["id_folio", "codigo_postal_solicitud"], dtype=str)
+    cps = gpd.read_parquet(cfg.DIR_CAPAS / "codigos_postales.parquet").to_crs(cfg.CRS_METROS).set_index("cp")
+    c = h[h["nivel_ubicacion"] == 1].merge(raw, left_on="id_origen", right_on="id_folio", how="left")
+    c = c[c["codigo_postal_solicitud"].isin(cps.index)]
+    pts = gpd.GeoSeries(gpd.points_from_xy(c["lon_ubic"], c["lat_ubic"]), crs=cfg.CRS_GEO).to_crs(cfg.CRS_METROS)
+    dist = pts.distance(gpd.GeoSeries(cps.geometry.loc[c["codigo_postal_solicitud"]].to_numpy(), crs=cfg.CRS_METROS),
+                        align=False)
+    r.update({"control": len(c), "pct_control_dentro_cp": float(100 * (dist == 0).mean()),
+              "pct_control_a_250m": float(100 * (dist <= TOLERANCIA_CP_M).mean())})
+    return r
+
+
+def ce4_exposicion(prueba: pd.DataFrame, frac: float = 0.10) -> dict:
+    """CE4: % de las fallas de la prueba que caen en el 10% de celdas-dia con mayor indice, y su PAI, contra la linea
+    base de conteo historico (particion temporal: ajuste en ene a jul, prueba en ago a dic)."""
+    n, area = prueba["n_fallas_72h"].to_numpy(), prueba["area_km2"].to_numpy()
+    r = {"fraccion": frac}
+    for col, nombre in [("p_mejor", "lightgbm"), ("p_linea_base", "linea_base")]:
+        marca = M._marcar_top(prueba[col].to_numpy(), frac)
+        r[f"pct_fallas_{nombre}"] = float(100 * n[marca].sum() / n.sum())
+        r[f"pai_{nombre}"] = float(M.pai(n, prueba[col].to_numpy(), area, frac))
+    return r
+
+
+def ce6_equidad(prueba: pd.DataFrame, df: pd.DataFrame) -> dict:
+    """CE6: correlacion (Spearman, por celda) entre el indice de exposicion (p media de la prueba) y el IDS, antes y
+    despues de corregir por subregistro (momios / factor_subregistro de t11: una celda que reporta la mitad de lo
+    esperado por su perfil social duplica sus momios). El acta lo pedia por AGEB; el indice del proyecto es por celda."""
+    est = df.drop_duplicates("celda_h3").set_index("celda_h3")[["ids", "pob"]]
+    p = prueba["p_mejor"].clip(1e-6, 1 - 1e-6)
+    momios = p / (1 - p) / prueba["factor_subregistro"]
+    prueba = prueba.assign(p_corregida=(momios / (1 + momios)).to_numpy())
+    g = prueba.groupby("celda_h3").agg(indice=("p_mejor", "mean"), indice_corregido=("p_corregida", "mean"))
+    g = g.join(est)
+    g = g[(g["pob"] > 0) & g["ids"].notna()]
+    antes = float(g["indice"].corr(g["ids"], method="spearman"))
+    despues = float(g["indice_corregido"].corr(g["ids"], method="spearman"))
+    return {"celdas": len(g), "spearman_antes": antes, "spearman_despues": despues,
+            "baja_en_valor_absoluto": abs(despues) < abs(antes)}
+
+
+def _fila(fuente: str, criterio: str, resultado: str, estado: str) -> dict:
+    return {"fuente": fuente, "criterio": criterio, "resultado": resultado, "estado": estado}
+
+
+def criterios(met: pd.DataFrame, boot: dict, alc: pd.DataFrame, c1: dict, c2: dict, c4: dict, c6: dict) -> pd.DataFrame:
+    """estado: 'cumple', 'no cumple', 'parcial' o 'se reporta' (sin umbral fijado)."""
     with open(cfg.DIR_PROCESSED / "niveles_cortes.json", encoding="utf-8") as f:
         niv = json.load(f)["validez_prueba"]
     with open(cfg.DIR_PROCESSED / "knox_parametros.json", encoding="utf-8") as f:
-        knox = json.load(f)["veredicto_h1_500m_72h"]["recta_despues"]
+        kp = json.load(f)
+    knox = kp["veredicto_h1_500m_72h"]["recta_despues"]
     with open(cfg.DIR_PROCESSED / "evaluacion_ruteo.json", encoding="utf-8") as f:
         rut = json.load(f)
     ce5 = next(x for x in rut["ce5_por_lambda"] if x["medida"] == "fallas_100m" and x["lambda"] == 1.0)
     lg = met.set_index("modelo").loc["lightgbm"]
     lb = met.set_index("modelo").loc["linea_base_tasa_celda"]
     peores = alc.nsmallest(3, "pr_auc_lightgbm")
+    si = lambda x: "cumple" if x else "no cumple"
+    ce2_ok = c2["pct_con_unidad_espacial"] >= 90 and c2.get("pct_control_a_250m", 0) >= 90
     filas = [
-        {"criterio": "Éxito del objetivo v2: el mejor modelo supera a la línea base en PR-AUC en la prueba",
-         "resultado": f"LightGBM {lg.pr_auc:.3f} contra {lb.pr_auc:.3f}; diferencia {boot['dif_pr_auc']:+.3f} "
-                      f"(IC95 por días {boot['ic95'][0]:+.3f} a {boot['ic95'][1]:+.3f})",
-         "cumple": boot["ic95"][0] > 0},
-        {"criterio": "Niveles válidos (objetivo v2): la tasa real sube de bajo a crítico, en las dos temporadas",
-         "resultado": "tasa real " + ", ".join(f"{100 * v:.0f}%" for v in niv["total"]["tasa_real_por_nivel"])
-                      + f"; monótona en lluvias y en seca",
-         "cumple": bool(niv["lluvias"]["monotona"] and niv["seca"]["monotona"])},
-        {"criterio": "PAI en alto + crítico mayor que 1 (las zonas marcadas concentran más fallas que su área)",
-         "resultado": f"PAI {lg.pai_alto_critico:.2f} (línea base {lb.pai_alto_critico:.2f})",
-         "cumple": lg.pai_alto_critico > 1},
-        {"criterio": "Recall en alto + crítico (sin umbral fijado; se reporta)",
-         "resultado": f"{100 * niv['total']['recall_alto_critico']:.1f}% de las celdas-día con falla, marcando "
-                      f"{niv['total']['pct_celdas_dia_alto_critico']:.1f}% de las celdas-día",
-         "cumple": None},
-        {"criterio": "Calibración (Brier y curva, t18; sin umbral fijado; se reporta)",
-         "resultado": f"Brier {lg.brier:.3f} (línea base {lb.brier:.3f}); sobreestima de octubre a diciembre",
-         "cumple": None},
-        {"criterio": "Desempeño por alcaldía (objetivo v2: revisar sesgo de reporte)",
-         "resultado": f"PR-AUC de {alc.pr_auc_lightgbm.min():.2f} a {alc.pr_auc_lightgbm.max():.2f}; LightGBM supera "
-                      f"a la línea base en {int((alc.pr_auc_lightgbm > alc.pr_auc_linea_base).sum())} de "
-                      f"{len(alc)} alcaldías; las más bajas: "
-                      + ", ".join(f"{a} ({v:.2f}, recall {100 * r:.0f}%)" for a, v, r in
-                                  zip(peores.alcaldia, peores.pr_auc_lightgbm, peores.recall_alto_critico)),
-         "cumple": None},
-        {"criterio": "CE3 (P01): exceso de fallas a ≤ 500 m y ≤ 72 h después de un encharcamiento (Knox, t10)",
-         "resultado": f"O/E {knox['razon_oe']:.2f} (IC95 {knox['ic95'][0]:.2f} a {knox['ic95'][1]:.2f}), "
-                      f"p ajustado {knox['p_ajustado']:.3f}",
-         "cumple": bool(knox["robusto"])},
-        {"criterio": "CE5 (P01): la ruta propuesta se expone menos que alternativas con el mismo desvío, con desvío "
-                     "mediano ≤ 15% (t22, λ = 1)",
-         "resultado": f"{ce5['dif_promedio_placebo']:+.2f} fallas por ruta contra el placebo (IC95 "
-                      f"{ce5['ic95_dif_placebo'][0]:+.2f} a {ce5['ic95_dif_placebo'][1]:+.2f}); desvío mediano "
-                      f"{ce5['desvio_mediano_pct']:.1f}%",
-         "cumple": bool(ce5["cumple"])},
+        _fila("acta P01", "CE1 · Datos: conteos trazables; ninguna fila repetida ni coordenada fuera de la ciudad "
+              "en los conjuntos de análisis",
+              f"{c1['eventos']:,} eventos con conteo por paso (docs/evidencias/12_ejemplos_etl.txt); "
+              f"{c1['ids_repetidos']} folios repetidos; {c1['coord_fuera_de_cdmx']} coordenadas fuera de la CDMX, "
+              f"ninguna usada como punto ({c1['coord_fuera_ubicadas_por_cp']} se ubicaron por su CP y el resto "
+              f"quedó sin celda); {c1['filas_mismo_contenido']} filas con el mismo contenido que otra pero folio "
+              "distinto (se conservan)",
+              si(c1["ids_repetidos"] == 0 and c1["coord_fuera_usadas_como_punto"] == 0)),
+        _fila("acta P01", "CE2 · Ubicación: ≥ 90% de las solicitudes *0311 con unidad espacial y nivel; en el control, "
+              "≥ 90% de las coordenadas dentro de su CP o a ≤ 250 m",
+              f"{c2['pct_con_unidad_espacial']:.1f}% con unidad espacial (P01: 39.9% solo con coordenada); "
+              + (f"control: {c2['pct_control_a_250m']:.1f}% a ≤ 250 m de su CP ({c2['pct_control_dentro_cp']:.1f}% "
+                 f"dentro), {c2['control']:,} solicitudes" if "control" in c2 else "sin el CSV crudo para el control"),
+              si(ce2_ok)),
+        _fila("acta P01", "CE3 · Dependencias: IC95 con ≥ 999 permutaciones, corrección por comparaciones múltiples "
+              "y mismo signo sin abril (Knox, t10)",
+              f"O/E {knox['razon_oe']:.2f} (IC95 {knox['ic95'][0]:.2f} a {knox['ic95'][1]:.2f}) a ≤ 500 m y ≤ 72 h "
+              f"después; {kp['n_permutaciones']} permutaciones, Benjamini-Hochberg (p ajustado "
+              f"{knox['p_ajustado']:.3f}); el exceso se mantiene sin abril y en las dos mitades del año",
+              si(knox["robusto"])),
+        _fila("acta P01", "CE4 · Exposición: % de las fallas de la prueba en el 10% con mayor índice y PAI, mejor que la "
+              "línea base de conteo histórico, con partición temporal",
+              f"10% de celdas-día con mayor índice: {c4['pct_fallas_lightgbm']:.1f}% de las fallas con LightGBM "
+              f"contra {c4['pct_fallas_linea_base']:.1f}% con la línea base; PAI {c4['pai_lightgbm']:.2f} contra "
+              f"{c4['pai_linea_base']:.2f}; PR-AUC {lg.pr_auc:.3f} contra {lb.pr_auc:.3f} (IC95 de la diferencia "
+              f"{boot['ic95'][0]:+.3f} a {boot['ic95'][1]:+.3f}); ajuste ene a jul, prueba ago a dic",
+              si(c4["pct_fallas_lightgbm"] > c4["pct_fallas_linea_base"] and boot["ic95"][0] > 0)),
+        _fila("acta P01", "CE5 · Ruteo: exposición mediana menor que alternativas con el mismo desvío, con desvío "
+              "mediano ≤ 15% (t22, λ = 1)",
+              f"{ce5['dif_promedio_placebo']:+.2f} fallas por ruta contra el placebo (IC95 "
+              f"{ce5['ic95_dif_placebo'][0]:+.2f} a {ce5['ic95_dif_placebo'][1]:+.2f}); desvío mediano "
+              f"{ce5['desvio_mediano_pct']:.1f}%",
+              si(ce5["cumple"])),
+        _fila("acta P01", "CE6 · Equidad: la correlación entre el índice de exposición y el IDS baja en valor absoluto "
+              "después de corregir el subregistro",
+              f"Spearman por celda ({c6['celdas']:,} celdas con población): {c6['spearman_antes']:+.2f} antes y "
+              f"{c6['spearman_despues']:+.2f} después de dividir los momios entre el factor de subregistro (t11). "
+              "La baja es en parte mecánica: el factor se calcula con el IDS",
+              si(c6["baja_en_valor_absoluto"])),
+        _fila("acta P01", "CE7 · Interpretabilidad: supuestos declarados y explicación con tablas o coeficientes; "
+              "validación del patrocinador",
+              "SHAP (t20), coeficientes de la binomial negativa (t11), perfiles del clustering (t14) y supuestos en el "
+              "diccionario de variables y en este notebook; falta la validación del profesor",
+              "parcial"),
+        _fila("objetivo v2", "Éxito: el mejor modelo supera a la línea base en PR-AUC en la prueba",
+              f"LightGBM {lg.pr_auc:.3f} contra {lb.pr_auc:.3f}; diferencia {boot['dif_pr_auc']:+.3f} "
+              f"(IC95 por días {boot['ic95'][0]:+.3f} a {boot['ic95'][1]:+.3f})", si(boot["ic95"][0] > 0)),
+        _fila("objetivo v2", "Niveles válidos: la tasa real sube de bajo a crítico, en las dos temporadas",
+              "tasa real " + ", ".join(f"{100 * v:.0f}%" for v in niv["total"]["tasa_real_por_nivel"])
+              + "; monótona en lluvias y en seca", si(niv["lluvias"]["monotona"] and niv["seca"]["monotona"])),
+        _fila("objetivo v2", "Recall y PAI en alto + crítico (sin umbral fijado)",
+              f"{100 * niv['total']['recall_alto_critico']:.1f}% de las celdas-día con falla, marcando "
+              f"{niv['total']['pct_celdas_dia_alto_critico']:.1f}% de las celdas-día; PAI {lg.pai_alto_critico:.2f} "
+              f"(línea base {lb.pai_alto_critico:.2f})", "se reporta"),
+        _fila("objetivo v2", "Calibración (Brier y curva, t18; sin umbral fijado)",
+              f"Brier {lg.brier:.3f} (línea base {lb.brier:.3f}); sobreestima de octubre a diciembre", "se reporta"),
+        _fila("objetivo v2", "Desempeño por alcaldía (revisar el sesgo de reporte)",
+              f"PR-AUC de {alc.pr_auc_lightgbm.min():.2f} a {alc.pr_auc_lightgbm.max():.2f}; LightGBM supera a la "
+              f"línea base en {int((alc.pr_auc_lightgbm > alc.pr_auc_linea_base).sum())} de {len(alc)} alcaldías; "
+              "las más bajas: " + ", ".join(f"{a} ({v:.2f}, recall {100 * r:.0f}%)" for a, v, r in
+                                            zip(peores.alcaldia, peores.pr_auc_lightgbm, peores.recall_alto_critico)),
+              "se reporta"),
     ]
-    t = pd.DataFrame(filas)
-    t["cumple"] = pd.Series([f["cumple"] for f in filas], dtype=object)   # None = se reporta, sin umbral fijado
-    return t
+    return pd.DataFrame(filas)
 
 
 # ---------------------------------------------------------------- figuras
@@ -314,6 +418,7 @@ def fig_falsos_negativos(fn: pd.DataFrame, extra: dict):
 
 
 def ejecutar(df: pd.DataFrame | None = None) -> dict:
+    df = MO.cargar_tabla() if df is None else df
     d = cargar(df)
     prueba = d[d["conjunto"] == "prueba"].reset_index(drop=True)
     met = metricas_prueba()
@@ -321,9 +426,10 @@ def ejecutar(df: pd.DataFrame | None = None) -> dict:
     mes = por_mes(d)
     fn, extra = falsos_negativos(prueba)
     alc = por_alcaldia(prueba)
-    crit = criterios(met, boot, alc)
+    c1, c2, c4, c6 = ce1_datos(), ce2_ubicacion(), ce4_exposicion(prueba), ce6_equidad(prueba, df)
+    crit = criterios(met, boot, alc, c1, c2, c4, c6)
     return {"d": d, "prueba": prueba, "metricas": met, "bootstrap": boot, "mensual": mes, "fn": fn, "fn_extra": extra,
-            "alcaldia": alc, "criterios": crit}
+            "alcaldia": alc, "ce": {"ce1": c1, "ce2": c2, "ce4": c4, "ce6": c6}, "criterios": crit}
 
 
 def main() -> None:
@@ -348,14 +454,14 @@ def main() -> None:
     print(r["alcaldia"].round(3).to_string(index=False))
     print("\n5. Criterios:")
     for _, c in r["criterios"].iterrows():
-        marca = "se reporta" if c["cumple"] is None or pd.isna(c["cumple"]) else "CUMPLE" if c["cumple"] else "NO CUMPLE"
-        print(f"  [{marca}] {c['criterio']}\n           {c['resultado']}")
+        print(f"  [{c['estado'].upper()}] ({c['fuente']}) {c['criterio']}\n           {c['resultado']}")
     r["mensual"].to_csv(ARCH_MENSUAL, index=False, encoding="utf-8")
     r["alcaldia"].to_csv(ARCH_ALCALDIA, index=False, encoding="utf-8")
     r["fn"].to_csv(ARCH_FN, index=False, encoding="utf-8")
     with open(ARCH_RESUMEN, "w", encoding="utf-8") as f:
         json.dump({"metricas_prueba": r["metricas"].round(4).to_dict(orient="records"), "bootstrap_dias": b,
-                   "criterios": r["criterios"].to_dict(orient="records")}, f, ensure_ascii=False, indent=2)
+                   "criterios_acta": r["ce"], "criterios": r["criterios"].to_dict(orient="records")},
+                  f, ensure_ascii=False, indent=2, default=lambda o: o.item() if hasattr(o, "item") else str(o))
     for nombre, f in [("evaluacion_1_mensual", fig_mensual(r["mensual"])),
                       ("evaluacion_2_alcaldia", fig_alcaldia(r["alcaldia"])),
                       ("evaluacion_3_falsos_negativos", fig_falsos_negativos(r["fn"], r["fn_extra"]))]:

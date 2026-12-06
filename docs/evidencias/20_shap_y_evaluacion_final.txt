@@ -69,6 +69,8 @@ Guardado shap_importancia.csv, shap_niveles.csv, shap_ejemplos.csv y shap_1_resu
 
 ## python src/evaluacion_final.py (t23)
 
+Criterios del acta de la Práctica 01 (tabla 8, CE1 a CE7) agregados el 5 de diciembre de 2026.
+
 1. Metricas en la prueba:
                        modelo  pr_auc  roc_auc  brier  recall_alto_critico  pai_alto_critico
         linea_base_tasa_celda  0.6978   0.9097 0.1029               0.4644            3.8727
@@ -138,22 +140,30 @@ La Magdalena Contreras       11250           0.134            0.639             
             Milpa Alta       53100           0.009            0.230              0.220                0.000             0.000               0.532                   0.183
 
 5. Criterios:
-  [CUMPLE] Éxito del objetivo v2: el mejor modelo supera a la línea base en PR-AUC en la prueba
-           LightGBM 0.745 contra 0.698; diferencia +0.047 (IC95 por días +0.040 a +0.053)
-  [CUMPLE] Niveles válidos (objetivo v2): la tasa real sube de bajo a crítico, en las dos temporadas
-           tasa real 2%, 39%, 67%, 85%; monótona en lluvias y en seca
-  [CUMPLE] PAI en alto + crítico mayor que 1 (las zonas marcadas concentran más fallas que su área)
-           PAI 4.17 (línea base 3.87)
-  [se reporta] Recall en alto + crítico (sin umbral fijado; se reporta)
-           52.7% de las celdas-día con falla, marcando 16.5% de las celdas-día
-  [se reporta] Calibración (Brier y curva, t18; sin umbral fijado; se reporta)
-           Brier 0.099 (línea base 0.103); sobreestima de octubre a diciembre
-  [se reporta] Desempeño por alcaldía (objetivo v2: revisar sesgo de reporte)
-           PR-AUC de 0.23 a 0.87; LightGBM supera a la línea base en 16 de 16 alcaldías; las más bajas: Milpa Alta (0.23, recall 0%), Cuajimalpa de Morelos (0.49, recall 7%), Iztapalapa (0.50, recall 11%)
-  [CUMPLE] CE3 (P01): exceso de fallas a ≤ 500 m y ≤ 72 h después de un encharcamiento (Knox, t10)
-           O/E 1.15 (IC95 1.10 a 1.22), p ajustado 0.002
-  [CUMPLE] CE5 (P01): la ruta propuesta se expone menos que alternativas con el mismo desvío, con desvío mediano ≤ 15% (t22, λ = 1)
+  [CUMPLE] (acta P01) CE1 · Datos: conteos trazables; ninguna fila repetida ni coordenada fuera de la ciudad en los conjuntos de análisis
+           223,353 eventos con conteo por paso (docs/evidencias/12_ejemplos_etl.txt); 0 folios repetidos; 564 coordenadas fuera de la CDMX, ninguna usada como punto (101 se ubicaron por su CP y el resto quedó sin celda); 42 filas con el mismo contenido que otra pero folio distinto (se conservan)
+  [CUMPLE] (acta P01) CE2 · Ubicación: ≥ 90% de las solicitudes *0311 con unidad espacial y nivel; en el control, ≥ 90% de las coordenadas dentro de su CP o a ≤ 250 m
+           96.1% con unidad espacial (P01: 39.9% solo con coordenada); control: 92.1% a ≤ 250 m de su CP (78.2% dentro), 36,445 solicitudes
+  [CUMPLE] (acta P01) CE3 · Dependencias: IC95 con ≥ 999 permutaciones, corrección por comparaciones múltiples y mismo signo sin abril (Knox, t10)
+           O/E 1.15 (IC95 1.10 a 1.22) a ≤ 500 m y ≤ 72 h después; 999 permutaciones, Benjamini-Hochberg (p ajustado 0.002); el exceso se mantiene sin abril y en las dos mitades del año
+  [CUMPLE] (acta P01) CE4 · Exposición: % de las fallas de la prueba en el 10% con mayor índice y PAI, mejor que la línea base de conteo histórico, con partición temporal
+           10% de celdas-día con mayor índice: 49.4% de las fallas con LightGBM contra 44.9% con la línea base; PAI 4.94 contra 4.49; PR-AUC 0.745 contra 0.698 (IC95 de la diferencia +0.040 a +0.053); ajuste ene a jul, prueba ago a dic
+  [CUMPLE] (acta P01) CE5 · Ruteo: exposición mediana menor que alternativas con el mismo desvío, con desvío mediano ≤ 15% (t22, λ = 1)
            -0.23 fallas por ruta contra el placebo (IC95 -0.38 a -0.10); desvío mediano 0.6%
+  [CUMPLE] (acta P01) CE6 · Equidad: la correlación entre el índice de exposición y el IDS baja en valor absoluto después de corregir el subregistro
+           Spearman por celda (1,137 celdas con población): +0.58 antes y +0.39 después de dividir los momios entre el factor de subregistro (t11). La baja es en parte mecánica: el factor se calcula con el IDS
+  [PARCIAL] (acta P01) CE7 · Interpretabilidad: supuestos declarados y explicación con tablas o coeficientes; validación del patrocinador
+           SHAP (t20), coeficientes de la binomial negativa (t11), perfiles del clustering (t14) y supuestos en el diccionario de variables y en este notebook; falta la validación del profesor
+  [CUMPLE] (objetivo v2) Éxito: el mejor modelo supera a la línea base en PR-AUC en la prueba
+           LightGBM 0.745 contra 0.698; diferencia +0.047 (IC95 por días +0.040 a +0.053)
+  [CUMPLE] (objetivo v2) Niveles válidos: la tasa real sube de bajo a crítico, en las dos temporadas
+           tasa real 2%, 39%, 67%, 85%; monótona en lluvias y en seca
+  [SE REPORTA] (objetivo v2) Recall y PAI en alto + crítico (sin umbral fijado)
+           52.7% de las celdas-día con falla, marcando 16.5% de las celdas-día; PAI 4.17 (línea base 3.87)
+  [SE REPORTA] (objetivo v2) Calibración (Brier y curva, t18; sin umbral fijado)
+           Brier 0.099 (línea base 0.103); sobreestima de octubre a diciembre
+  [SE REPORTA] (objetivo v2) Desempeño por alcaldía (revisar el sesgo de reporte)
+           PR-AUC de 0.23 a 0.87; LightGBM supera a la línea base en 16 de 16 alcaldías; las más bajas: Milpa Alta (0.23, recall 0%), Cuajimalpa de Morelos (0.49, recall 7%), Iztapalapa (0.50, recall 11%)
 
 Guardado evaluacion_final.json, evaluacion_mensual.csv, evaluacion_alcaldia.csv, falsos_negativos.csv y evaluacion_1_mensual.png, evaluacion_2_alcaldia.png, evaluacion_3_falsos_negativos.png
 
@@ -161,3 +171,4 @@ Guardado evaluacion_final.json, evaluacion_mensual.csv, evaluacion_alcaldia.csv,
 
 Ejecutado de principio a fin con nbconvert (--execute --inplace) sin errores. Figuras: docs/figuras/shap_1_resumen.png,
 shap_2_por_nivel.png, shap_3_ejemplos.png, evaluacion_1_mensual.png, evaluacion_2_alcaldia.png y evaluacion_3_falsos_negativos.png.
+Vuelto a ejecutar el 5 de diciembre de 2026 con la tabla de criterios CE1 a CE7 del acta P01: sin errores.
