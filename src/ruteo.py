@@ -14,6 +14,8 @@ escenario, lambda, longitud y exposicion de cada ruta"):
         eventos           lista de eventos externos (ver normalizar_eventos): alertas de Waze tal como vienen en su
                           JSON (type, subtype, location {x: lon, y: lat}, pubMillis) o puntos marcados en el mapa
                           ({"lat", "lon", "tipo", "fecha_hora"}); asi el historial de Waze se conecta sin cambiar codigo
+        errores           ValueError si un punto queda a mas de SNAP_MAXIMO (1 km) de la red vial, si el origen y
+                          el destino caen en el mismo nodo o si no hay ruta entre ellos (la app lo muestra como aviso)
     comparar(red, origen, destino, fecha, escenario, lams=(0, 0.5, 1, 2), eventos=None) -> GeoJSON FeatureCollection
     niveles_del_dia(red, fecha) -> DataFrame celda_h3, nivel, riesgo (para el mapa de niveles de la app)
 
@@ -365,6 +367,8 @@ def ruta(red: Red, origen, destino, fecha, escenario: str = "seco", lam: float =
     costo = red.largo * (1 + lam * r["riesgo"])
     costo = np.where(r["bloqueadas"], GRANDE, costo)
     o, d = _nodo(red, origen), _nodo(red, destino)
+    if o == d:  # si no, la ruta sale vacia: un LineString sin coordenadas
+        raise ValueError("El origen y el destino quedan en el mismo punto de la red vial")
     aristas, costo_total = _camino(red, costo, o, d)
     largo = red.largo[aristas]
     riesgo_nivel = np.array([PESO_NIVEL.get(x, 0.0) for x in r["nivel"][aristas]])
@@ -404,7 +408,8 @@ def comparar(red: Red, origen, destino, fecha, escenario: str = "seco", lams=(0,
     base = rutas[0]["properties"]
     for f in rutas:
         p = f["properties"]
-        p["desvio_pct"] = round(100 * (p["longitud_m"] / base["longitud_m"] - 1), 2)
+        p["desvio_pct"] = round(100 * (p["longitud_m"] / base["longitud_m"] - 1), 2) \
+            if base["longitud_m"] > 0 else 0.0
         p["exposicion_evitada_pct"] = round(100 * (1 - p["exposicion_escenario_m"] / base["exposicion_escenario_m"]), 2) \
             if base["exposicion_escenario_m"] > 0 else 0.0
         p["exposicion_niveles_evitada_pct"] = round(100 * (1 - p["exposicion_m"] / base["exposicion_m"]), 2) \

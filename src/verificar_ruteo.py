@@ -8,6 +8,8 @@
    el LineString del GeoJSON no tiene saltos de mas de 1 m.
 4. Propiedades del GeoJSON: metros_por_nivel suma longitud_m; exposicion esta entre 0 y 1.
 5. Bloqueos: en el escenario de encharcamiento, si existe una ruta sin calles bloqueadas, la ruta no cruza ninguna.
+6. Errores claros: con el mismo punto como origen y destino, o con un punto fuera de la red vial, comparar() lanza
+   ValueError con un mensaje que la app muestra como aviso (antes el primer caso era una division entre 0).
 Uso: python src/verificar_ruteo.py
 """
 import sys
@@ -107,6 +109,15 @@ for lam in (0.0, 1.0):
     f = R.ruta(red, origen, destino, FECHA, "seco", lam, alerta)["properties"]
     revisar(not f["cruza_bloqueo"] and f["eventos_externos"] == 1,
             f"lambda {lam}: con la alerta la ruta no cruza el bloqueo ({f['longitud_m']:,.0f} m)")
+
+print("\nErrores que la app muestra como aviso")
+for texto, a, b in (("origen y destino en el mismo punto", origen, origen),
+                    ("destino en Puebla, fuera de la red vial", origen, (19.0414, -98.2063))):
+    try:
+        R.comparar(red, a, b, FECHA, "seco", lams=(1.0,))
+        revisar(False, f"{texto}: no dio ValueError")
+    except ValueError as e:
+        revisar(True, f"{texto}: ValueError ({e})")
 
 print(f"\n{'TODO OK' if not fallas else f'{len(fallas)} FALLAS'} ({time.perf_counter() - t0:.0f} s)")
 sys.exit(1 if fallas else 0)
