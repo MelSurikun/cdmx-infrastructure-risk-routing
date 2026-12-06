@@ -33,6 +33,19 @@ CDMX) el 2026-11-29. OpenStreetMap cambia todos los días, así que una descarga
 distintas; el archivo usado es `data/processed/grafo.graphml` (125,039 nodos y 294,396 aristas en la componente
 fuertemente conexa). Licencia ODbL, con atribución a los colaboradores de OpenStreetMap.
 
+## Clima diario de 2023 (para la app)
+
+Se descarga solo con `python src/clima_2023.py`, que guarda el JSON crudo y arma `data/processed/clima_2023.csv`
+(un renglón por día, con la clase lluvia / normal / soleado y el escenario de ruteo sugerido).
+
+| Archivo | Contenido | Fuente | Fecha de descarga | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `clima/open_meteo_2023.json` | Lluvia diaria, horas de lluvia, nubosidad media, horas de sol y temperatura máxima y mínima del 1 de enero al 31 de diciembre de 2023 en 4 puntos (La Villa, Zócalo, Coyoacán/Tlalpan e Iztapalapa), hora de la CDMX | [API histórica de Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api) (reanálisis ERA5 / ERA5-Land de Copernicus, CC BY 4.0) | 2026-12-06 | `ce3f39c6595da96ca8fa0b1f83a8d9e538225db3ffcf3b940e5c7d76addcdc07` |
+
+El reanálisis tiene celdas de unos 10 km y suaviza las tormentas locales: el 21 de agosto de 2023, con 124
+encharcamientos reportados, marca a lo más 4 mm. Por eso un día cuenta como de lluvia si llovió 2 mm o más en
+alguno de los 4 puntos **o** si hubo encharcamientos reportados.
+
 ## Archivos que no se usan
 
 Otros archivos que hay en `data/raw/` pero que no se usan: `ReportesAgua20182021.csv` (su esquema de columnas

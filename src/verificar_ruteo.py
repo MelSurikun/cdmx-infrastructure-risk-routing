@@ -10,6 +10,12 @@
 5. Bloqueos: en el escenario de encharcamiento, si existe una ruta sin calles bloqueadas, la ruta no cruza ninguna.
 6. Errores claros: con el mismo punto como origen y destino, o con un punto fuera de la red vial, comparar() lanza
    ValueError con un mensaje que la app muestra como aviso (antes el primer caso era una division entre 0).
+7. Perfiles de vehiculo (rediseno de la app, 2026-12-06):
+   - perfil="coche" da la misma ruta y las mismas medidas que llamar sin perfil, en los tres escenarios;
+   - en lluvia y encharcamiento la moto no pasa por pasos a desnivel (si hay ruta sin ellos); en seco si puede;
+   - el camion no tiene calles bloqueadas por encharcamiento, y su costo con el x1.5 en calles residenciales
+     coincide con el de networkx usando el mismo costo por arista;
+   - los tramos de detalle=True suman la longitud de la ruta y sus indices caen dentro del LineString.
 Uso: python src/verificar_ruteo.py
 """
 import sys
@@ -118,6 +124,55 @@ for texto, a, b in (("origen y destino en el mismo punto", origen, origen),
         revisar(False, f"{texto}: no dio ValueError")
     except ValueError as e:
         revisar(True, f"{texto}: ValueError ({e})")
+
+print("\nPerfiles de vehiculo")
+for esc in R.ESCENARIOS:
+    sin = R.ruta(red, origen, destino, FECHA, esc, 1.0)
+    con = R.ruta(red, origen, destino, FECHA, esc, 1.0, perfil="coche")
+    revisar(sin == con, f"{esc}: perfil='coche' da la misma ruta y medidas que sin perfil "
+            f"({con['properties']['longitud_m']:,.0f} m)")
+
+r_moto = {esc: R.riesgo_aristas(red, FECHA, esc, perfil="moto") for esc in R.ESCENARIOS}
+revisar(not r_moto["seco"]["bloqueadas"][red.tunel].any(), "seco: la moto puede usar los pasos a desnivel")
+usa_tunel = 0
+for o, d in pares:
+    a_coche, _ = R._camino(red, red.largo * (1 + R.riesgo_aristas(red, FECHA, "lluvia")["riesgo"]), o, d)
+    usa_tunel += bool(red.tunel[a_coche].any())
+    for esc in ("lluvia", "encharcamiento"):
+        r = r_moto[esc]
+        a_moto, _ = R._camino(red, np.where(r["bloqueadas"], R.GRANDE, red.largo * (1 + r["riesgo"])), o, d)
+        _, c_alt = R._camino(red, np.where(r["bloqueadas"], 1e15, red.largo), o, d)
+        revisar(not red.tunel[a_moto].any() or c_alt >= 1e15,
+                f"{esc}, par {o}->{d}: la moto no pasa por pasos a desnivel "
+                f"(el coche en lluvia {'si' if red.tunel[a_coche].any() else 'no'} pasa)")
+print(f"  (en lluvia el coche pasa por un paso a desnivel en {usa_tunel} de {len(pares)} pares)")
+
+r_cam = R.riesgo_aristas(red, FECHA, "encharcamiento", perfil="camion")
+bloq_moto = r_moto["encharcamiento"]["bloqueadas"]
+revisar(not r_cam["bloqueadas"].any() and bloq_moto.any(),
+        f"encharcamiento: el camion no tiene calles bloqueadas (la moto tiene {int(bloq_moto.sum()):,})")
+costo_cam = red.largo * r_cam["factor"] * (1 + r_cam["riesgo"])
+revisar(bool(np.all(r_cam["factor"][np.isin(red.tipo_via, R.VIAS_RESIDENCIALES)] == 1.5))
+        and bool(np.all(r_cam["factor"][~np.isin(red.tipo_via, R.VIAS_RESIDENCIALES)] == 1.0)),
+        "camion: x1.5 solo en calles residenciales")
+K = nx.DiGraph()
+for k in range(len(red.largo)):
+    a, b = int(red.u[k]), int(red.v[k])
+    if not K.has_edge(a, b) or costo_cam[k] < K[a][b]["w"]:
+        K.add_edge(a, b, w=float(costo_cam[k]))
+for o, d in pares[:3]:
+    _, c1 = R._camino(red, costo_cam, o, d)
+    c_nx = nx.shortest_path_length(K, o, d, weight="w")
+    revisar(abs(c1 - c_nx) < 1e-6, f"camion, par {o}->{d}: costo {c1:,.1f} = networkx {c_nx:,.1f}")
+
+for pf in R.PERFILES:
+    f = R.ruta(red, origen, destino, FECHA, "lluvia", 1.0, perfil=pf, detalle=True)
+    p, n = f["properties"], len(f["geometry"]["coordinates"])
+    inicios = [t["inicio"] for t in p["tramos"]]
+    revisar(abs(sum(t["m"] for t in p["tramos"]) - p["longitud_m"]) < 1.0 and inicios[0] == 0
+            and all(a < b for a, b in zip(inicios, inicios[1:])) and inicios[-1] < n - 1,
+            f"{pf}: {len(p['tramos'])} tramos suman {sum(t['m'] for t in p['tramos']):,.0f} m = longitud "
+            f"{p['longitud_m']:,.0f} m; {p['minutos_estimados']} min; {p['metros_tunel']:,.0f} m en pasos a desnivel")
 
 print(f"\n{'TODO OK' if not fallas else f'{len(fallas)} FALLAS'} ({time.perf_counter() - t0:.0f} s)")
 sys.exit(1 if fallas else 0)

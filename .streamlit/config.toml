@@ -2,3 +2,21 @@
 # Oculta Deploy, Rerun y Clear cache (opciones de desarrollador) para la demo y el video.
 # Para verlas de nuevo: streamlit run app/app.py --client.toolbarMode developer
 toolbarMode = "viewer"
+
+[theme]
+# Rediseño del 6 de diciembre de 2026: luces de la ciudad (amarillo, morado, azul) sobre papel. El modo de noche lo
+# pone app/comun/estilo.py con CSS (botón Día / Noche del header)
+base = "light"
+primaryColor = "#1D4ED8"
+backgroundColor = "#F3EEE4"
+secondaryBackgroundColor = "#E9E2D4"
+textColor = "#1B1B1B"
+linkColor = "#1D4ED8"
+borderColor = "#CFC6B4"
+showWidgetBorder = true
+baseRadius = "3px"
+font = "'IBM Plex Sans':https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap, sans-serif"
+headingFont = "Anton:https://fonts.googleapis.com/css2?family=Anton&display=swap, sans-serif"
+headingFontWeights = 400
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap, monospace"
+chartCategoricalColors = ["#1D4ED8", "#F5B800", "#7B3FE4", "#16A34A", "#E0263F", "#0EA5E9", "#F97316", "#6B7280"]

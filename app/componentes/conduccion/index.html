@@ -1,0 +1,207 @@
+<!doctype html>
+<!-- Vista de manejo de «El recorrido». El cuerpo y los datos los manda app/comun/conduccion.py. -->
+<html lang="es"><head><meta charset="utf-8">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>html, body { margin:0; height:100%; background: transparent; } #raiz { height:100%; }</style>
+</head><body>
+<div id="raiz"></div>
+<script>
+// Componente de Streamlit (protocolo de los componentes v1, sin librerías): Python manda en cada corrida el cuerpo
+// (estilos y marcado del viaje) y los datos; si cambió la firma, se desarma el mapa anterior y se arma el nuevo.
+let GEN = 0, escena = null, firma = null;
+const $ = (id) => document.getElementById(id);
+function enviar(tipo, extra) { window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: tipo }, extra), '*'); }
+window.addEventListener('message', (e) => {
+  if (!e.data || e.data.type !== 'streamlit:render') return;
+  const a = e.data.args; enviar('streamlit:setFrameHeight', { height: a.alto });
+  if (a.firma === firma) return; firma = a.firma; montar(a.cuerpo, a.datos);
+});
+window.addEventListener('error', (e) => console.error('vista de manejo:', e.message));
+enviar('streamlit:componentReady', { apiVersion: 1 });
+
+function montar(cuerpo, D) {
+  const gen = ++GEN;
+  if (window._mapa) { try { window._mapa.remove(); } catch (e) {} window._mapa = null; }
+  document.getElementById('raiz').innerHTML = cuerpo;
+  escena = $('escena');
+  if (typeof maplibregl === 'undefined') { $('sin-red').style.display = 'flex'; $('controles').style.display = 'none'; return; }
+  iniciar(D, gen);
+}
+
+function iniciar(D, gen) {
+const R = D.ruta, rad = Math.PI / 180;
+function hav(a, b) { const dl = (b[1]-a[1])*rad, dn = (b[0]-a[0])*rad;
+  const s = Math.sin(dl/2)**2 + Math.cos(a[1]*rad)*Math.cos(b[1]*rad)*Math.sin(dn/2)**2; return 12742017.6*Math.asin(Math.sqrt(s)); }
+function rumbo(a, b) { const f1=a[1]*rad, f2=b[1]*rad, dn=(b[0]-a[0])*rad;
+  const y=Math.sin(dn)*Math.cos(f2), x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dn);
+  return (Math.atan2(y,x)/rad + 360) % 360; }
+const acum = [0]; for (let i = 1; i < R.length; i++) acum.push(acum[i-1] + hav(R[i-1], R[i]));
+const total = acum[acum.length-1] || 1, escala = D.longitud / total;   // metros de la ruta (escala a longitud_m)
+function punto(s) { s = Math.max(0, Math.min(total, s)); let lo = 0, hi = acum.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (acum[m] <= s) lo = m; else hi = m; }
+  const t = (s - acum[lo]) / ((acum[hi] - acum[lo]) || 1);
+  return { p: [R[lo][0] + t*(R[hi][0]-R[lo][0]), R[lo][1] + t*(R[hi][1]-R[lo][1])], i: lo }; }
+const T = D.tramos; const inicioT = T.map(t => acum[Math.min(t.inicio, acum.length-1)]);
+function tramoEn(s) { let k = 0; while (k + 1 < T.length && inicioT[k+1] <= s) k++; return k; }
+const VEL_VIA = {motorway:1.7, motorway_link:1.2, trunk:1.55, trunk_link:1.15, primary:1.25, primary_link:1.05,
+  secondary:1.1, secondary_link:1.0, tertiary:0.95, tertiary_link:0.9, residential:0.7, living_street:0.45,
+  unclassified:0.8, busway:1.0};
+
+const map = new maplibregl.Map({ container:'mapa', style: D.estilo, center: R[0], zoom: 16.8, pitch: 72,
+  bearing: rumbo(R[0], R[Math.min(5, R.length-1)]), maxPitch: 85, attributionControl: { compact: true },
+  interactive: true, fadeDuration: 0 });
+window._mapa = map;
+map.on('error', (e) => { if (!armado) { $('sin-red').style.display = 'flex'; } console.error('mapa:', e.error && e.error.message); });
+
+// Las capas propias y la animación arrancan al leer el estilo, sin esperar a que bajen todas las teselas del mapa
+// base (con la cámara inclinada se ve hasta el horizonte y son muchas): el mapa base se llena mientras avanza.
+let armado = false;
+map.on('style.load', armar);
+map.on('load', armar);
+function armar() {
+  if (armado) return; armado = true;
+  const capas = map.getStyle().layers; const primera = (capas.find(l => l.type === 'symbol') || {}).id;
+  try { if (map.setSky) map.setSky(D.cielo); } catch (e) {}
+  // edificios en 3D con la capa de edificios del mapa base (Protomaps: 'buildings' con height; OpenMapTiles:
+  // 'building' con render_height); sin altura en OSM, 11 m
+  const edif = capas.find(l => l.type === 'fill' && /^building/.test(l['source-layer'] || ''));
+  if (edif) {
+    try { map.addLayer({ id:'edificios', type:'fill-extrusion', source: edif.source, 'source-layer': edif['source-layer'],
+      minzoom:14, paint:{ 'fill-extrusion-color': D.c.edificio, 'fill-extrusion-opacity': .82,
+        'fill-extrusion-height': ['coalesce', ['get','height'], ['get','render_height'], 11],
+        'fill-extrusion-base': ['coalesce', ['get','min_height'], ['get','render_min_height'], 0] } }, primera); } catch (e) {}
+  }
+  map.addSource('hex', { type:'geojson', data: D.hex });
+  map.addLayer({ id:'hex', type:'fill', source:'hex', paint:{ 'fill-color':['get','color'], 'fill-opacity':['get','opacidad'] } }, primera);
+  map.addLayer({ id:'hex-borde', type:'line', source:'hex', paint:{ 'line-color':['get','color'], 'line-opacity':.35, 'line-width':1 } }, primera);
+  const mpp = (z) => 156543.03 * Math.cos(19.4*rad) / Math.pow(2, z);
+  map.addSource('ench', { type:'geojson', data: D.ench });
+  map.addLayer({ id:'knox', type:'circle', source:'ench', paint:{ 'circle-color': D.c.morado, 'circle-opacity': .10,
+    'circle-stroke-color': D.c.morado, 'circle-stroke-opacity': .45, 'circle-stroke-width': 1.2,
+    'circle-pitch-alignment':'map', 'circle-pitch-scale':'map',
+    'circle-radius': ['interpolate', ['exponential', 2], ['zoom'], 10, D.radio_knox / mpp(10), 20, D.radio_knox / mpp(20)] } }, primera);
+  map.addSource('corta', { type:'geojson', data: { type:'Feature', geometry:{ type:'LineString', coordinates: D.corta } } });
+  map.addLayer({ id:'corta', type:'line', source:'corta', layout:{ 'line-cap':'round', 'line-join':'round' },
+    paint:{ 'line-color': D.c.corta, 'line-width': 4, 'line-dasharray': [1.2, 1.6], 'line-opacity': .85 } }, primera);
+  map.addSource('ruta', { type:'geojson', data: { type:'Feature', geometry:{ type:'LineString', coordinates: R } } });
+  map.addLayer({ id:'ruta-borde', type:'line', source:'ruta', layout:{ 'line-cap':'round', 'line-join':'round' },
+    paint:{ 'line-color': D.c.borde, 'line-width': 14, 'line-opacity': .9 } }, primera);
+  map.addLayer({ id:'ruta', type:'line', source:'ruta', layout:{ 'line-cap':'round', 'line-join':'round' },
+    paint:{ 'line-color': D.c.veh, 'line-width': 8 } }, primera);
+  map.addSource('marcas', { type:'geojson', data: D.marcas });
+  // franjas sobre fondo oscuro, como cinta de precaución: se distinguen sobre la ruta de cualquier vehículo
+  map.addLayer({ id:'marcas-base', type:'line', source:'marcas', layout:{ 'line-cap':'butt' },
+    paint:{ 'line-color': '#15161a', 'line-width': 8 } }, primera);
+  map.addLayer({ id:'marcas', type:'line', source:'marcas', layout:{ 'line-cap':'butt' },
+    paint:{ 'line-color': ['get','color'], 'line-width': 8, 'line-dasharray': [1, 1] } }, primera);
+  map.addSource('columnas', { type:'geojson', data: D.columnas });
+  map.addLayer({ id:'columnas', type:'fill-extrusion', source:'columnas', paint:{ 'fill-extrusion-color':['get','color'],
+    'fill-extrusion-height':['get','altura'], 'fill-extrusion-opacity': .88 } });
+  map.addLayer({ id:'ench-pulso', type:'circle', source:'ench', paint:{ 'circle-color': D.c.morado, 'circle-radius': 9,
+    'circle-opacity': .35, 'circle-pitch-alignment':'map' } });
+  map.addLayer({ id:'ench', type:'circle', source:'ench', paint:{ 'circle-color': D.c.morado, 'circle-radius': 5,
+    'circle-stroke-color':'#fff', 'circle-stroke-width': 2, 'circle-pitch-alignment':'map' } });
+  map.addSource('eventos', { type:'geojson', data: D.eventos });
+  map.addLayer({ id:'eventos', type:'circle', source:'eventos', paint:{ 'circle-color':['get','color'], 'circle-radius': 8,
+    'circle-stroke-color':'#fff', 'circle-stroke-width': 2.5, 'circle-pitch-alignment':'map' } });
+  map.addSource('extremos', { type:'geojson', data: { type:'FeatureCollection', features: [
+    { type:'Feature', properties:{ c: D.c.veh }, geometry:{ type:'Point', coordinates: R[R.length-1] } }] } });
+  map.addLayer({ id:'destino', type:'circle', source:'extremos', paint:{ 'circle-color': D.c.texto, 'circle-radius': 9,
+    'circle-stroke-color': D.c.amarillo, 'circle-stroke-width': 4, 'circle-pitch-alignment':'map' } });
+  listo = true; if (D.aviso_inicio) avisar('Antes de salir', D.aviso_inicio, D.c.amarillo, 6500);
+  colocar(true);
+  setTimeout(() => { if (!tocado) jugar(true); }, 900);
+}
+
+// ---------------- animación
+let s = 0, mult = 30, jugando = false, listo = false, tocado = false, vista = '3a', rumboSuave = null, velSuave = 0,
+    tramoAct = -1, ultimo = null, fin = false;
+const veh = $('vehiculo'), flecha = $('flecha');
+function jugar(si) { jugando = si; $('play').textContent = si ? '❚❚' : '▶'; escena.classList.toggle('pausa', !si);
+  if (si && fin) { s = 0; fin = false; $('llegada').style.display = 'none'; } ultimo = null; }
+$('play').onclick = () => { tocado = true; jugar(!jugando); };
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { mult = +b.dataset.x;
+  document.querySelectorAll('[data-x]').forEach(o => o.classList.toggle('on', o === b)); });
+$('vista').onclick = () => { vista = vista === '3a' ? 'arriba' : '3a';
+  $('vista').textContent = vista === '3a' ? 'Desde arriba' : 'Tercera persona'; colocar(true); };
+$('avance').oninput = (e) => { tocado = true; s = total * e.target.value / 1000; fin = false;
+  $('llegada').style.display = 'none'; colocar(true); };
+
+function avisar(titulo, texto, color, ms) { const a = $('aviso'); $('aviso-t').textContent = titulo;
+  $('aviso-m').textContent = texto; a.style.borderLeftColor = color; a.classList.add('ver');
+  clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove('ver'), ms || 3200); }
+
+function entrarTramo(k) {
+  const t = T[k], previo = T[tramoAct] || {}; tramoAct = k;
+  const c = D.niveles[t.nivel] || D.c.texto2;
+  $('nivel').querySelector('i').style.background = c;
+  $('nivel').querySelector('span').textContent = 'riesgo ' + (D.nombre_nivel[t.nivel] || t.nivel);
+  $('calle').textContent = t.calle || 'calle sin nombre';
+  $('extra').textContent = D.alcaldias[t.celda] || '';
+  if (t.bloqueado && !previo.bloqueado) avisar('Calle bloqueada', 'No había otra ruta: esta calle está cerrada o encharcada.', D.c.rojo);
+  else if (t.tunel && !previo.tunel) avisar('Paso a desnivel', D.texto_tunel, D.c.amarillo, 4200);
+  else if (t.cerca_inundacion && !previo.cerca_inundacion) avisar('Encharcamiento cerca',
+      'A menos de ' + D.radio_knox + ' m de un encharcamiento reportado: radio de la prueba de Knox.', D.c.morado);
+  else if ((t.nivel === 'alto' || t.nivel === 'critico') && previo.nivel !== t.nivel)
+    avisar('Zona de riesgo ' + D.nombre_nivel[t.nivel], 'El modelo espera fallas aquí en las próximas 72 h' +
+      (t.calle ? ' (' + t.calle + ')' : '') + '.', c);
+}
+
+function difAng(a, b) { return ((b - a + 540) % 360) - 180; }
+function colocar(salto) {
+  if (!listo) return;
+  const q = punto(s), adelante = punto(s + 45), r = rumbo(q.p, adelante.p);
+  rumboSuave = (rumboSuave === null || salto) ? r : (rumboSuave + difAng(rumboSuave, r) * 0.08 + 360) % 360;
+  const H = escena.clientHeight;
+  if (vista === '3a') map.jumpTo({ center: q.p, bearing: rumboSuave, pitch: 70, zoom: 16.6,
+                                   padding: { top: H * 0.40, bottom: 0, left: 0, right: 0 } });
+  else map.jumpTo({ center: q.p, bearing: 0, pitch: 0, zoom: 15, padding: { top: 0, bottom: 0, left: 0, right: 0 } });
+  const px = map.project(q.p);
+  veh.style.display = vista === '3a' ? 'block' : 'none'; flecha.style.display = vista === '3a' ? 'none' : 'block';
+  veh.style.transform = `translate(${px.x}px, ${px.y}px) translate(-50%, -82%)`;
+  flecha.style.transform = `translate(${px.x}px, ${px.y}px) rotate(${r}deg)`;
+  const k = tramoEn(s); if (k !== tramoAct) entrarTramo(k);
+  const resta = Math.max(0, (total - s) * escala);
+  $('falta-km').textContent = (resta / 1000).toFixed(1);
+  $('falta-min').textContent = Math.max(0, Math.round(D.minutos * resta / Math.max(D.longitud, 1)));
+  $('km').textContent = (s * escala / 1000).toFixed(1) + ' km';
+  $('avance').value = Math.round(1000 * s / total);
+}
+
+function cuadro(t) {
+  if (gen !== GEN) return;   // ya se armó otro viaje
+  if (listo) {
+    const dt = ultimo === null ? 0 : Math.min(0.1, (t - ultimo) / 1000); ultimo = t;
+    const tr = T[tramoEn(s)] || {};
+    const objetivo = jugando ? D.vel_media * (VEL_VIA[tr.tipo_via] || 0.9) * (tr.bloqueado ? 0.3 : 1) : 0;
+    velSuave += (objetivo - velSuave) * Math.min(1, dt * 2.5);
+    $('vel').textContent = Math.round(velSuave);
+    if (jugando) { s += (velSuave / 3.6) * mult * dt / escala;
+      if (s >= total) { s = total; jugar(false); fin = true; $('llegada-t').textContent = D.texto_llegada;
+                        $('llegada').style.display = 'flex'; $('play').textContent = '↺'; } }
+    if (jugando || fin) colocar(false);
+    if (map.getLayer('ench-pulso')) { const f = (t / 1400) % 1;
+      map.setPaintProperty('ench-pulso', 'circle-radius', 6 + 26 * f);
+      map.setPaintProperty('ench-pulso', 'circle-opacity', 0.45 * (1 - f)); }
+  }
+  lluvia(t); requestAnimationFrame(cuadro);
+}
+map.on('dragstart', () => { tocado = true; if (jugando) jugar(false); });
+window.addEventListener('resize', () => { if (gen === GEN) colocar(true); });
+
+// ---------------- lluvia
+const cv = $('lluvia'), cx = cv.getContext('2d'); let gotas = [];
+function medir() { cv.width = escena.clientWidth; cv.height = escena.clientHeight;
+  gotas = Array.from({ length: D.gotas }, () => ({ x: Math.random()*cv.width, y: Math.random()*cv.height,
+    l: 10 + Math.random()*18, v: 650 + Math.random()*450 })); }
+medir(); window.addEventListener('resize', () => { if (gen === GEN) medir(); }); let tl = null;
+function lluvia(t) { if (!D.gotas) return; const dt = tl === null ? 0 : Math.min(.05, (t - tl) / 1000); tl = t;
+  cx.clearRect(0, 0, cv.width, cv.height); cx.strokeStyle = D.c.gota; cx.lineWidth = 1.2; cx.beginPath();
+  for (const g of gotas) { g.y += g.v * dt; g.x -= g.v * dt * .16; if (g.y > cv.height) { g.y = -g.l; g.x = Math.random()*cv.width*1.15; }
+    cx.moveTo(g.x, g.y); cx.lineTo(g.x + g.l*.16, g.y - g.l); } cx.stroke(); }
+requestAnimationFrame(cuadro);
+}
+</script>
+</body></html>

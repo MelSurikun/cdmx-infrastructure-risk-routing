@@ -16,8 +16,21 @@ escenario, lambda, longitud y exposicion de cada ruta"):
                           ({"lat", "lon", "tipo", "fecha_hora"}); asi el historial de Waze se conecta sin cambiar codigo
         errores           ValueError si un punto queda a mas de SNAP_MAXIMO (1 km) de la red vial, si el origen y
                           el destino caen en el mismo nodo o si no hay ruta entre ellos (la app lo muestra como aviso)
-    comparar(red, origen, destino, fecha, escenario, lams=(0, 0.5, 1, 2), eventos=None) -> GeoJSON FeatureCollection
+        perfil            "coche" (el de siempre, evaluado en el CE5) | "moto" | "camion" (ver PERFILES)
+        detalle           True agrega 'tramos' a las propiedades (para animar la vista de manejo de la app)
+    comparar(red, origen, destino, fecha, escenario, lams=(0, 0.5, 1, 2), eventos=None, perfil="coche")
+        -> GeoJSON FeatureCollection
     niveles_del_dia(red, fecha) -> DataFrame celda_h3, nivel, riesgo (para el mapa de niveles de la app)
+
+Perfiles de vehiculo (rediseno de la app, 2026-12-06). Son supuestos de diseno para mostrar como se reparte el
+trafico segun el vehiculo; solo el del coche se evaluo en el CE5 (src/evaluar_ruteo.py). Sin 'perfil' todo da
+exactamente lo mismo que antes.
+    coche   el costo de abajo, sin cambios
+    moto    en lluvia y encharcamiento los pasos a desnivel (OSM tunnel=yes: deprimidos y tuneles) quedan bloqueados
+            y el peligro del Atlas pesa el doble; un bache externo cuenta como critico a RADIO_BACHE_MOTO (60 m)
+    camion  tolera el agua: el Atlas pesa PESO_ATLAS_CAMION (0.15) y los encharcamientos no bloquean (solo suben el
+            riesgo); pasa por los pasos a desnivel y su costo es x1.5 en calles residenciales (prefiere avenidas)
+    El tiempo estimado (minutos_estimados) es largo / velocidad del perfil, mas lento en lluvia: tambien supuesto.
 
 Costo de cada calle (arista dirigida del grafo de src/grafo_vial.py):
     costo = longitud x (1 + lam x riesgo)
@@ -78,6 +91,24 @@ PASO_MUESTREO = 25.0           # m entre puntos de muestreo a lo largo de cada c
 GRANDE = 1e9                   # costo de una calle bloqueada (finito, para detectar si la ruta lo cruza)
 PREVIO_KNOX = {"radio_m": 500, "ventana_h": 72, "regla": "H1 del acta de la P01 (aun no hay knox_parametros.json)"}
 
+# Perfiles de vehiculo (supuestos de diseno; ver el docstring). Velocidades medias urbanas en km/h y factor de
+# velocidad con lluvia o encharcamiento.
+RADIO_BACHE_MOTO = 60.0
+TUNEL_MAX_M = 3000.0   # aristas con tunnel=yes mas largas: tramos de carretera simplificados por osmnx en los que el
+                       # tunel es una parte chica (Av. Miguel Hidalgo en el sur rural, Mexico-Toluca de cuota)
+PESO_ATLAS_CAMION = 0.15
+VIAS_RESIDENCIALES = ("residential", "living_street", "unclassified")
+PERFILES = {
+    "coche": {"nombre": "Coche", "peso_atlas": PESO_ATLAS, "radio_bache": RADIO_PUNTUAL, "bloquea_tuneles": (),
+              "inundacion_bloquea": True, "factor_via": {}, "velocidad_kmh": 24.0, "factor_lluvia": 0.80},
+    "moto": {"nombre": "Moto", "peso_atlas": 2 * PESO_ATLAS, "radio_bache": RADIO_BACHE_MOTO,
+             "bloquea_tuneles": ("lluvia", "encharcamiento"), "inundacion_bloquea": True, "factor_via": {},
+             "velocidad_kmh": 28.0, "factor_lluvia": 0.70},
+    "camion": {"nombre": "Camion", "peso_atlas": PESO_ATLAS_CAMION, "radio_bache": RADIO_PUNTUAL,
+               "bloquea_tuneles": (), "inundacion_bloquea": False,
+               "factor_via": {t: 1.5 for t in VIAS_RESIDENCIALES}, "velocidad_kmh": 18.0, "factor_lluvia": 0.85},
+}
+
 # Waze (especificacion del Waze Data Feed): HAZARD y WEATHERHAZARD se usan indistintamente; manda el subtype
 WAZE_INUNDACION = {"HAZARD_WEATHER_FLOOD"}
 WAZE_BACHE = {"HAZARD_ON_ROAD_POT_HOLE"}
@@ -110,6 +141,9 @@ class Red:
     fuente_niveles: str
     encharcamientos: pd.DataFrame  # fecha_hora, x, y de los encharcamientos con coordenada
     knox: dict
+    tunel: np.ndarray | None = None     # True si la arista es paso a desnivel o tunel (OSM tunnel=yes, <= TUNEL_MAX_M)
+    tipo_via: np.ndarray | None = None  # highway de OSM (primer valor) de cada arista
+    calle: np.ndarray | None = None     # nombre de la calle de cada arista ("" sin nombre)
 
 
 # ---------------------------------------------------------------- carga
@@ -153,6 +187,22 @@ def _muestrear(geometrias_m: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
     return np.vstack(puntos), np.concatenate(ids)
 
 
+def _valores_osm(valor) -> list[str]:
+    """Atributo de OSM como lista de textos: osmnx guarda en el graphml las listas como "['a', 'b']"."""
+    if valor is None or (isinstance(valor, float) and np.isnan(valor)):
+        return []
+    if isinstance(valor, (list, tuple)):
+        return [str(x) for x in valor]
+    texto = str(valor).strip()
+    if texto.startswith("[") and texto.endswith("]"):
+        import ast
+        try:
+            return [str(x) for x in ast.literal_eval(texto)]
+        except (ValueError, SyntaxError):
+            pass
+    return [texto] if texto else []
+
+
 def cargar_red() -> Red:
     import geopandas as gpd
     import h3
@@ -164,12 +214,15 @@ def cargar_red() -> Red:
     lonlat = np.array([[G.nodes[n]["x"], G.nodes[n]["y"]] for n in nodos])
     xy = np.column_stack(_A_METROS.transform(lonlat[:, 0], lonlat[:, 1]))
 
-    u, v, largo, celda_txt, geoms = [], [], [], [], []
+    u, v, largo, celda_txt, geoms, tunel, tipo_via, calle = [], [], [], [], [], [], [], []
     for a, b, d in G.edges(data=True):
         u.append(pos[a]); v.append(pos[b]); largo.append(float(d["length"]))
         celda_txt.append(d.get("celda_h3"))
         g = d.get("geometry")
         geoms.append(np.asarray(g.coords) if g is not None else lonlat[[pos[a], pos[b]]])
+        tunel.append("yes" in _valores_osm(d.get("tunnel")) and float(d["length"]) <= TUNEL_MAX_M)
+        tipo_via.append(d.get("tipo_via") or (_valores_osm(d.get("highway")) or ["sin_dato"])[0])
+        calle.append((_valores_osm(d.get("name")) or [""])[0])
     u, v, largo = np.array(u), np.array(v), np.array(largo)
 
     celdas = pd.read_parquet(cfg.ARCH_CELDAS, columns=["celda_h3"])["celda_h3"].to_numpy()
@@ -213,7 +266,9 @@ def cargar_red() -> Red:
                peligro=peligro, geometria=geoms, par=par, clave_par=clave_par, matriz=matriz,
                par_en_csr=par_en_csr, arbol_nodos=cKDTree(xy), arbol_muestras=cKDTree(muestras),
                arista_muestra=arista_muestra, niveles=niveles, fuente_niveles=fuente,
-               encharcamientos=h[["fecha_hora", "x", "y"]].reset_index(drop=True), knox=_parametros_knox())
+               encharcamientos=h[["fecha_hora", "x", "y"]].reset_index(drop=True), knox=_parametros_knox(),
+               tunel=np.array(tunel, dtype=bool), tipo_via=np.array(tipo_via, dtype=object),
+               calle=np.array(calle, dtype=object))
 
 
 # ---------------------------------------------------------------- riesgo del dia
@@ -274,18 +329,39 @@ def encharcamientos_activos(red: Red, fecha) -> pd.DataFrame:
     return e[(e["fecha_hora"] >= ini) & (e["fecha_hora"] < fin)]
 
 
-def riesgo_aristas(red: Red, fecha, escenario: str, eventos=None) -> dict:
-    """Riesgo de cada arista y aristas bloqueadas para el dia y escenario pedidos."""
+def _perfil(perfil: str) -> dict:
+    if perfil not in PERFILES:
+        raise ValueError(f"perfil debe ser uno de {tuple(PERFILES)}")
+    return PERFILES[perfil]
+
+
+def _requiere_atributos(red: Red) -> None:
+    if red.tunel is None or red.tipo_via is None:
+        raise ValueError("La red no trae tunel ni tipo_via (se armo con un ruteo.py anterior): volver a cargar_red()")
+
+
+def riesgo_aristas(red: Red, fecha, escenario: str, eventos=None, perfil: str = "coche") -> dict:
+    """Riesgo de cada arista y aristas bloqueadas para el dia, escenario y perfil de vehiculo pedidos."""
     if escenario not in ESCENARIOS:
         raise ValueError(f"escenario debe ser uno de {ESCENARIOS}")
+    pf = _perfil(perfil)
+    if perfil != "coche":
+        _requiere_atributos(red)
     niv = niveles_del_dia(red, fecha, escenario)
     riesgo_celda = niv["riesgo"].to_numpy()
     nivel_celda = niv["nivel"].to_numpy()
     riesgo = np.where(red.celda >= 0, riesgo_celda[np.maximum(red.celda, 0)], 0.0)
     nivel = np.where(red.celda >= 0, nivel_celda[np.maximum(red.celda, 0)], "sin_dato")
     if escenario in ("lluvia", "encharcamiento"):
-        riesgo = riesgo + PESO_ATLAS * np.nan_to_num((red.peligro - 1) / 4, nan=0.0)
+        riesgo = riesgo + pf["peso_atlas"] * np.nan_to_num((red.peligro - 1) / 4, nan=0.0)
     bloqueadas = np.zeros(len(red.largo), dtype=bool)
+    tuneles_bloqueados = 0
+    if escenario in pf["bloquea_tuneles"]:
+        bloqueadas[red.tunel] = True
+        tuneles_bloqueados = int(red.tunel.sum())
+    factor = np.ones(len(red.largo))
+    for tipo, f in pf["factor_via"].items():
+        factor[red.tipo_via == tipo] = f
     ext = normalizar_eventos(eventos)
     n_ench = 0
     puntos_inund = ext.loc[ext["tipo"] == "inundacion", ["x", "y"]].to_numpy()
@@ -297,14 +373,23 @@ def riesgo_aristas(red: Red, fecha, escenario: str, eventos=None) -> dict:
     riesgo[cerca] = np.maximum(riesgo[cerca], 1.0)
     cerca_inundacion = np.zeros(len(red.largo), dtype=bool)
     cerca_inundacion[cerca] = True
-    bloqueadas[_aristas_cerca(red, puntos_inund, RADIO_BLOQUEO)] = True
+    if pf["inundacion_bloquea"]:
+        bloqueadas[_aristas_cerca(red, puntos_inund, RADIO_BLOQUEO)] = True
     baches = ext.loc[ext["tipo"] == "bache", ["x", "y"]].to_numpy()
-    cerca_bache = _aristas_cerca(red, baches, RADIO_PUNTUAL)
+    cerca_bache = _aristas_cerca(red, baches, pf["radio_bache"])
     riesgo[cerca_bache] = np.maximum(riesgo[cerca_bache], 1.0)
     bloqueadas[_aristas_cerca(red, ext.loc[ext["tipo"] == "cierre", ["x", "y"]].to_numpy(), RADIO_PUNTUAL)] = True
     return {"riesgo": riesgo, "nivel": nivel, "bloqueadas": bloqueadas, "cerca_inundacion": cerca_inundacion,
+            "factor": factor, "perfil": perfil, "tuneles_bloqueados": tuneles_bloqueados,
             "encharcamientos_activos": n_ench, "celdas_con_nivel": int((niv["nivel"] != "sin_dato").sum()),
             "eventos_externos": int(len(ext)), "eventos_ignorados": int((ext["tipo"] == "otro").sum())}
+
+
+def minutos_estimados(longitud_m: float, perfil: str = "coche", escenario: str = "seco") -> float:
+    """Tiempo de viaje supuesto: largo / velocidad media urbana del perfil, mas lento con lluvia o encharcamiento."""
+    pf = _perfil(perfil)
+    vel = pf["velocidad_kmh"] * (pf["factor_lluvia"] if escenario in ("lluvia", "encharcamiento") else 1.0)
+    return longitud_m / 1000 / vel * 60
 
 
 # ---------------------------------------------------------------- rutas
@@ -358,13 +443,38 @@ def _camino(red: Red, costo: np.ndarray, o: int, d: int) -> tuple[np.ndarray, fl
     return _caminos(red, costo, [(o, d)])[0]
 
 
+def _tramos(red: Red, r: dict, aristas: np.ndarray) -> list[dict]:
+    """Tramos de la ruta para animarla: aristas seguidas con el mismo nivel, celda, calle y condicion se juntan.
+    'inicio' es el indice de su primer punto en las coordenadas del LineString (el ultimo es el 'inicio' del
+    siguiente tramo, o el final de la linea)."""
+    tramos, inicio = [], 0
+    for k in aristas:
+        t = {"inicio": inicio, "m": float(red.largo[k]), "nivel": str(r["nivel"][k]),
+             "celda": str(red.celdas[red.celda[k]]) if red.celda[k] >= 0 else None,
+             "calle": str(red.calle[k]) if red.calle is not None else "",
+             "tipo_via": str(red.tipo_via[k]) if red.tipo_via is not None else "",
+             "tunel": bool(red.tunel[k]) if red.tunel is not None else False,
+             "cerca_inundacion": bool(r["cerca_inundacion"][k]), "bloqueado": bool(r["bloqueadas"][k])}
+        inicio += len(red.geometria[k]) - 1
+        if tramos and all(tramos[-1][c] == t[c] for c in ("nivel", "celda", "calle", "tipo_via", "tunel",
+                                                            "cerca_inundacion", "bloqueado")):
+            tramos[-1]["m"] += t["m"]
+        else:
+            tramos.append(t)
+    for t in tramos:
+        t["m"] = round(t["m"], 1)
+    return tramos
+
+
 def ruta(red: Red, origen, destino, fecha, escenario: str = "seco", lam: float = 1.0, eventos=None,
-         _riesgo: dict | None = None) -> dict:
+         perfil: str = "coche", detalle: bool = False, _riesgo: dict | None = None) -> dict:
     """Ruta de menor costo; devuelve un GeoJSON Feature (LineString en lon, lat) con sus propiedades."""
     if lam < 0:
         raise ValueError("lam debe ser >= 0")
-    r = _riesgo or riesgo_aristas(red, fecha, escenario, eventos)
-    costo = red.largo * (1 + lam * r["riesgo"])
+    r = _riesgo or riesgo_aristas(red, fecha, escenario, eventos, perfil)
+    if r.get("perfil", "coche") != perfil:
+        raise ValueError("El riesgo precalculado es de otro perfil de vehiculo")
+    costo = red.largo * r["factor"] * (1 + lam * r["riesgo"])
     costo = np.where(r["bloqueadas"], GRANDE, costo)
     o, d = _nodo(red, origen), _nodo(red, destino)
     if o == d:  # si no, la ruta sale vacia: un LineString sin coordenadas
@@ -377,12 +487,21 @@ def ruta(red: Red, origen, destino, fecha, escenario: str = "seco", lam: float =
         coords.extend(red.geometria[k][1:].tolist())
     metros = {nv: float(largo[r["nivel"][aristas] == nv].sum()) for nv in list(PESO_NIVEL) + ["sin_dato"]}
     longitud = float(largo.sum())
+    extra = {}
+    if red.tunel is not None:
+        extra["metros_tunel"] = round(float(largo[red.tunel[aristas]].sum()), 1)
+        extra["metros_residencial"] = round(float(largo[np.isin(red.tipo_via[aristas], VIAS_RESIDENCIALES)].sum()), 1)
+    if detalle:
+        _requiere_atributos(red)
+        extra["tramos"] = _tramos(red, r, aristas)
     return {
         "type": "Feature",
         "geometry": {"type": "LineString", "coordinates": coords},
         "properties": {
             "origen": [float(origen[0]), float(origen[1])], "destino": [float(destino[0]), float(destino[1])],
             "fecha": str(pd.Timestamp(fecha).date()), "escenario": escenario, "lambda": float(lam),
+            "perfil": perfil, "minutos_estimados": round(minutos_estimados(longitud, perfil, escenario), 1),
+            "tuneles_bloqueados": r["tuneles_bloqueados"],
             "longitud_m": round(longitud, 1),
             "exposicion": round(float((largo * riesgo_nivel).sum() / max(longitud, 1e-9)), 4),
             "exposicion_m": round(float((largo * riesgo_nivel).sum()), 1),
@@ -397,14 +516,17 @@ def ruta(red: Red, origen, destino, fecha, escenario: str = "seco", lam: float =
             "aristas_bloqueadas": int(r["bloqueadas"].sum()),
             "radio_knox_m": float(red.knox["radio_m"]), "ventana_knox_h": float(red.knox["ventana_h"]),
             "fuente_niveles": red.fuente_niveles, "n_aristas": int(len(aristas)),
+            **extra,
         },
     }
 
 
-def comparar(red: Red, origen, destino, fecha, escenario: str = "seco", lams=(0, 0.5, 1, 2), eventos=None) -> dict:
+def comparar(red: Red, origen, destino, fecha, escenario: str = "seco", lams=(0, 0.5, 1, 2), eventos=None,
+             perfil: str = "coche", detalle: bool = False) -> dict:
     """La ruta corta (lambda 0) contra las seguras, con el desvio y la exposicion evitada de cada una."""
-    r = riesgo_aristas(red, fecha, escenario, eventos)
-    rutas = [ruta(red, origen, destino, fecha, escenario, lam, eventos, _riesgo=r) for lam in sorted(set([0, *lams]))]
+    r = riesgo_aristas(red, fecha, escenario, eventos, perfil)
+    rutas = [ruta(red, origen, destino, fecha, escenario, lam, eventos, perfil, detalle, _riesgo=r)
+             for lam in sorted(set([0, *lams]))]
     base = rutas[0]["properties"]
     for f in rutas:
         p = f["properties"]
