@@ -1,0 +1,4 @@
+[client]
+# Oculta Deploy, Rerun y Clear cache (opciones de desarrollador) para la demo y el video.
+# Para verlas de nuevo: streamlit run app/app.py --client.toolbarMode developer
+toolbarMode = "viewer"
