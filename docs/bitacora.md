@@ -144,5 +144,15 @@ bache o cierre simulado, y la ruta se recalcula. Tiene pestañas de niveles, de 
 src/clustering.py y notebooks/07_clustering.ipynb agrupan las 1,053 celdas con fallas a partir del cubo C5 (más la
 mezcla de fallas y la parte inundable del C7). K-Means con k = 3 (la mayor silueta entre 3 y 5, 0.25) da tres tipos:
 crónica de fugas, crónica inundable (drenaje y baches) y esporádica de baja intensidad; las 756 celdas sin fallas son
-un cuarto tipo. DBSCAN no encuentra grupos separados, solo 18 celdas atípicas, así que los tipos son un continuo. Sin
-ver el modelo, los tipos separan la tasa real de falla en la prueba (52%, 43% y 4%), y la app ya los muestra.
+un cuarto tipo. DBSCAN no encuentra grupos separados, solo 18 celdas atípicas, así que los tipos son un continuo. Los
+tipos separan la tasa real de falla en la prueba (52%, 43% y 4%), aunque eso es descriptivo porque se calcularon con
+todo 2023; la app ya los muestra.
+
+## 2026-12-05 · S3 tarea 32, S4 tarea 20 y S5 tarea 23 · Correlaciones, SHAP y evaluación final · Melanie (t32 y t23 en lugar de Juan)
+
+notebooks/09_interpretacion_y_evaluacion.ipynb junta tres análisis del mejor modelo. Las correlaciones (Spearman, en
+el entrenamiento) y SHAP (en toda la prueba) dicen lo mismo: lo que más pesa es la historia de la celda y el tamaño
+de la zona; los encharcamientos recientes casi no mueven la predicción porque ocurren donde ya hay fallas crónicas,
+y por eso el ruteo los agrega aparte con Knox. La evaluación final confirma que LightGBM supera a la línea base en
+todos los meses (+0.047 de PR-AUC, IC95 por días +0.040 a +0.053) y que rinde menos donde se reporta menos
+(Iztapalapa, Cuajimalpa, Milpa Alta). Se cumplen el éxito del objetivo v2, la validez de los niveles, el CE3 y el CE5.

@@ -4,7 +4,8 @@ El proyecto debe quedar **terminado el domingo 6 de diciembre** y se entrega com
 acta constitutiva, datos + código, presentación y video). La base de datos, el OLAP y la tabla de modelado están
 completos, y también los modelos no lineales, la prueba de Knox, el ruteo y los diagramas de arquitectura (rama
 `santiago-p6`), los niveles de riesgo por temporada y la calibración. También está la app
-(Streamlit) y el clustering de tipologías de zona. Faltan SHAP, correlaciones, Apriori y los entregables.
+(Streamlit), el clustering de tipologías de zona, las correlaciones, SHAP y la evaluación final del modelo. Faltan
+Apriori, las excepciones en cubos y los entregables.
 
 ## 1. Estado de las tareas
 
@@ -12,13 +13,13 @@ El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada un
 [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
 - **Hechas:** 1 a 6, 8, 10 (Knox), 11 (binomial negativa), 12, 13, 16, 17 (árbol, Random Forest y LightGBM),
-  18 (calibración y desbalance), 19 (niveles de riesgo por temporada), 14 (clustering), 21 y 22 (ruteo y su evaluación), 24 (app) y
+  18 (calibración y desbalance), 19 (niveles de riesgo por temporada), 14 (clustering), 20 (SHAP), 21 y 22 (ruteo y su evaluación), 23 (evaluación final), 24 (app), 32 (correlaciones) y
   las agregadas 29 (calidad, P02), 30 (modelo estrella, P03), 31 (lattice y cubos, P04), 34 (métricas completas),
   35 (pipeline y Spark) y 36 (diagramas de arquitectura). La 9 (EDA) está hecha en notebook; falta el libro de
   Tableau.
 - **Nota sobre la app (t24):** funciona y pasa su verificación, pero **faltan detalles de frontend** (presentación
   visual, textos y acomodo de la pantalla) antes de grabar el video y tomar las capturas finales.
-- **Pendientes de minería:** 15 Apriori, 20 SHAP, 32 correlaciones y 33 excepciones en cubos.
+- **Pendientes de minería:** 15 Apriori y 33 excepciones en cubos.
 - **Pendientes de producto y cierre:** 23 evaluación final y, del S6, la 25 (reporte), 26 (ZIP),
   27 (presentación), 37 (evidencias), 38 (acta) y 39 (video).
 
@@ -75,8 +76,7 @@ greedy HRU elige materializar.
 
 ## 2. Qué sigue, en orden de prioridad
 
-1. **t20 SHAP, t32 correlaciones, t23 evaluación final, t15 Apriori y t33 excepciones en cubos.** Si falta tiempo,
-   se recortan primero t33 y t15.
+1. **t15 Apriori y t33 excepciones en cubos** (van en el notebook 04). Son lo primero que se recorta si falta tiempo.
 2. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
 
 ## 3. Cifras clave (para el reporte y para la exposición)
@@ -93,7 +93,9 @@ greedy HRU elige materializar.
 | Regresión logística | PR-AUC 0.695 (0.707 entrenada sin el hueco de abril) |
 | Mejor modelo: LightGBM (prueba) | PR-AUC 0.745, recall en alto y crítico 49%, PAI 4.16 |
 | Niveles de riesgo por temporada (t19) | tasa real de bajo a crítico 2%, 39%, 67% y 85%; alto + crítico entre 15% y 18% cada mes |
-| Tipologías de zona (t14, K-Means k = 3) | crónica de fugas 439 celdas, crónica inundable 424, esporádica 190 y sin fallas 756; tasa real en la prueba 43%, 52%, 4% y 0% |
+| Tipologías de zona (t14, K-Means k = 3) | crónica de fugas 439 celdas, crónica inundable 424, esporádica 190 y sin fallas 756; tasa real en la prueba 43%, 52%, 4% y 0% (descriptivo: los tipos usan todo 2023) |
+| Evaluación final (t23) | LightGBM − línea base: +0.047 de PR-AUC (IC95 por días +0.040 a +0.053), mejor todos los meses; PR-AUC por alcaldía de 0.87 (Cuauhtémoc) a 0.23 (Milpa Alta) |
+| SHAP (t20) | historia de la celda 45% de la importancia, contexto de la zona 41%, vecinas 8%, encharcamientos recientes 0.2% |
 | Calibración (t18) | Brier 0.099; class_weight y submuestreo no mejoran la PR-AUC y suben el Brier a 0.132 |
 | Knox (≤ 500 m, ≤ 72 h después) | O/E 1.15 (IC 1.10 a 1.22); encharcamiento → desazolve en 24 h, lift 2.0 |
 | Ruteo (CE5, λ = 1, con los niveles de t19) | 0.23 fallas menos por ruta que rutas placebo con el mismo desvío (IC 0.10 a 0.38), con 0.6% de desvío mediano; con λ = 2, 0.38 menos con 2.1% |
@@ -107,7 +109,12 @@ Hallazgos que vale la pena contar:
 - El 42% de las celdas concentra el 97.5% de las fallas: la falla es crónica de ciertos lugares.
 - Hay tres tipos de zona con fallas: crónica de fugas (dos de cada tres fallas son fugas), crónica inundable (drenaje
   y baches, el mayor peligro del Atlas) y esporádica (orilla urbana, donde además se reporta menos).
-- Iztapalapa casi no aparece en riesgo alto aunque es la alcaldía con más encharcamientos: es sesgo de reporte.
+- Iztapalapa casi no aparece en riesgo alto aunque es la alcaldía con más encharcamientos: es sesgo de reporte. La
+  evaluación final lo mide: solo 11% de sus fallas quedan en alto o crítico, y entre alcaldías el recall sigue a la
+  tasa de reporte (Spearman 0.87).
+- El modelo casi no usa los encharcamientos recientes (0.2% de la importancia en SHAP): ocurren donde ya hay fallas
+  crónicas y el modelo le atribuye el riesgo a esa historia. Por eso el ruteo suma aparte el efecto inmediato del
+  encharcamiento con el radio y la ventana de Knox.
 - En fin de semana se reporta menos de la mitad que en un día hábil: otra señal de sesgo de reporte.
 
 **Dónde se concentran las fallas.** Fallas secundarias de 2023 por celda H3, en total y por km de vía.
@@ -205,3 +212,4 @@ primera vez también se descarga el grafo vial y tarda unos minutos. Después se
 | Evidencias de ejecución por sección de la P6 | `docs/evidencias/` |
 | La app demo | `streamlit run app/app.py` (prueba: `python src/verificar_app.py`) |
 | Tipologías de zona (clustering) | `notebooks/07_clustering.ipynb` y `src/clustering.py` |
+| Correlaciones, SHAP y evaluación final | `notebooks/09_interpretacion_y_evaluacion.ipynb` (`src/correlaciones.py`, `src/shap_modelo.py`, `src/evaluacion_final.py`) |

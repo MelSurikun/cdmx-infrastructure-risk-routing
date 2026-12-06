@@ -1,0 +1,93 @@
+# t32 · Correlaciones de las variables del modelo (Pearson y Spearman), Windows (laptop de Melanie), 5 de diciembre de 2026
+
+## python src/correlaciones.py
+
+Filas: 343,710 (entrenamiento sin hueco de abril); variables: 42; tasa de y 0.251
+
+Top 10 contra y (ordenado por |Spearman|):
+               variable                   grupo  pearson_y  spearman_y  rango
+     dias_con_falla_30d    historia de la celda      0.630       0.650      1
+          hist_fuga_90d    historia de la celda      0.466       0.619      2
+              fallas_7d    historia de la celda      0.463       0.618      3
+        tasa_hist_celda    historia de la celda      0.667       0.618      4
+dias_desde_ultima_falla    historia de la celda     -0.550      -0.613      5
+          hist_fuga_30d    historia de la celda      0.461       0.610      6
+         hist_bache_90d    historia de la celda      0.405       0.586      7
+      fallas_vecinas_7d historia de las vecinas      0.510       0.583      8
+      tasa_hist_vecinas historia de las vecinas      0.610       0.579      9
+                    pob     contexto de la zona      0.557       0.579     10
+
+Al final (menos correlacionadas):
+         variable                     grupo  pearson_y  spearman_y  rango
+    ench_celda_1d encharcamientos recientes      0.035       0.041     38
+   ench_ciudad_3d       lluvia en la ciudad      0.024       0.037     39
+   ench_ciudad_1d       lluvia en la ciudad      0.027       0.034     40
+temporada_lluvias                calendario      0.028       0.028     41
+       dia_semana                calendario     -0.013      -0.013     42
+
+Pares con |Spearman| >= 0.8: 60
+             variable_1              variable_2  spearman                 grupo_1                 grupo_2
+                    pob            densidad_pob     1.000     contexto de la zona     contexto de la zona
+                 km_via           densidad_vial     1.000     contexto de la zona     contexto de la zona
+                    ids      factor_subregistro     1.000     contexto de la zona     contexto de la zona
+       pct_sin_internet                     ids    -0.958     contexto de la zona     contexto de la zona
+       pct_sin_internet      factor_subregistro    -0.956     contexto de la zona     contexto de la zona
+      fallas_vecinas_7d      fallas_vecinas_30d     0.954 historia de las vecinas historia de las vecinas
+     fallas_vecinas_30d       tasa_hist_vecinas     0.937 historia de las vecinas historia de las vecinas
+     peligro_inundacion  peligro_inundacion_max     0.930     contexto de la zona     contexto de la zona
+dias_desde_ultima_falla      dias_con_falla_30d    -0.928    historia de la celda    historia de la celda
+          hist_fuga_30d           hist_fuga_90d     0.927    historia de la celda    historia de la celda
+          hist_fuga_90d      dias_con_falla_30d     0.922    historia de la celda    historia de la celda
+          hist_fuga_30d      dias_con_falla_30d     0.916    historia de la celda    historia de la celda
+      fallas_vecinas_7d       tasa_hist_vecinas     0.913 historia de las vecinas historia de las vecinas
+                 km_via                     pob     0.899     contexto de la zona     contexto de la zona
+                 km_via            densidad_pob     0.899     contexto de la zona     contexto de la zona
+          densidad_vial                     pob     0.899     contexto de la zona     contexto de la zona
+          densidad_vial            densidad_pob     0.899     contexto de la zona     contexto de la zona
+     hist_desazolve_30d      hist_desazolve_90d     0.895    historia de la celda    historia de la celda
+          hist_fuga_90d dias_desde_ultima_falla    -0.880    historia de la celda    historia de la celda
+         hist_bache_30d          hist_bache_90d     0.880    historia de la celda    historia de la celda
+        tasa_hist_celda      dias_con_falla_30d     0.879    historia de la celda    historia de la celda
+              fallas_7d dias_desde_ultima_falla    -0.879    historia de la celda    historia de la celda
+        tasa_hist_celda       tasa_hist_vecinas     0.878    historia de la celda historia de las vecinas
+              fallas_7d      dias_con_falla_30d     0.866    historia de la celda    historia de la celda
+     fallas_vecinas_30d                     pob     0.859 historia de las vecinas     contexto de la zona
+     fallas_vecinas_30d            densidad_pob     0.859 historia de las vecinas     contexto de la zona
+           densidad_pob         pct_area_urbana     0.859     contexto de la zona     contexto de la zona
+                    pob         pct_area_urbana     0.859     contexto de la zona     contexto de la zona
+          hist_fuga_90d         tasa_hist_celda     0.850    historia de la celda    historia de la celda
+      hist_coladera_30d       hist_coladera_90d     0.849    historia de la celda    historia de la celda
+                    pob       tasa_hist_vecinas     0.848     contexto de la zona historia de las vecinas
+           densidad_pob       tasa_hist_vecinas     0.848     contexto de la zona historia de las vecinas
+     fallas_vecinas_30d      dias_con_falla_30d     0.847 historia de las vecinas    historia de la celda
+          hist_fuga_30d dias_desde_ultima_falla    -0.845    historia de la celda    historia de la celda
+         hist_bache_90d      dias_con_falla_30d     0.842    historia de la celda    historia de la celda
+      fallas_vecinas_7d                     pob     0.838 historia de las vecinas     contexto de la zona
+      fallas_vecinas_7d            densidad_pob     0.838 historia de las vecinas     contexto de la zona
+          hist_fuga_90d      fallas_vecinas_30d     0.836    historia de la celda historia de las vecinas
+dias_desde_ultima_falla         tasa_hist_celda    -0.832    historia de la celda    historia de la celda
+     fallas_vecinas_30d dias_desde_ultima_falla    -0.831 historia de las vecinas    historia de la celda
+dias_desde_ultima_falla                     pob    -0.831    historia de la celda     contexto de la zona
+dias_desde_ultima_falla            densidad_pob    -0.831    historia de la celda     contexto de la zona
+  hist_otra_drenaje_30d   hist_otra_drenaje_90d     0.824    historia de la celda    historia de la celda
+                    pob      dias_con_falla_30d     0.822     contexto de la zona    historia de la celda
+           densidad_pob      dias_con_falla_30d     0.822     contexto de la zona    historia de la celda
+      fallas_vecinas_7d      dias_con_falla_30d     0.822 historia de las vecinas    historia de la celda
+      tasa_hist_vecinas      dias_con_falla_30d     0.821 historia de las vecinas    historia de la celda
+     fallas_vecinas_30d         pct_area_urbana     0.819 historia de las vecinas     contexto de la zona
+      fallas_vecinas_7d dias_desde_ultima_falla    -0.818 historia de las vecinas    historia de la celda
+     hist_desazolve_90d      dias_con_falla_30d     0.817    historia de la celda    historia de la celda
+          hist_fuga_30d               fallas_7d     0.815    historia de la celda    historia de la celda
+                 km_via         pct_area_urbana     0.815     contexto de la zona     contexto de la zona
+          densidad_vial         pct_area_urbana     0.815     contexto de la zona     contexto de la zona
+dias_desde_ultima_falla       tasa_hist_vecinas    -0.810    historia de la celda historia de las vecinas
+      hist_coladera_90d      dias_con_falla_30d     0.807    historia de la celda    historia de la celda
+          hist_fuga_90d       fallas_vecinas_7d     0.807    historia de la celda historia de las vecinas
+          hist_fuga_90d                     pob     0.807    historia de la celda     contexto de la zona
+          hist_fuga_90d            densidad_pob     0.807    historia de la celda     contexto de la zona
+          hist_fuga_90d       tasa_hist_vecinas     0.806    historia de la celda historia de las vecinas
+          hist_fuga_30d         tasa_hist_celda     0.806    historia de la celda    historia de la celda
+
+Guardado correlaciones.csv, correlaciones_pares.csv, correlaciones_1_y.png y correlaciones_2_matriz.png
+
+Figuras: docs/figuras/correlaciones_1_y.png y correlaciones_2_matriz.png. Explicación en notebooks/09_interpretacion_y_evaluacion.ipynb (parte 1).

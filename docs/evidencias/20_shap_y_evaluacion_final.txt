@@ -1,0 +1,163 @@
+# t20 y t23 · SHAP del mejor modelo y evaluación final, Windows (laptop de Melanie), 5 de diciembre de 2026
+
+## python src/shap_modelo.py (t20)
+
+SHAP de 271,350 celdas-dia de la prueba en 158 s; valor base -3.286 (p = 0.036)
+Comprobacion: |base + suma SHAP - logit(p)| max = 1.5e-14; |p del modelo - p de predicciones.parquet| max = 0.0e+00
+
+Importancia por grupo (% de la media de |SHAP|):
+grupo
+historia de la celda         45.1
+historia de las vecinas       8.4
+encharcamientos recientes     0.2
+lluvia en la ciudad           1.0
+calendario                    3.9
+contexto de la zona          41.3
+
+Top 15 variables:
+               variable                   grupo  media_abs_shap  media_shap  pct_importancia
+        tasa_hist_celda    historia de la celda          0.9201     -0.1267          20.9635
+                    pob     contexto de la zona          0.7405     -0.0656          16.8718
+dias_desde_ultima_falla    historia de la celda          0.6437      0.3134          14.6663
+        pct_area_urbana     contexto de la zona          0.4478     -0.0205          10.2025
+                 km_via     contexto de la zona          0.2613     -0.0486           5.9541
+      tasa_hist_vecinas historia de las vecinas          0.2537     -0.1196           5.7806
+           densidad_pob     contexto de la zona          0.2141     -0.0061           4.8781
+     dias_con_falla_30d    historia de la celda          0.1837      0.0215           4.1853
+             dia_semana              calendario          0.1705     -0.0002           3.8856
+              fallas_7d    historia de la celda          0.1150     -0.0554           2.6205
+      fallas_vecinas_7d historia de las vecinas          0.0780     -0.0334           1.7773
+     factor_subregistro     contexto de la zona          0.0412      0.0179           0.9397
+     fallas_vecinas_30d historia de las vecinas          0.0359     -0.0021           0.8178
+         ench_ciudad_3d     lluvia en la ciudad          0.0351      0.0068           0.8005
+                    ids     contexto de la zona          0.0336      0.0075           0.7657
+
+SHAP medio de cada grupo por nivel (log-momios):
+         historia de la celda  historia de las vecinas  encharcamientos recientes  lluvia en la ciudad  calendario  contexto de la zona
+nivel                                                                                                                                  
+bajo                   -1.223                   -0.362                     -0.001                0.006      -0.007               -1.229
+medio                   1.649                    0.107                      0.004                0.009      -0.059                1.396
+alto                    2.639                    0.173                      0.006                0.010       0.086                1.602
+critico                 3.528                    0.218                      0.006                0.009       0.146                1.750
+
+Encharcamientos recientes (celda o vecinas, 3 dias) por temporada:
+temporada  hubo_encharcamiento_3d  celdas_dia  shap_medio  tasa_real  factor_momios
+  lluvias                   False      104470       0.000      0.243          1.000
+  lluvias                    True        5879       0.126      0.564          1.134
+     seca                   False      160287      -0.003      0.208          0.997
+     seca                    True         714       0.061      0.333          1.063
+
+Ejemplos:
+  1. crítico con falla real: 884995bb25fffff (Venustiano Carranza), p 0.891, nivel critico, 13 fallas en 72 h
+               variable     valor  shap
+dias_desde_ultima_falla     0.000 1.016
+        tasa_hist_celda     0.544 1.007
+                    pob 11797.238 0.674
+        pct_area_urbana    99.123 0.465
+     dias_con_falla_30d    14.000 0.409
+              fallas_7d     8.000 0.301
+  2. falso negativo (bajo y sí hubo falla): 8849958029fffff (Milpa Alta), p 0.126, nivel bajo, 1 fallas en 72 h
+               variable    valor   shap
+dias_desde_ultima_falla    6.000  1.003
+        tasa_hist_celda    0.090 -0.892
+        pct_area_urbana   99.175  0.370
+                    pob 2806.795  0.342
+                 km_via   16.879  0.227
+             dia_semana    0.000  0.225
+
+Guardado shap_importancia.csv, shap_niveles.csv, shap_ejemplos.csv y shap_1_resumen.png, shap_2_por_nivel.png, shap_3_ejemplos.png
+
+## python src/evaluacion_final.py (t23)
+
+1. Metricas en la prueba:
+                       modelo  pr_auc  roc_auc  brier  recall_alto_critico  pai_alto_critico
+        linea_base_tasa_celda  0.6978   0.9097 0.1029               0.4644            3.8727
+          regresion_logistica  0.6948   0.9064 0.1069               0.4605            3.8455
+regresion_logistica_sin_abril  0.7070   0.9107 0.1071               0.4696            3.9413
+               arbol_entropia  0.7229   0.9154 0.1024               0.4835            4.0668
+                random_forest  0.7401   0.9186 0.1002               0.4895            4.1234
+                     lightgbm  0.7447   0.9200 0.0991               0.4926            4.1664
+       lightgbm_sin_tasa_hist  0.7433   0.9196 0.0990               0.4920            4.1628
+             lightgbm_con_mes  0.7436   0.9199 0.1005               0.4920            4.1583
+           lightgbm_con_abril  0.7476   0.9208 0.0973               0.4950            4.1836
+
+Diferencia de PR-AUC LightGBM - linea base: +0.0470 (IC95 por dias +0.0398 a +0.0530; 300 replicas de 150 dias; a favor en 100%)
+
+2. PR-AUC por mes:
+  conjunto  mes  celdas_dia  tasa_positivos  pr_auc_lightgbm  pr_auc_linea_base  pct_en_hueco_abril  ventaja
+validacion    2       50652           0.233            0.747              0.708               0.000    0.039
+validacion    3       56079           0.238            0.773              0.727               0.000    0.046
+validacion    4       54270           0.169            0.626              0.592              73.333    0.034
+validacion    5       56079           0.264            0.809              0.790               0.000    0.020
+validacion    6       54270           0.247            0.787              0.760               0.000    0.027
+validacion    7       56079           0.289            0.834              0.812               0.000    0.023
+    prueba    8       56079           0.268            0.796              0.771               0.000    0.025
+    prueba    9       54270           0.252            0.788              0.753               0.000    0.035
+    prueba   10       56079           0.234            0.749              0.720               0.000    0.029
+    prueba   11       54270           0.203            0.696              0.660               0.000    0.036
+    prueba   12       50652           0.188            0.637              0.577               0.000    0.060
+
+3. Falsos negativos (celdas-dia con falla real):
+                   grupo  celdas_dia  fallas  fallas_por_celda_dia  pct_una_sola_falla  pct_sin_falla_30d  pct_con_encharcamiento_3d  factor_subregistro  pct_celdas_dia_positivas  pct_fallas
+acierto (alto o crítico)       32826 97196.0                  2.96               34.45               0.00                       6.37                1.21                     52.67   65.209999
+  falso negativo en bajo        3306  4229.0                  1.28               81.61              31.58                       2.96                0.88                      5.30    2.840000
+ falso negativo en medio       26187 47630.0                  1.82               59.84               1.36                       5.20                1.10                     42.02   31.950001
+
+   % por tipo de zona:
+grupo                                 acierto (alto o crítico)  falso negativo en bajo  falso negativo en medio
+tipologia                                                                                                      
+crónica de fugas                                          38.2                    45.3                     53.5
+crónica inundable (drenaje y baches)                      61.8                    23.2                     46.3
+esporádica de baja intensidad                              0.0                    31.5                      0.1
+
+   Alcaldias con mas falsos negativos en bajo:
+alcaldia
+Tlalpan                  502
+Tláhuac                  396
+Iztapalapa               376
+Cuajimalpa de Morelos    356
+Milpa Alta               307
+
+4. Por alcaldia:
+              alcaldia  celdas_dia  tasa_positivos  pr_auc_lightgbm  pr_auc_linea_base  recall_alto_critico  pct_alto_critico  factor_subregistro  encharcamientos_3d_pct
+            Cuauhtémoc        5400           0.728            0.866              0.819                0.853            80.037               1.272                   4.963
+              Coyoacán        9600           0.587            0.841              0.789                0.811            63.510               1.455                   5.510
+     Gustavo A. Madero       17850           0.554            0.829              0.776                0.712            51.737               1.052                   5.283
+             Iztacalco        4500           0.545            0.810              0.741                0.694            51.111               1.108                   5.111
+         Benito Juárez        4800           0.640            0.789              0.743                0.760            68.000               1.823                   5.062
+        Álvaro Obregón       16950           0.361            0.751              0.705                0.511            24.867               1.129                   3.233
+            Xochimilco       19800           0.196            0.742              0.681                0.508            13.182               0.722                   0.864
+               Tlalpan       55950           0.105            0.704              0.650                0.441             6.454               0.892                   1.482
+          Azcapotzalco        7200           0.451            0.700              0.629                0.586            39.222               1.225                   2.417
+        Miguel Hidalgo        8850           0.409            0.667              0.628                0.403            23.616               1.538                   2.486
+La Magdalena Contreras       11250           0.134            0.639              0.614                0.279             5.476               0.901                   1.689
+   Venustiano Carranza        6000           0.386            0.637              0.571                0.358            21.350               1.062                   8.267
+               Tláhuac       15450           0.172            0.565              0.530                0.279             7.236               0.690                   3.113
+            Iztapalapa       21300           0.285            0.500              0.452                0.112             5.066               0.804                   5.146
+ Cuajimalpa de Morelos       13350           0.117            0.488              0.400                0.065             1.273               0.933                   0.584
+            Milpa Alta       53100           0.009            0.230              0.220                0.000             0.000               0.532                   0.183
+
+5. Criterios:
+  [CUMPLE] Éxito del objetivo v2: el mejor modelo supera a la línea base en PR-AUC en la prueba
+           LightGBM 0.745 contra 0.698; diferencia +0.047 (IC95 por días +0.040 a +0.053)
+  [CUMPLE] Niveles válidos (objetivo v2): la tasa real sube de bajo a crítico, en las dos temporadas
+           tasa real 2%, 39%, 67%, 85%; monótona en lluvias y en seca
+  [CUMPLE] PAI en alto + crítico mayor que 1 (las zonas marcadas concentran más fallas que su área)
+           PAI 4.17 (línea base 3.87)
+  [se reporta] Recall en alto + crítico (sin umbral fijado; se reporta)
+           52.7% de las celdas-día con falla, marcando 16.5% de las celdas-día
+  [se reporta] Calibración (Brier y curva, t18; sin umbral fijado; se reporta)
+           Brier 0.099 (línea base 0.103); sobreestima de octubre a diciembre
+  [se reporta] Desempeño por alcaldía (objetivo v2: revisar sesgo de reporte)
+           PR-AUC de 0.23 a 0.87; LightGBM supera a la línea base en 16 de 16 alcaldías; las más bajas: Milpa Alta (0.23, recall 0%), Cuajimalpa de Morelos (0.49, recall 7%), Iztapalapa (0.50, recall 11%)
+  [CUMPLE] CE3 (P01): exceso de fallas a ≤ 500 m y ≤ 72 h después de un encharcamiento (Knox, t10)
+           O/E 1.15 (IC95 1.10 a 1.22), p ajustado 0.002
+  [CUMPLE] CE5 (P01): la ruta propuesta se expone menos que alternativas con el mismo desvío, con desvío mediano ≤ 15% (t22, λ = 1)
+           -0.23 fallas por ruta contra el placebo (IC95 -0.38 a -0.10); desvío mediano 0.6%
+
+Guardado evaluacion_final.json, evaluacion_mensual.csv, evaluacion_alcaldia.csv, falsos_negativos.csv y evaluacion_1_mensual.png, evaluacion_2_alcaldia.png, evaluacion_3_falsos_negativos.png
+
+## notebooks/09_interpretacion_y_evaluacion.ipynb
+
+Ejecutado de principio a fin con nbconvert (--execute --inplace) sin errores. Figuras: docs/figuras/shap_1_resumen.png,
+shap_2_por_nivel.png, shap_3_ejemplos.png, evaluacion_1_mensual.png, evaluacion_2_alcaldia.png y evaluacion_3_falsos_negativos.png.
