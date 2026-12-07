@@ -194,3 +194,9 @@ Calendario 2023, El análisis (siete capítulos) y Quiénes somos. src/ruteo.py 
 las mismas rutas que antes) y src/clima_2023.py el clima diario. La app anterior queda como app/app_clasica.py.
 src/verificar_app.py se reescribió para las páginas nuevas: 28 comprobaciones, TODO OK.
 
+## 2026-12-06 · S2 tarea 9 · Libro de Tableau · Santiago
+
+src/tableau_libro.py arma docs/tableau/eda_fallas_cdmx.twbx desde hechos_evento, la malla H3 y los cubos OLAP: 10
+hojas y 3 tableros (Tendencias, Mapa y Cubos OLAP). Comprueba que sus cifras sean las del notebook 01 y de
+docs/analisis_cubos.md (TODO OK); el libro se revisó en Tableau Desktop 2026.2.2 y las capturas de los tres tableros
+quedaron en docs/evidencias/19_tableau_*.png. Con esto la t9 queda completa.

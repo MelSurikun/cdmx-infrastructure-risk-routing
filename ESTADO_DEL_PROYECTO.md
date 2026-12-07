@@ -1,31 +1,30 @@
-# Dónde estamos (actualizado el 5 de diciembre de 2026)
+# Dónde estamos (actualizado el 6 de diciembre de 2026)
 
 El proyecto debe quedar **terminado el domingo 6 de diciembre** y se entrega como la **Práctica 6** (reporte,
 acta constitutiva, datos + código, presentación y video). La base de datos, el OLAP y la tabla de modelado están
 completos, y también los modelos no lineales, la prueba de Knox, el ruteo y los diagramas de arquitectura (rama
-`santiago-p6`), los niveles de riesgo por temporada y la calibración. También está la app
-(Streamlit), el clustering de tipologías de zona, las correlaciones, SHAP, la evaluación final del modelo (con los
-criterios CE1 a CE7 del acta de la P01), Apriori y las excepciones en cubos. Ya no falta minería: faltan Tableau y
-los entregables.
+`santiago-p6`), los niveles de riesgo por temporada y la calibración. También están la app
+(Streamlit, rediseñada como Tomber), el clustering de tipologías de zona, las correlaciones, SHAP, la evaluación final
+del modelo (con los criterios CE1 a CE7 del acta de la P01), Apriori, las excepciones en cubos y el libro de Tableau.
+Ya no falta minería ni exploración: faltan los entregables.
 
 ## 1. Estado de las tareas
 
 El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada una, está en
 [docs/plan_proyecto.md](docs/plan_proyecto.md).
 
-- **Hechas:** 1 a 6, 8, 10 (Knox), 11 (binomial negativa), 12, 13, 16, 17 (árbol, Random Forest y LightGBM),
+- **Hechas:** 1 a 6, 8, 9 (EDA y libro de Tableau), 10 (Knox), 11 (binomial negativa), 12, 13, 16, 17 (árbol, Random Forest y LightGBM),
   18 (calibración y desbalance), 19 (niveles de riesgo por temporada), 14 (clustering), 15 (Apriori), 20 (SHAP),
   21 y 22 (ruteo y su evaluación), 23 (evaluación final), 24 (app), 32 (correlaciones), 33 (excepciones en cubos) y
   las agregadas 29 (calidad, P02), 30 (modelo estrella, P03), 31 (lattice y cubos, P04), 34 (métricas completas),
-  35 (pipeline y Spark) y 36 (diagramas de arquitectura). La 9 (EDA) está hecha en notebook; falta el libro de
-  Tableau.
+  35 (pipeline y Spark) y 36 (diagramas de arquitectura).
 - **Nota sobre la app (t24):** rediseñada el 2026-12-06 como **Tomber** (cinco páginas, vista de manejo, calendario y
   análisis); pasa su verificación.
 - **Pendientes de minería:** ninguna.
 - **Criterios del acta de la P01:** se cumplen CE1 a CE6; **CE7 (interpretabilidad) queda parcial hasta que el
   profesor lo valide** (notebook 09, parte 3).
 - **Pendientes de producto y cierre:** del S6, la 25 (reporte), 27 (presentación), 38 (acta) y 39 (video), y
-  las capturas que faltan en la 37 (app, Tableau y DBeaver; ver `docs/evidencias/README.md`). La 26 (ZIP) ya se arma
+  las capturas que faltan en la 37 (app y DBeaver; ver `docs/evidencias/README.md`). La 26 (ZIP) ya se arma
   con `python src/empaquetar_entrega.py`; hay que volver a correrlo justo antes de entregar.
 
 ## Mapa de los modelos propuestos
@@ -81,9 +80,10 @@ greedy HRU elige materializar.
 
 ## 2. Qué sigue, en orden de prioridad
 
-1. **Tableau (t9)**.
-2. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
-3. **Validación del profesor** para cerrar el CE7 del acta.
+1. **Capturas de evidencia** que faltan: la app Tomber (§10) y la base en DBeaver (§11 y §12).
+2. **ZIP del entregable 3 (t26)**, ya con las capturas y el libro de Tableau.
+3. **Entregables de la Práctica 6**: reporte, acta constitutiva, presentación y video.
+4. **Validación del profesor** para cerrar el CE7 del acta.
 
 ## 3. Cifras clave (para el reporte y para la exposición)
 
