@@ -24,8 +24,8 @@ El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada un
 - **Criterios del acta de la P01:** se cumplen CE1 a CE6; **CE7 (interpretabilidad) queda parcial hasta que el
   profesor lo valide** (notebook 09, parte 3).
 - **Pendientes de producto y cierre:** del S6, la 25 (reporte), 27 (presentación), 38 (acta) y 39 (video), y
-  las capturas que faltan en la 37 (app y DBeaver; ver `docs/evidencias/README.md`). La 26 (ZIP) ya se arma
-  con `python src/empaquetar_entrega.py`; hay que volver a correrlo justo antes de entregar.
+  la 37 (evidencias) ya tiene todas sus capturas. La 26 arma la carpeta de entrega `Proyecto_Equipo3` con
+  `python src/empaquetar_entrega.py`; si cambia algún documento, hay que volver a correrlo antes de entregar.
 
 ## Mapa de los modelos propuestos
 
@@ -80,10 +80,9 @@ greedy HRU elige materializar.
 
 ## 2. Qué sigue, en orden de prioridad
 
-1. **Capturas de evidencia** que faltan: la app Tomber (§10) y la base en DBeaver (§11 y §12).
-2. **ZIP del entregable 3 (t26)**, ya con las capturas y el libro de Tableau.
-3. **Entregables de la Práctica 6**: reporte, acta constitutiva, presentación y video.
-4. **Validación del profesor** para cerrar el CE7 del acta.
+1. **Entregables de la Práctica 6** que faltan: reporte (t25), acta constitutiva (t38), presentación (t27) y video
+   (t39). Van en sus subcarpetas de `temp/entrega/Proyecto_Equipo3/`; el entregable 3 y las evidencias ya están.
+2. **Validación del profesor** para cerrar el CE7 del acta.
 
 ## 3. Cifras clave (para el reporte y para la exposición)
 
@@ -228,4 +227,4 @@ primera vez también se descarga el grafo vial y tarda unos minutos. Después se
 | Correlaciones, SHAP y evaluación final | `notebooks/09_interpretacion_y_evaluacion.ipynb` (`src/correlaciones.py`, `src/shap_modelo.py`, `src/evaluacion_final.py`) |
 | Sesgo de reporte, Apriori y excepciones en cubos | `notebooks/04_caracterizacion.ipynb` (`src/sesgo_reporte.py`, `src/apriori_c2.py`, `src/excepciones_c1.py`) |
 | Qué evidencia va en cada sección de la P6 | `docs/evidencias/README.md` |
-| ZIP del entregable 3 | `python src/empaquetar_entrega.py` → `temp/entrega/E3_entregable3_datos_y_codigo.zip` |
+| Carpeta de entrega y ZIP del entregable 3 | `python src/empaquetar_entrega.py` → `temp/entrega/Proyecto_Equipo3/` (el ZIP queda en `Entregable3_Datos_y_Codigo/`) |

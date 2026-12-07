@@ -26,7 +26,7 @@ código 1 y dice dónde. Los `.drawio` se abren en diagrams.net por si hay que m
 
 Un borde punteado quiere decir que esa tarea todavía no deja su archivo en el repositorio. El script lo revisa cada
 vez que corre, así que cuando la tarea esté lista basta con correrlo otra vez para que el borde salga continuo.
-Al volver a correrlo el 5 de diciembre de 2026 (Windows) solo queda punteado el libro de Tableau.
+Al volver a correrlo el 6 de diciembre de 2026 (Windows), ya con el libro de Tableau, ninguna pieza queda punteada.
 
 | Pieza | Tarea | Responsable | Sale continua cuando existe |
 | --- | --- | --- | --- |
@@ -34,7 +34,7 @@ Al volver a correrlo el 5 de diciembre de 2026 (Windows) solo queda punteado el 
 | Niveles de riesgo | t19 | Melanie (en lugar de Juan) | `data/processed/predicciones.parquet` |
 | Clustering | t14 | Melanie | `notebooks/07_clustering.ipynb` o `data/processed/tipologias_celda.parquet` |
 | Reglas de asociación | t15 | Melanie (en lugar de Juan) | un notebook o script de `src/` que use `apriori(` de mlxtend (`src/apriori_c2.py`) |
-| Libro de Tableau | t9 | Melanie | un `.twb` o `.twbx` en el repositorio |
+| Libro de Tableau | t9 | Melanie (libro: Santiago) | un `.twb` o `.twbx` en el repositorio (`docs/tableau/eda_fallas_cdmx.twbx`) |
 
 Al final de su salida el script también lista SHAP (t20) y la curva de calibración (t18), que no tienen caja propia.
 

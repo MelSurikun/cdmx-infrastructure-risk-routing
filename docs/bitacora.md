@@ -200,3 +200,10 @@ src/tableau_libro.py arma docs/tableau/eda_fallas_cdmx.twbx desde hechos_evento,
 hojas y 3 tableros (Tendencias, Mapa y Cubos OLAP). Comprueba que sus cifras sean las del notebook 01 y de
 docs/analisis_cubos.md (TODO OK); el libro se revisó en Tableau Desktop 2026.2.2 y las capturas de los tres tableros
 quedaron en docs/evidencias/19_tableau_*.png. Con esto la t9 queda completa.
+
+## 2026-12-06 · S6 tareas 26 y 37 y S5 tarea 36 · Carpeta de entrega, capturas y diagramas · Melanie
+
+Se tomaron las capturas que faltaban: siete de la app Tomber (§10) y dos de la base en DBeaver (esquemas y validación
+de la carga; hechos con sus llaves). Con el libro de Tableau, los diagramas de arquitectura se volvieron a generar y
+ya no queda ninguna pieza punteada. src/empaquetar_entrega.py ahora arma la carpeta Proyecto_Equipo3 con una
+subcarpeta por entregable, el ZIP del entregable 3, la copia de las evidencias y un LEEME.md.

@@ -22,11 +22,12 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-# Streamlit vuelve a correr este archivo y las páginas en cada cambio, pero no los módulos de comun/ ya importados:
-# si uno cambia con el servidor prendido, las páginas nuevas chocan con la versión vieja (ImportError). Aquí se
-# recargan todos, en orden de dependencias, en cuanto alguno cambia en disco.
-COMUN = ["comun.textos", "comun.estilo", "comun.datos", "comun.ilustraciones", "comun.vehiculos", "comun.mapas",
-         "comun.conduccion"]
+# Streamlit vuelve a correr este archivo y las páginas en cada cambio, pero no los módulos ya importados (comun/ y
+# los de src/ que usa la app): si uno cambia con el servidor prendido, las páginas nuevas chocan con la versión vieja
+# (ImportError, o TypeError como comparar() sin 'perfil'). Aquí se recargan todos, en orden de dependencias, en
+# cuanto alguno cambia en disco.
+COMUN = ["config", "ruteo", "comun.textos", "comun.estilo", "comun.datos", "comun.ilustraciones", "comun.vehiculos",
+         "comun.mapas", "comun.conduccion"]
 
 
 @st.cache_resource

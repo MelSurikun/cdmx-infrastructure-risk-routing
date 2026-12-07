@@ -15,9 +15,9 @@ Actualizado el 6 de diciembre de 2026.
 | 8 · Problemas detectados | `12_ejemplos_etl.txt` (filas repetidas, hueco de abril) | `sql/07_calidad.sql`, `notebooks/01_eda.ipynb` |
 | 9 · CRISP-DM | `10_diagramas_arquitectura.txt` | `arquitectura_4_crisp_dm.png`, `arquitectura_5_kdd.png` |
 | 10 · Arquitectura general | `10_diagramas_arquitectura.txt`, `10_app_prueba.txt`, `10_app_*.png` (capturas de la app Tomber) | `arquitectura_1_general.png` |
-| 11 · Infraestructura | `11_ejecucion_windows.txt`, `11_prueba_linux.txt` | `docs/infraestructura/ficha_*.md`, `arquitectura_2_despliegue.png` |
-| 12 · Flujo ETL | `12_ejemplos_etl.sql` y `12_ejemplos_etl.txt` (consultas reales en PostgreSQL) | `arquitectura_3_flujo_etl.png`, `modelos/img/flujo_datos.png` |
-| 13 · Modelo multidimensional | (consultas en `12_ejemplos_etl.txt`, pasos 4 y 5) | `modelos/img/modelo_estrella.png`, `sql/08_modelo_estrella.sql` |
+| 11 · Infraestructura | `11_ejecucion_windows.txt`, `11_prueba_linux.txt`, `12_dbeaver_esquemas.png` (PostgreSQL en DBeaver) | `docs/infraestructura/ficha_*.md`, `arquitectura_2_despliegue.png` |
+| 12 · Flujo ETL | `12_ejemplos_etl.sql` y `12_ejemplos_etl.txt` (consultas reales en PostgreSQL), `12_dbeaver_esquemas.png` | `arquitectura_3_flujo_etl.png`, `modelos/img/flujo_datos.png` |
+| 13 · Modelo multidimensional | (consultas en `12_ejemplos_etl.txt`, pasos 4 y 5), `12_dbeaver_hechos.png` | `modelos/img/modelo_estrella.png`, `sql/08_modelo_estrella.sql` |
 | 14 · Lattice de cubos | (salidas en el notebook) | `modelos/img/lattice.png`, `cubos_hru.png`, `notebooks/03_cubos_olap.ipynb` |
 | 15 · Diseño de cubos | (salidas en el notebook) | `cubo_c1_alcaldias.png`, `cubo_c3_desfase.png`, `cubo_c4_canal.png`, `cubo_c8_atencion.png`, `docs/analisis_cubos.md` |
 | 16 · Arquitectura de ML | `16_modelos.txt`, `16_equivalencia_spark.txt`, `16_niveles_y_calibracion.txt` | `arquitectura_6_ml.png`, `modelos_1` a `modelos_5`, `niveles_*`, `calibracion_*`, `notebooks/06_modelos.ipynb` |
@@ -27,20 +27,24 @@ Actualizado el 6 de diciembre de 2026.
 | 20 · Interpretación de hallazgos | `20_shap_y_evaluacion_final.txt` (con los criterios CE1 a CE7 del acta), `20_evaluacion_ruteo.txt` | `shap_*`, `evaluacion_*`, `ruteo_*`, notebooks `08_ruteo` y `09_interpretacion_y_evaluacion` |
 | 21 · Interpretación del clustering | `17_clustering.txt` | `clustering_2_perfiles.png`, `clustering_3_mapa.png` |
 | 22 y 23 · Conclusiones y aplicaciones | (texto del reporte) | `ESTADO_DEL_PROYECTO.md` (hallazgos y cifras clave) |
-| Entregable 3 · Datos + código | `26_zip_entregable3.txt` (241 archivos; la verificación de huellas termina en TODO OK) | `src/empaquetar_entrega.py` |
+| Entregable 3 · Datos + código | `26_zip_entregable3.txt` (la verificación de huellas termina en TODO OK) | `src/empaquetar_entrega.py` |
 
-## Capturas de pantalla que faltan (se toman a mano)
+## Capturas de pantalla (tomadas a mano el 6 de diciembre de 2026)
 
-- **§10 App Tomber:** `streamlit run app/app.py` (http://localhost:8501), en pantalla completa y ventana ancha:
+- **§10 App Tomber** (`streamlit run app/app.py`, http://localhost:8501):
   - `10_app_1_inicio.png`: Inicio en modo día, con el skyline y las cuatro cifras.
   - `10_app_2_recorrido.png`: El recorrido, Polanco → San Ángel el 21 de agosto de 2023 con lluvia, en coche, con la
     vista de manejo, el estado del viaje y el mini mapa.
   - `10_app_3_trafico.png`: el mismo viaje más abajo, con el perfil de riesgo y la distribución del tráfico (coche,
-    moto y camión; la moto rodea el paso a desnivel).
+    moto y camión).
   - `10_app_4_evento.png`: un encharcamiento marcado en el mini mapa y la ruta recalculada.
   - `10_app_5_calendario.png`: Calendario 2023 con el 21 de agosto elegido (ficha del día y mapa de niveles).
-  - `10_app_6_analisis.png`: un capítulo de El análisis (por ejemplo, "¿la ruta funciona?").
-  - `10_app_7_noche.png`: cualquier página en modo noche.
-- **§11 y §12 (recomendado):** una captura de DBeaver o pgAdmin con los esquemas `raw`, `stg`, `geo` y `dw` de la base
-  `cdmx_riesgo` y una consulta de `12_ejemplos_etl.sql` ejecutándose (`12_dbeaver_esquemas.png`). La P6 pide
-  capturas, y los `.txt` solo muestran la salida.
+  - `10_app_6_analisis.png`: un capítulo de El análisis.
+  - `10_app_7_noche.png`: la app en modo noche.
+- **§11, §12 y §13 base de datos** (DBeaver, base `cdmx_riesgo`):
+  - `12_dbeaver_esquemas.png`: los esquemas `raw`, `stg`, `geo` y `dw` y la validación de la carga (paso 5 de
+    `12_ejemplos_etl.sql`: 223,353 eventos en staging, hechos y la vista desnormalizada).
+  - `12_dbeaver_hechos.png`: un evento de `dw.hechos_evento` con sus llaves sustitutas unido a `dim_familia` y
+    `dim_celda` (paso 4 de `12_ejemplos_etl.sql`).
+- **§19 Tableau:** `19_tableau_1_tendencias.png`, `19_tableau_2_mapa.png` y `19_tableau_3_cubos.png` (ver
+  `19_tableau.txt`).

@@ -1,4 +1,8 @@
-# t26 · Entregable 3 (datos históricos + código fuente), Windows (laptop de Melanie), 5 de diciembre de 2026
+# t26 · Carpeta de entrega Proyecto_Equipo3 y entregable 3 (datos históricos + código fuente), Windows (laptop de Melanie), 6 de diciembre de 2026
+
+Desde esta corrida el script arma la carpeta temp/entrega/Proyecto_Equipo3/ con una subcarpeta por entregable. El
+ZIP ahora lleva el tema de la app (.streamlit/config.toml) y el clima crudo de Open-Meteo (data/raw/clima/), y deja
+fuera la caché de la red vial de la app (red_vial_cache.pkl, unos 170 MB), que la app vuelve a armar sola.
 
 ## python src/empaquetar_entrega.py
 
@@ -13,25 +17,35 @@
    coincide                                 capas/censo_ageb_internet/censo_ageb_internet.geojson
    coincide                                 capas/ids_ageb/ids_ageb.csv
    coincide                                 capas/ids_ageb/ids_ageb_diccionario.xlsx
+   coincide                                 clima/open_meteo_2023.json
 
-2. 241 archivos (272.8 MB sin comprimir) + SHA256SUMS.txt y ENTREGA.md
-   data/raw                        184.5 MB
+2. 279 archivos (277.0 MB sin comprimir) + SHA256SUMS.txt y ENTREGA.md
+   data/raw                        184.6 MB
    data/processed                   70.8 MB
-   docs                             10.1 MB
+   docs                             13.9 MB
    notebooks                         6.2 MB
    modelos                           0.6 MB
-   src                               0.4 MB
+   src                               0.5 MB
+   app                               0.2 MB
    sql                               0.0 MB
-   app                               0.0 MB
    ESTADO_DEL_PROYECTO.md            0.0 MB
    README.md                         0.0 MB
    .gitignore                        0.0 MB
+   .streamlit                        0.0 MB
    requirements.txt                  0.0 MB
 
-3. Guardado temp\entrega\E3_entregable3_datos_y_codigo.zip: 112.3 MB comprimido
-   SHA-256 del ZIP: 52bc100c12e95c1a7ec4b458b143ee25819553f1f0ccb52c94bb094307d89022
+3. Guardado temp\entrega\Proyecto_Equipo3\Entregable3_Datos_y_Codigo\E3_datos_y_codigo.zip: 116.1 MB comprimido
+   SHA-256 del ZIP: en Proyecto_Equipo3/LEEME.md (no puede ir dentro del propio ZIP)
+
+4. Carpeta temp\entrega\Proyecto_Equipo3: 30 evidencias copiadas y LEEME.md
+   | `Entregable1_Reporte_Final/` | Reporte final del proyecto (Word y PDF) | **pendiente** |
+   | `Entregable2_Acta_Constitutiva/` | Acta constitutiva final | **pendiente** |
+   | `Entregable3_Datos_y_Codigo/` | Datos históricos y código fuente (ZIP con huellas SHA-256) | `E3_datos_y_codigo.zip` |
+   | `Entregable4_Presentacion/` | Presentación PPT o PDF (10 a 15 diapositivas) | **pendiente** |
+   | `Entregable5_Video/` | Video MP4 tipo Pecha Kucha (máximo 7 minutos) | **pendiente** |
+   | `Evidencias/` | Evidencias de ejecución por sección de la P6 (copia de docs/evidencias/) | 30 archivos; el índice por sección está en `Evidencias/README.md` |
 
 ## python src/empaquetar_entrega.py --verificar <carpeta donde se descomprimió el ZIP>
 
-241 de 241 archivos coinciden con SHA256SUMS.txt
+279 de 279 archivos coinciden con SHA256SUMS.txt
 TODO OK

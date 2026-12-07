@@ -116,13 +116,14 @@ Reportes de agua (SACMEX) y Solicitudes *0311 (ADIP / Locatel). Los archivos se 
 y cada uno está documentado con su URL, fecha de descarga y huella SHA-256 en
 [docs/fuentes_datos.md](docs/fuentes_datos.md).
 
-**Si recibiste el ZIP del entregable 3** (`E3_entregable3_datos_y_codigo.zip`), ya trae `data/raw/` con los datos
+**Si recibiste el ZIP del entregable 3** (`E3_datos_y_codigo.zip`), ya trae `data/raw/` con los datos
 que usa el proyecto y `data/processed/` con las salidas, salvo el grafo vial. Primero comprueba las huellas con
 `python src/empaquetar_entrega.py --verificar .` (debe terminar en TODO OK; `ENTREGA.md` explica el contenido).
 Con eso ya se pueden abrir los notebooks; para la app y el ruteo hay que descargar antes el grafo con
 `python src/grafo_vial.py` (OpenStreetMap cambia con el tiempo, así que las cifras del ruteo pueden variar un poco).
 Para rehacer todo desde los CSV, sigue los pasos de "Base de datos". El ZIP se arma con
-`python src/empaquetar_entrega.py` (queda en `temp/entrega/`, que git ignora).
+`python src/empaquetar_entrega.py`, que arma la carpeta de entrega `temp/entrega/Proyecto_Equipo3/` (git la ignora):
+una subcarpeta por entregable, el ZIP en `Entregable3_Datos_y_Codigo/`, la copia de las evidencias y un `LEEME.md`.
 
 ## Base de datos
 
