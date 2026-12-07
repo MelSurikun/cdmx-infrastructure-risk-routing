@@ -19,8 +19,8 @@ El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada un
   las agregadas 29 (calidad, P02), 30 (modelo estrella, P03), 31 (lattice y cubos, P04), 34 (métricas completas),
   35 (pipeline y Spark) y 36 (diagramas de arquitectura). La 9 (EDA) está hecha en notebook; falta el libro de
   Tableau.
-- **Nota sobre la app (t24):** funciona y pasa su verificación, pero **faltan detalles de frontend** (presentación
-  visual, textos y acomodo de la pantalla) antes de grabar el video y tomar las capturas finales.
+- **Nota sobre la app (t24):** rediseñada el 2026-12-06 como **Tomber** (cinco páginas, vista de manejo, calendario y
+  análisis); pasa su verificación. Faltan las capturas finales para las evidencias y el video.
 - **Pendientes de minería:** ninguna.
 - **Criterios del acta de la P01:** se cumplen CE1 a CE6; **CE7 (interpretabilidad) queda parcial hasta que el
   profesor lo valide** (notebook 09, parte 3).
@@ -81,7 +81,7 @@ greedy HRU elige materializar.
 
 ## 2. Qué sigue, en orden de prioridad
 
-1. **Tableau (t9)** y los detalles de frontend de la app.
+1. **Tableau (t9)** y las capturas de la app para las evidencias.
 2. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
 3. **Validación del profesor** para cerrar el CE7 del acta.
 
@@ -223,7 +223,7 @@ primera vez también se descarga el grafo vial y tarda unos minutos. Después se
 | Métricas de los modelos | `data/processed/metricas_modelos.csv`, `data/processed/metricas_umbral.csv` |
 | Arquitectura, infraestructura y diagramas | `docs/arquitectura.md`, `docs/diagramas/`, `docs/infraestructura/` |
 | Evidencias de ejecución por sección de la P6 | `docs/evidencias/` |
-| La app demo | `streamlit run app/app.py` (prueba: `python src/verificar_app.py`) |
+| La app demo (Tomber) | `streamlit run app/app.py` (prueba: `python src/verificar_app.py`; respaldo: `app/app_clasica.py`) |
 | Tipologías de zona (clustering) | `notebooks/07_clustering.ipynb` y `src/clustering.py` |
 | Correlaciones, SHAP y evaluación final | `notebooks/09_interpretacion_y_evaluacion.ipynb` (`src/correlaciones.py`, `src/shap_modelo.py`, `src/evaluacion_final.py`) |
 | Sesgo de reporte, Apriori y excepciones en cubos | `notebooks/04_caracterizacion.ipynb` (`src/sesgo_reporte.py`, `src/apriori_c2.py`, `src/excepciones_c1.py`) |

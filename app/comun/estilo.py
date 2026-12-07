@@ -70,11 +70,7 @@ def _icono_url(trazo: str, color: str) -> str:
 def _css_noche(c: dict) -> str:
     """Streamlit arranca con el tema claro de config.toml; de noche se cambian sus superficies y widgets con CSS."""
     return f"""
-[data-testid="stApp"] {{ background:
-    radial-gradient(ellipse 80% 45% at 50% 105%, rgba(123,63,228,.20), transparent 70%),
-    radial-gradient(ellipse 60% 40% at 85% 0%, rgba(76,125,255,.10), transparent 70%),
-    linear-gradient(180deg, {c['fondo']} 0%, #0E1430 60%, #141534 100%) !important; background-attachment: fixed;
-    color: {c['texto']}; }}
+[data-testid="stApp"] {{ background: {c['fondo']} !important; color: {c['texto']}; }}
 [data-testid="stApp"] p, [data-testid="stApp"] li, [data-testid="stApp"] label, [data-testid="stApp"] span,
 [data-testid="stWidgetLabel"] p, [data-testid="stMarkdownContainer"], h1, h2, h3, h4 {{ color: {c['texto']}; }}
 [data-baseweb="select"] > div, [data-baseweb="input"] > div, [data-baseweb="input"] input, [data-baseweb="base-input"],
@@ -113,7 +109,7 @@ def css_global() -> str:
 :root {{ --fondo:{c['fondo']}; --sup:{c['sup']}; --sup2:{c['sup2']}; --texto:{c['texto']}; --texto2:{c['texto2']};
         --linea:{c['linea']}; --amarillo:{c['amarillo']}; --amarillo-txt:{c['amarillo_txt']}; --morado:{c['morado']};
         --azul:{c['azul']}; --verde:{c['verde']}; --rojo:{c['rojo']}; --asfalto:{c['asfalto']};
-        --luces: linear-gradient(90deg, {c['amarillo']}, {c['morado']} 50%, {c['azul']});
+        --luces: {c['morado']};
         --mono:'IBM Plex Mono', ui-monospace, monospace; --titulo:'Anton', 'Impact', sans-serif; }}
 header[data-testid="stHeader"] {{ background: transparent; height: 2.2rem; }}
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"] {{ display:none; }}
@@ -144,7 +140,7 @@ h1, h2, h3 {{ letter-spacing: .01em; }}
     box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px {c['morado']}55{(", " + brillo(c['morado'], 'aa')) if noche else ""}; }}
 [class*="st-key-est_"][class*="_on"] a p {{ color: var(--texto) !important; font-weight: 600; }}
 {iconos}
-{"".join(f'[class*="st-key-est_"].st-key-est_{k}_on a::before {{ background: url("{_icono_url(t, activo_icono)}") center/22px 22px no-repeat, linear-gradient(135deg, {c["amarillo"]}, {c["morado"]} 55%, {c["azul"]}); }}' for k, t in ICONOS.items())}
+{"".join(f'[class*="st-key-est_"].st-key-est_{k}_on a::before {{ background: url("{_icono_url(t, activo_icono)}") center/22px 22px no-repeat, {c["morado"]}; }}' for k, t in ICONOS.items())}
 .st-key-modo button {{ border-radius: 999px !important; font-family: var(--mono); font-size: .72rem; text-transform: uppercase;
     letter-spacing: .06em; white-space: nowrap; border: 1px solid var(--linea); background: var(--sup);
     color: var(--texto); }}
@@ -155,9 +151,9 @@ h1, h2, h3 {{ letter-spacing: .01em; }}
 .titular {{ font-family: var(--titulo); font-size: clamp(2.6rem, 5.4vw, 4.6rem); line-height: .98; margin: .1rem 0 .6rem;
            color: var(--texto); }}
 .titular em {{ font-style: normal; color: var(--texto);
-              background: linear-gradient(transparent 62%, {c['amarillo']}{'00' if noche else 'cc'} 62%, {c['amarillo']}{'00' if noche else 'cc'} 92%, transparent 92%); }}
-.titular em span {{ background: linear-gradient(90deg, {c['morado'] if not noche else c['amarillo']}, {c['morado'] if noche else c['azul']} 60%, {c['azul']});
-              -webkit-background-clip: text; background-clip: text; color: transparent; }}
+              {'' if noche else f"text-decoration: underline {c['amarillo']}; text-decoration-thickness: .12em; "
+                                f"text-underline-offset: .05em; text-decoration-skip-ink: none; "}}}
+.titular em span {{ color: {c['amarillo'] if noche else c['morado']}; }}
 .bajada {{ font-size: 1.12rem; max-width: 46rem; color: var(--texto); line-height: 1.55; }}
 .regla {{ border: 0; border-top: 1px solid var(--linea); margin: 1.6rem 0 1rem; }}
 .seccion {{ font-family: var(--titulo); font-size: 1.9rem; line-height: 1.05; margin: .2rem 0 .8rem; color: var(--texto); }}
@@ -178,11 +174,9 @@ div.stButton > button[kind="primary"]:hover {{ background: {c['morado']}; border
 def marca_svg() -> str:
     c = paleta()
     return (f'<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="{c["texto"]}" stroke-width="2.4" '
-            f'stroke-linejoin="round"><defs><linearGradient id="luces_marca" x1="0" y1="1" x2="0" y2="0">'
-            f'<stop offset="0" stop-color="{c["azul"]}"/><stop offset=".55" stop-color="{c["morado"]}"/>'
-            f'<stop offset="1" stop-color="{c["amarillo"]}"/></linearGradient></defs>'
+            f'stroke-linejoin="round">'
             f'<path d="M22 3l16.5 9.5v19L22 41 5.5 31.5v-19z"/>'
-            f'<path d="M15 41c2-9 3-14 7-19s5-9 4-19" stroke="url(#luces_marca)" stroke-width="3.4" stroke-linecap="round"/>'
+            f'<path d="M15 41c2-9 3-14 7-19s5-9 4-19" stroke="{c["morado"]}" stroke-width="3.4" stroke-linecap="round"/>'
             f'<circle cx="26.5" cy="17" r="2.4" fill="{c["amarillo"]}" stroke="none"/></svg>')
 
 
@@ -237,7 +231,7 @@ def cabecera(paginas: dict[str, st.Page], actual: str) -> None:
     página no recarga el navegador ni borra la sesión (origen, destino, eventos marcados, modo)."""
     with st.container(key="cabecera"):
         izq, der, boton = st.columns([1.05, 2.4, .32], vertical_alignment="center")
-        html_svg(f'<div class="marca">{marca_svg()}<div><div class="nombre">RUTA FIRME</div>'
+        html_svg(f'<div class="marca">{marca_svg()}<div><div class="nombre">TOMBER</div>'
                  f'<div class="sub">riesgo de fallas en la CDMX, 2023</div></div></div>', izq)
         with der, st.container(key="estaciones"):
             cols = st.columns(len(paginas))

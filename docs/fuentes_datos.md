@@ -46,6 +46,17 @@ El reanálisis tiene celdas de unos 10 km y suaviza las tormentas locales: el 21
 encharcamientos reportados, marca a lo más 4 mm. Por eso un día cuenta como de lluvia si llovió 2 mm o más en
 alguno de los 4 puntos **o** si hubo encharcamientos reportados.
 
+## Servicios que la app usa en línea (no se descargan)
+
+La app Tomber no guarda estos archivos: el navegador los pide al abrirla, así que necesita internet.
+
+| Servicio | Para qué | Licencia |
+| --- | --- | --- |
+| [OpenFreeMap](https://openfreemap.org), estilos `positron` (día) y `fiord` (noche) | Mapa base de la vista de manejo en tercera persona | Datos © colaboradores de OpenStreetMap (ODbL), mosaicos de OpenMapTiles |
+| [MapLibre GL JS](https://maplibre.org) 4.7.1, desde unpkg | Dibuja la vista de manejo (mapa inclinado y hexágonos extruidos) | BSD-3 |
+| Mosaicos de [OpenStreetMap](https://www.openstreetmap.org/copyright) | Mapas chicos de Folium (mini mapa, calendario, tipologías, distribución del tráfico) | ODbL |
+| Google Fonts: Anton, IBM Plex Sans e IBM Plex Mono | Tipografía | SIL Open Font License |
+
 ## Archivos que no se usan
 
 Otros archivos que hay en `data/raw/` pero que no se usan: `ReportesAgua20182021.csv` (su esquema de columnas

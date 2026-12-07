@@ -81,7 +81,7 @@ recientes). Se integran los reportes de SACMEX y las solicitudes del *0311 de 20
 | `notebooks/` | Notebooks numerados por orden de ejecución: 01_eda, 02_malla_h3, 03_cubos_olap, 04_caracterizacion y 04_knox (los dos de caracterización), 05_baseline, 06_modelos, 07_clustering, 08_ruteo, 09_interpretacion_y_evaluacion (correlaciones, SHAP y evaluación final) |
 | `src/` | Scripts y funciones reutilizables: capas, hechos, malla, grafo, variables, métricas, cubos, sesgo de reporte, Knox, modelos, calibración, niveles de riesgo, clustering, Apriori, excepciones en cubos, correlaciones, SHAP, evaluación final, ruteo, diagramas de arquitectura, ficha de infraestructura y ZIP del entregable 3 |
 | `modelos/` | Modelos de datos explicados: relacional, estrella y multidimensional (con diagramas) |
-| `app/` | App demo en Streamlit (app.py) |
+| `app/` | App demo Tomber en Streamlit: `app.py` (entrada), `paginas/` (las cinco páginas), `comun/` (datos, estilo, mapas, ilustraciones y vehículos), `componentes/conduccion/` (vista de manejo) y el respaldo `app_clasica.py` |
 | `docs/` | Tablero de tareas, fuentes, diccionario de variables, análisis de cubos, arquitectura (`arquitectura.md`, `diagramas/`, `infraestructura/`), bitácora, figuras (`docs/figuras/`) y evidencias de ejecución (`docs/evidencias/`) |
 | `requirements.txt` | Dependencias con versión fija |
 
@@ -200,18 +200,31 @@ Para rehacer todo desde los CSV, sigue los pasos de "Base de datos". El ZIP se a
    arquitectura se regeneran con `python src/diagramas_arquitectura.py` y la ficha de cada computadora con
    `python src/ficha_infraestructura.py --equipo <nombre>`.
 
-6. App demo (t24), cuando ya existan las salidas del paso 5:
+6. App demo Tomber (t24), cuando ya existan las salidas del paso 5 y `data/processed/clima_2023.csv`
+   (`python src/clima_2023.py`):
 
    ```
    streamlit run app/app.py           # se abre en http://localhost:8501; la primera carga tarda cerca de un minuto
-   python src/verificar_app.py        # prueba la app sin navegador en 10 casos; debe terminar en TODO OK
+   python src/verificar_app.py        # prueba las cinco páginas sin navegador; debe terminar en TODO OK
    ```
 
-   En la pestaña **Ruta segura** se fijan la fecha, el escenario y λ (1 por omisión). El origen y el destino se
-   eligen en sus selectores o con un clic en el mapa, que también marca eventos simulados (encharcamiento, bache o
-   cierre); la ruta se recalcula sola. Si un cambio no tiene ruta (el mismo punto como origen y destino, o un clic
-   fuera de la red vial), la app lo avisa y deja la ruta anterior.
+   La app necesita internet: la vista de manejo usa MapLibre y los mapas de OpenFreeMap, y los mapas chicos usan
+   mosaicos de OpenStreetMap (detalle en `docs/fuentes_datos.md`). Tiene cinco páginas en una barra de arriba y un
+   botón Día/Noche:
 
+   - **Inicio:** de qué trata, cuatro cifras de 2023 y cómo funciona.
+   - **El recorrido:** maneja una ruta en tercera persona. Se eligen origen y destino (en sus selectores o con un clic
+     en el mini mapa), el día, el vehículo (coche, moto o camión), el clima (como fue ese día, seco, lluvia o
+     inundado) y cuánto importa el riesgo (λ, 1 por omisión). El clic también marca encharcamientos, baches o
+     cierres simulados. Si un cambio no tiene ruta (el mismo punto como origen y destino, o un clic fuera de la red
+     vial), la app lo avisa y deja la ruta anterior. Abajo están el perfil de riesgo del viaje y la misma ruta en los
+     tres vehículos. Los perfiles de moto y camión son supuestos de diseño; solo el del coche se evaluó en el CE5.
+   - **Calendario 2023:** el año día por día (riesgo, fallas o lluvia); al elegir un día se ven su clima, sus
+     reportes, el mapa de niveles y la tabla por alcaldía, y el botón «Manejar este día».
+   - **El análisis:** la historia de los datos en siete capítulos, del qué se rompe a lo que no sabemos.
+   - **Quiénes somos:** el equipo, cómo se juntaría Tomber con Waze y con otras ciudades, los sprints y las fuentes.
+
+   La app anterior, con barra lateral y cuatro pestañas, se guardó como respaldo: `streamlit run app/app_clasica.py`.
    `.streamlit/config.toml` oculta el botón Deploy y las opciones de desarrollador del menú; para verlas, se corre
    `streamlit run app/app.py --client.toolbarMode developer`.
 

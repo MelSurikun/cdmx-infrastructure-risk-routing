@@ -78,31 +78,12 @@ def _fondo(c: dict) -> str:
         f'class="estrella" style="animation-delay:{_rng.uniform(0, 4):.1f}s"/>' for _ in range(38))
     return f"""
 <defs>
-  <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="{c['fondo']}" stop-opacity="0"/>
-    <stop offset=".35" stop-color="#16204A"/><stop offset=".62" stop-color="#2B2A66"/>
-    <stop offset=".78" stop-color="#5A3E96"/><stop offset=".9" stop-color="#8E5FC9"/>
-    <stop offset="1" stop-color="#E0A83C"/>
-  </linearGradient>
-  <linearGradient id="calle_noche" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#151B3A"/><stop offset="1" stop-color="{c['fondo']}"/>
-  </linearGradient>
-  <linearGradient id="desvanece" x1="0" x2="1">
-    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/>
-    <stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
-  </linearGradient>
-  <mask id="bordes" maskUnits="userSpaceOnUse" x="-40" y="0" width="1280" height="362">
-    <rect x="-40" y="0" width="1280" height="362" fill="url(#desvanece)"/>
-  </mask>
   <filter id="brillo" x="-50%" y="-50%" width="200%" height="200%">
     <feGaussianBlur stdDeviation="2.4" result="b"/>
     <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
   </filter>
   <filter id="halo" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
-  <linearGradient id="faro" x1="0" x2="1"><stop offset="0" stop-color="#FFF3D6"/>
-    <stop offset="1" stop-color="#FFF3D6" stop-opacity="0"/></linearGradient>
 </defs>
-<rect x="-40" y="0" width="1280" height="{SUELO}" fill="url(#cielo)" class="cielo" mask="url(#bordes)"/>
 <g class="estrellas">{estrellas}</g>
 <g class="volcanes">
   <path class="volc1" d="M330 {SUELO}L420 214Q440 206 452 212L470 205Q486 200 500 210L540 236L600 {SUELO}Z"/>
@@ -182,7 +163,7 @@ def _edificios(c: dict) -> list[tuple[float, str]]:
 
 def _calle() -> str:
     return f"""
-<rect x="-40" y="{SUELO}" width="1280" height="56" class="asfalto" mask="url(#bordes)"/>
+<rect x="0" y="{SUELO}" width="1200" height="56" class="asfalto"/>
 <g class="calle" style="--d:3.1s">
   {_p(f"M0 {SUELO}H1200M0 {SUELO + 6}H1200M0 334H1200")}
   <path d="M0 309H1200" pathLength="1" class="raya"/>
@@ -192,10 +173,10 @@ def _calle() -> str:
   {_p("M836 322q14 -7 30 -6q22 1 28 6q-10 5 -30 5q-20 0 -28 -5zM848 320q12 -3 26 0M856 323q8 -1 14 0",
       'class="charco"')}
 </g>
-<g class="estelas" mask="url(#bordes)">
-  <path d="M-60 297H1260" class="estela e-amarillo"/>
-  <path d="M-60 302H1260" class="estela e-morado"/>
-  <path d="M1260 317H-60" class="estela e-azul"/>
+<g class="estelas">
+  <path d="M0 297H1200" class="estela e-amarillo"/>
+  <path d="M0 302H1200" class="estela e-morado"/>
+  <path d="M1200 317H0" class="estela e-azul"/>
 </g>
 <g class="notas" style="--d:3.6s">
   {_p("M520 327V348H545")}<text x="549" y="352">bache</text>
@@ -203,7 +184,7 @@ def _calle() -> str:
   {_p("M880 327V348H905")}<text x="909" y="352" class="txt-morado">encharcamiento</text>
 </g>
 <g class="coche"><g class="rueda-coche">
-  <path d="M18 318l70 -6v14z" fill="url(#faro)" class="haz"/>
+  <path d="M18 318l70 -6v14z" fill="#FFF3D6" class="haz"/>
   <path d="M-26 326v-9l5 -8h22l7 8h8v9z" class="carroceria"/>
   <path d="M-17 310l3 -6h14l5 6" class="vidrio"/>
   <circle cx="-15" cy="327" r="4.2" class="llanta"/><circle cx="10" cy="327" r="4.2" class="llanta"/>
@@ -229,16 +210,16 @@ def _css(c: dict, noche: bool, alto: int, animar: bool) -> str:
 .skyline .halo-morado {{ fill:{c['morado']}; fill-opacity:.4; }}
 .skyline .volc1 {{ fill:#26244F; }} .skyline .volc2 {{ fill:#2C2856; }}
 .skyline .nieve {{ fill:#B9B2D8; opacity:.55; }} .skyline .nube {{ fill:#3B3470; opacity:.7; }}
-.skyline .asfalto {{ fill:url(#calle_noche); }}
+.skyline .asfalto {{ fill:#151B3A; }}
 .skyline .estelas {{ filter:url(#brillo); }}
 .skyline .foco {{ fill:{c['rojo']}; filter:url(#brillo); animation: parpadea 1.8s steps(1) infinite; }}
 .skyline .estrella {{ fill:{c['texto']}; opacity:.7; animation: titila 3.5s ease-in-out infinite; }}
-.skyline .haz {{ opacity:.55; }}
+.skyline .haz {{ opacity:.3; }}
 .skyline .faro {{ fill:#FFF3D6; filter:url(#brillo); }}"""
     else:
         colores = f"""
 .skyline path {{ stroke:{c['texto']}; }}
-.skyline .cielo, .skyline .estrellas, .skyline .halo, .skyline .haz, .skyline .foco {{ display:none; }}
+.skyline .estrellas, .skyline .halo, .skyline .haz, .skyline .foco {{ display:none; }}
 .skyline .cuerpo {{ fill:{c['fondo']}; }}
 .skyline .apagada {{ fill:none; stroke:{c['texto']}; stroke-width:1.2; }}
 .skyline .luz {{ fill:{c['amarillo']}; stroke:{c['texto']}; stroke-width:1.2; }}
@@ -320,11 +301,11 @@ def loader(titulo: str = "Armando la red vial de la CDMX") -> str:
     return f"""
 <style>
 .cargando {{ display:flex; flex-direction:column; align-items:center; justify-content:center; padding:4rem 1rem 5rem;
-            background: radial-gradient(ellipse 60% 70% at 50% 100%, rgba(123,63,228,.25), transparent 70%), #10163a;
+            background: #10163a;
             border-radius:6px; color:#E9ECF5; }}
 .cargando h3 {{ font-family:'Anton',sans-serif; font-weight:400; font-size:2rem; margin:.4rem 0 1rem; color:#E9ECF5; }}
 .cargando svg {{ overflow:visible; }}
-.cargando .arco {{ fill:none; stroke:url(#arco_luces); stroke-width:7; stroke-linecap:round; stroke-dasharray:1;
+.cargando .arco {{ fill:none; stroke:{c['amarillo']}; stroke-width:7; stroke-linecap:round; stroke-dasharray:1;
                   stroke-dashoffset:1; filter: drop-shadow(0 0 6px {c['morado']}) drop-shadow(0 0 14px {c['azul']}88);
                   animation: arco 1.6s cubic-bezier(.5,0,.5,1) infinite; }}
 .cargando .hoyo {{ fill:none; stroke:#9AA3BF; stroke-width:1.3; }}
@@ -339,8 +320,6 @@ def loader(titulo: str = "Armando la red vial de la CDMX") -> str:
 </style>
 <div class="cargando">
   <svg width="250" height="150" viewBox="0 10 250 120">
-    <defs><linearGradient id="arco_luces" x1="0" x2="1"><stop offset="0" stop-color="{c['amarillo']}"/>
-      <stop offset=".5" stop-color="{c['morado']}"/><stop offset="1" stop-color="{c['azul']}"/></linearGradient></defs>
     <path class="arco" pathLength="1" d="M55.5 98.5c0-35.3 31.3-64 70-64s70 28.7 70 64"/>
     <ellipse class="hoyo" cx="55.2" cy="104" rx="21.7" ry="5.5"/>
     <ellipse class="hoyo" cx="195.2" cy="104" rx="21.7" ry="5.5"/>

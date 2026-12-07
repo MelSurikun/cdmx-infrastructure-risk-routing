@@ -1,26 +1,42 @@
-# t24 · App demo (Streamlit), Windows (laptop de Melanie), 5 de diciembre de 2026
+# t24 · App demo Tomber (Streamlit), Windows (laptop de Melanie), 6 de diciembre de 2026
 
-## streamlit run app/app.py
-
-2026-12-05 17:04:37.636 Uvicorn server started on :::8599
-
-  You can now view your Streamlit app in your browser.
-
-  Local URL: http://localhost:8599
-
-
-GET /_stcore/health -> 200 ok; GET / -> 200
+Rediseño de la app: cinco páginas (Inicio, El recorrido, Calendario 2023, El análisis y Quiénes somos). La prueba
+corre la app completa sin navegador con streamlit.testing.v1.AppTest, incluido el respaldo app/app_clasica.py.
 
 ## python src/verificar_app.py
 
-  ok    21 ago, seco, lambda 1, Zocalo a CU: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 8%; cerca de encharcamientos 0 m; cruza bloqueo no (98 s)
-  ok    encharcamiento, lambda 1: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 5%; cerca de encharcamientos 0 m; cruza bloqueo no (99 s)
-  ok    encharcamiento, lambda 2: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 5%; cerca de encharcamientos 0 m; cruza bloqueo no (101 s)
-  ok    lluvia, lambda 2: ruta segura 16.4 km (+12.2% contra la corta); riesgo evitado 13%; cerca de encharcamientos 0 m; cruza bloqueo no (102 s)
-  ok    lluvia, lambda 0 (debe ser la ruta corta): ruta segura 14.6 km (+0.0% contra la corta); riesgo evitado 0%; cerca de encharcamientos 0 m; cruza bloqueo no (104 s)
-  ok    seco, lambda 1, con un encharcamiento simulado: ruta segura 14.8 km (+1.5% contra la corta); riesgo evitado 8%; cerca de encharcamientos 1,119 m; cruza bloqueo no (109 s)
-  ok    Aeropuerto a Santa Fe: ruta segura 24.6 km (+0.4% contra la corta); riesgo evitado 7%; cerca de encharcamientos 0 m; cruza bloqueo no (112 s)
-  ok    5 dic, Aeropuerto a Santa Fe: ruta segura 25.3 km (+3.4% contra la corta); riesgo evitado 17%; cerca de encharcamientos 0 m; cruza bloqueo no (113 s)
-  ok    pestanas: ['Ruta segura', 'Niveles del día', 'Modelos y evaluación', 'Tipologías de zona']
+El recorrido (Polanco a San Ángel, 21 de agosto)
+  ok    como fue (inundado), coche, lambda 1: 11.6 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 4.1 km; encharcamientos activos 124 (11 s)
+  ok    inundado, lambda 0 (debe ser la ruta corta): 11.6 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 4.1 km; encharcamientos activos 124 (13 s)
+  ok    inundado, lambda 2: 11.6 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 4.1 km; encharcamientos activos 124 (14 s)
+  ok    inundado, lambda 4: 12.9 km (+10.6% contra la más corta); riesgo evitado 5%; cerca de encharcamientos 2.9 km; encharcamientos activos 124 (16 s)
+  ok    seco, coche: 10.9 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 0.0 km; encharcamientos activos 0; pasos a desnivel 651 m (19 s)
+  ok    seco, moto: 10.9 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 0.0 km; encharcamientos activos 0; pasos a desnivel 651 m (20 s)
+  ok    seco, camion: 10.9 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 0.0 km; encharcamientos activos 0; pasos a desnivel 651 m (21 s)
+  ok    lluvia, coche: 10.9 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 0.0 km; encharcamientos activos 0; pasos a desnivel 651 m (23 s)
+  ok    lluvia, moto: 11.7 km (+1.9% contra la más corta); riesgo evitado 36%; cerca de encharcamientos 0.0 km; encharcamientos activos 0; pasos a desnivel 0 m (24 s)
+  ok    lluvia, camion: 10.9 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 0.0 km; encharcamientos activos 0; pasos a desnivel 651 m (25 s)
+  ok    encharcamiento, coche: 11.6 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 4.1 km; encharcamientos activos 124; pasos a desnivel 651 m (26 s)
+  ok    encharcamiento, moto: 12.5 km (+2.8% contra la más corta); riesgo evitado 28%; cerca de encharcamientos 4.1 km; encharcamientos activos 124; pasos a desnivel 0 m (27 s)
+  ok    encharcamiento, camion: 10.9 km (igual que la más corta); riesgo evitado 0%; cerca de encharcamientos 3.6 km; encharcamientos activos 124; calles cerradas: 0 calles cerradas ese día (28 s)
+  ok    seco, con un encharcamiento simulado: 11.3 km (+3.4% contra la más corta); riesgo evitado 8%; cerca de encharcamientos 0.0 km; encharcamientos activos 0; la ruta cambió (32 s)
+  ok    Aeropuerto a Santa Fe: 24.6 km (+0.4% contra la más corta); riesgo evitado 7%; cerca de encharcamientos 0.0 km; encharcamientos activos 0 (35 s)
+  ok    5 de diciembre, Aeropuerto a Santa Fe: 25.3 km (+3.4% contra la más corta); riesgo evitado 17%; cerca de encharcamientos 0.0 km; encharcamientos activos 0 (37 s)
+  ok    mismo lugar en origen y destino: aviso y ruta anterior: 25.3 km (+3.4% contra la más corta); riesgo evitado 17%; cerca de encharcamientos 0.0 km; encharcamientos activos 0 (38 s)
+        aviso: No se pudo usar el último cambio (el origen y el destino quedan en el mismo punto de la red vial). Se dejó la ruta anterior.
+  ok    destino fuera de la red vial: aviso y ruta anterior: 25.3 km (+3.4% contra la más corta); riesgo evitado 17%; cerca de encharcamientos 0.0 km; encharcamientos activos 0 (39 s)
+        aviso: No se pudo usar el último cambio (el punto (19.04140, -98.20630) queda a 80,011 m de la red vial de la CDMX). Se dejó la ruta anterior.
+Calendario 2023
+  ok    abre en el 21 de agosto (43 s)
+  ok    hexágonos por nivel suman 1,809: [1005, 364, 274, 166] = 1,809 (43 s)
+  ok    tabla por alcaldía suma 1,809: 16 alcaldías, 1,809 hexágonos (43 s)
+  ok    clic en el 3 de noviembre y Manejar este día: fecha en El recorrido: 2023-11-03 (45 s)
+Inicio, El análisis y Quiénes somos
+  ok    Inicio (46 s)
+  ok    Inicio: Manejar ese día: fecha 2023-08-21 (47 s)
+  ok    El análisis (48 s)
+  ok    Quiénes somos (48 s)
+  ok    Quiénes somos de noche (48 s)
+  ok    respaldo app/app_clasica.py (105 s)
 
-TODO OK (113 s)
+TODO OK (105 s)

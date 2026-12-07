@@ -131,8 +131,8 @@ def css_pagina(t: pd.DataFrame, colores: list, metrica: str) -> str:
 .leyenda-cal {{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.4rem; font-size:.78rem; color: var(--texto2);
                margin: .1rem 0 .4rem; }}
 .leyenda-cal .rampa {{ display:flex; align-items:center; gap:.5rem; }}
-.leyenda-cal .rampa i {{ display:block; width:150px; height:10px; border-radius:2px;
-                        background: linear-gradient(90deg, {", ".join(c["secuencial"])}); }}
+.leyenda-cal .rampa i {{ display:block; width:28px; height:10px; border-radius:2px; }}
+.leyenda-cal .rampa .pasos {{ display:flex; gap:2px; }}
 .caja {{ display:inline-block; width:13px; height:13px; border-radius:3px; vertical-align:-2px; margin-right:.35rem; }}
 .mes-cab {{ font-family: var(--titulo); font-size: 1.7rem; text-align:center; line-height: 1.15; color: var(--texto);
            text-transform: capitalize; }}
@@ -283,7 +283,8 @@ with st.container(key="metrica"):
     st.segmented_control("Color de cada día", list(METRICAS), format_func=lambda k: METRICAS[k][0], key="w_metrica",
                          on_change=_elegir_metrica, label_visibility="collapsed")
 fmt_tope = {"riesgo": f"{tope:.0f}%", "fallas": f"{tope:,.0f}", "lluvia": f"{tope:.1f} mm"}[metrica]
-st.html(f'<div class="leyenda-cal"><span class="rampa">0<i></i>{fmt_tope} o más</span><span>{unidad}</span>'
+pasos = "".join(f'<i style="background:{col}"></i>' for col in c["secuencial"])
+st.html(f'<div class="leyenda-cal"><span class="rampa">0<span class="pasos">{pasos}</span>{fmt_tope} o más</span><span>{unidad}</span>'
         f'<span><span class="caja" style="border:1.5px dashed {c["morado"]}"></span>hueco de captura de abril</span>'
         + (f'<span><span class="caja" style="border:1px solid {c["linea"]}"></span>sin niveles (enero y del 29 al 31 '
            'de diciembre)</span>' if metrica == "riesgo" else "") + '</div>')

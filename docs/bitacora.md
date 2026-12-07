@@ -185,3 +185,12 @@ Con el visto bueno de Melanie: si un cambio no tiene ruta (origen y destino en e
 red vial), la app avisa y deja la ruta anterior; el clic en el mapa mueve el punto aunque el selector tenga un lugar;
 mapa base en gris, sin el botón Deploy y con tablas y figuras legibles. src/ruteo.py da un ValueError claro con
 origen = destino, src/verificar_app.py pasa a 10 casos y el README corrige el orden de los pasos 4 y 5.
+
+## 2026-12-06 · S5 tarea 24 · Rediseño de la app: Tomber · Melanie
+
+La app pasa de una barra lateral con cuatro pestañas a cinco páginas con barra de arriba y modo día/noche: Inicio,
+El recorrido (vista de manejo en tercera persona con coche, moto o camión y el clima real de 2023 de Open-Meteo),
+Calendario 2023, El análisis (siete capítulos) y Quiénes somos. src/ruteo.py suma perfiles de vehículo (el coche da
+las mismas rutas que antes) y src/clima_2023.py el clima diario. La app anterior queda como app/app_clasica.py.
+src/verificar_app.py se reescribió para las páginas nuevas: 28 comprobaciones, TODO OK.
+

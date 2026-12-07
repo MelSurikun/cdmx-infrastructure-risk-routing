@@ -49,7 +49,9 @@ html, body { margin:0; height:100%; background: var(--fondo); font-family: 'IBM 
 .tormenta #destello { animation: rayo 9s infinite; }
 @keyframes rayo { 0%,91%,100% {opacity:0} 92% {opacity:.55} 93% {opacity:.05} 94.5% {opacity:.4} 96% {opacity:0} }
 #sol { position:absolute; right:-60px; top:-90px; width:300px; height:300px; pointer-events:none;
-       background: radial-gradient(circle, rgba(255,214,90,.75) 0%, rgba(255,194,26,.28) 35%, transparent 68%); }
+}
+#sol::before { content:""; position:absolute; left:95px; top:95px; width:110px; height:110px; border-radius:50%;
+       background:#FFD65A; opacity:.9; }
 #sol svg { position:absolute; inset:0; animation: gira 40s linear infinite; opacity:.55; }
 @keyframes gira { to { transform: rotate(360deg); } }
 .nube { position:absolute; top: 4%; opacity:.85; animation: viaja linear infinite; }
@@ -155,24 +157,24 @@ def vista_conduccion(datos: dict, paleta: dict, modo: str, clima_visual: str, ve
                   "edificio": "#222b4d" if noche else ("#d9d4ca" if not lluvioso else "#c9ccd2"),
                   "gota": "rgba(190,205,255,.45)" if noche else "rgba(55,75,115,.38)"}
     if noche:
-        cielo_sky = {"sky-color": "#0B1020", "horizon-color": "#2a2350", "fog-color": "#141B36",
+        cielo_sky = {"sky-color": "#0B1020", "horizon-color": "#0B1020", "fog-color": "#141B36",
                      "sky-horizon-blend": .6, "horizon-fog-blend": .5, "fog-ground-blend": .6}
-        cielo_css = "linear-gradient(180deg, #070b18 0%, rgba(42,35,80,.65) 70%, transparent)"
+        cielo_css = "transparent"
         tinte = "rgba(20,10,60,.10)" if not lluvioso else "rgba(30,40,80,.28)"
     elif lluvioso:
-        cielo_sky = {"sky-color": "#9aa4b5", "horizon-color": "#c3c8d0", "fog-color": "#c9cdd4",
+        cielo_sky = {"sky-color": "#9aa4b5", "horizon-color": "#9aa4b5", "fog-color": "#c9cdd4",
                      "sky-horizon-blend": .7, "horizon-fog-blend": .6, "fog-ground-blend": .5}
-        cielo_css = "linear-gradient(180deg, #7d8798 0%, rgba(160,168,180,.7) 70%, transparent)"
+        cielo_css = "transparent"
         tinte = "rgba(70,85,110,.16)" if clima_visual == "lluvia" else "rgba(50,62,85,.26)"
     elif clima_visual == "soleado":
-        cielo_sky = {"sky-color": "#8cc4ff", "horizon-color": "#fff1c9", "fog-color": "#f6efe0",
+        cielo_sky = {"sky-color": "#8cc4ff", "horizon-color": "#8cc4ff", "fog-color": "#f6efe0",
                      "sky-horizon-blend": .5, "horizon-fog-blend": .5, "fog-ground-blend": .6}
-        cielo_css = "linear-gradient(180deg, #8cc4ff 0%, rgba(255,241,201,.6) 75%, transparent)"
+        cielo_css = "transparent"
         tinte = "rgba(255,200,80,.06)"
     else:
-        cielo_sky = {"sky-color": "#b8c7d9", "horizon-color": "#eef0f2", "fog-color": "#eceae4",
+        cielo_sky = {"sky-color": "#b8c7d9", "horizon-color": "#b8c7d9", "fog-color": "#eceae4",
                      "sky-horizon-blend": .5, "horizon-fog-blend": .5, "fog-ground-blend": .6}
-        cielo_css = "linear-gradient(180deg, #b8c7d9 0%, rgba(238,240,242,.6) 75%, transparent)"
+        cielo_css = "transparent"
         tinte = "transparent"
     datos["cielo"] = cielo_sky
     sol = _SOL if (clima_visual == "soleado" and not noche) else ""

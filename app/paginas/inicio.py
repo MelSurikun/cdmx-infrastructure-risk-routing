@@ -17,8 +17,7 @@ leyenda_niveles = "".join(f'<span style="background:{col}"></span>{NOMBRE_NIVEL[
 st.html(f"""
 <style>
 .hero {{ display:grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2.5rem; align-items:end; }}
-.hero .lado {{ font-family: var(--mono); font-size:.8rem; color: var(--texto2); border-left: 2px solid transparent;
-              border-image: linear-gradient(180deg, var(--amarillo), var(--morado), var(--azul)) 1;
+.hero .lado {{ font-family: var(--mono); font-size:.8rem; color: var(--texto2); border-left: 2px solid var(--morado);
               padding-left: 1rem; line-height:1.65; }}
 .hero .lado b {{ color: var(--texto); }}
 @media (max-width: 900px) {{ .hero {{ grid-template-columns: 1fr; }} }}
@@ -29,14 +28,14 @@ st.html(f"""
 .cifras .fila:nth-child(1) .num {{ color: var(--amarillo-txt); }}
 .cifras .fila:nth-child(2) .num {{ color: var(--morado); }}
 .cifras .fila:nth-child(3) .num {{ color: var(--azul); }}
-.cifras .fila:nth-child(4) .num {{ background: var(--luces); -webkit-background-clip:text; background-clip:text; color: transparent; }}
+.cifras .fila:nth-child(4) .num {{ color: var(--texto); }}
 .cifras .txt {{ font-size: 1.02rem; max-width: 44rem; line-height: 1.5; color: var(--texto); }}
 .cifras .txt small {{ display:block; font-family: var(--mono); font-size:.74rem; color: var(--texto2); margin-top:.3rem; }}
 .niveles-mini span {{ display:inline-block; width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; outline: 1px solid var(--linea); }}
 .calle-pasos {{ margin-top: .4rem; }}
 .calle-pasos .asfalto {{ position:relative; height: 46px; background: #2B2D31; border-radius: 3px; }}
-.calle-pasos .asfalto::before {{ content:""; position:absolute; left:2%; right:2%; top: 21px; height: 4px;
-    background: repeating-linear-gradient(90deg, var(--amarillo) 0 26px, transparent 26px 44px); }}
+.calle-pasos .asfalto::before {{ content:""; position:absolute; left:2%; right:2%; top: 21px; height: 0;
+    border-top: 4px dashed var(--amarillo); }}
 .calle-pasos .paradas {{ display:grid; grid-template-columns: repeat(3, 1fr); position:relative; margin-top:-46px; }}
 .calle-pasos .parada {{ display:flex; flex-direction:column; align-items:center; text-align:center; padding: 0 1.2rem; }}
 .calle-pasos .disco {{ width: 46px; height: 46px; border-radius: 50%; border: 4px solid #2B2D31; color: #fff;
@@ -66,10 +65,10 @@ st.html(f"""
       días, y lo usamos para trazar rutas que lo esquivan.</div>
   </div>
   <div class="lado"><b>Cómo leer esta app</b><br>
-    El recorrido → maneja una ruta y mira el riesgo pasar.<br>
-    Calendario → elige un día de 2023: clima, fallas y niveles.<br>
-    El análisis → cómo llegamos a cada número.<br>
-    Quiénes somos → el equipo y las fuentes.</div>
+    El recorrido: maneja una ruta y mira el riesgo pasar.<br>
+    Calendario: elige un día de 2023: clima, fallas y niveles.<br>
+    El análisis: cómo llegamos a cada número.<br>
+    Quiénes somos: el equipo y las fuentes.</div>
 </div>
 """)
 html_svg(skyline())

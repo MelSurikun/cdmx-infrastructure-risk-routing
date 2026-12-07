@@ -1,4 +1,4 @@
-"""S5 tarea 24 · App "Ruta Firme": riesgo de fallas de infraestructura y ruteo adaptativo en la CDMX (2023).
+"""S5 tarea 24 · App "Tomber": riesgo de fallas de infraestructura y ruteo adaptativo en la CDMX (2023).
 
 Rediseño del 6 de diciembre de 2026: header de estaciones en vez de barra lateral y cinco páginas.
     Inicio          portada, cifras del proyecto y cómo funciona
@@ -48,7 +48,7 @@ _recargar_comun()
 from comun import datos  # noqa: E402
 from comun.estilo import cabecera, css_global, pie  # noqa: E402
 
-st.set_page_config(page_title="Ruta Firme: riesgo de fallas en la CDMX", page_icon=":material/route:",
+st.set_page_config(page_title="Tomber: riesgo de fallas en la CDMX", page_icon=":material/route:",
                    layout="wide", initial_sidebar_state="collapsed")
 st.html(css_global())
 datos.precargar_red()

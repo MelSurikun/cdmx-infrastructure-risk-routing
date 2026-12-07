@@ -65,9 +65,7 @@ def trasera(perfil: str, color: str, noche: bool, mojado: bool) -> str:
     rojo = "#FF3045" if noche else "#E0263F"
     defs = ('<defs><filter id="brillo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" '
             'result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-            '<filter id="difuso"><feGaussianBlur stdDeviation="5"/></filter>'
-            '<linearGradient id="vidrio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6f95"/>'
-            '<stop offset="1" stop-color="#1a2338"/></linearGradient></defs>')
+            '<filter id="difuso"><feGaussianBlur stdDeviation="5"/></filter></defs>')
     if perfil == "coche":
         luces = [(22, 72, 40, 12), (158, 72, 40, 12)]
         cuerpo = (
@@ -75,14 +73,14 @@ def trasera(perfil: str, color: str, noche: bool, mojado: bool) -> str:
             '<rect x="22" y="106" width="32" height="34" rx="7" fill="#15161a"/>'
             '<rect x="166" y="106" width="32" height="34" rx="7" fill="#15161a"/>'
             f'<path d="M50 64 L66 22 Q69 15 77 15 H143 Q151 15 154 22 L170 64 Z" fill="{oscuro}"/>'
-            '<path d="M60 60 L73 25 H147 L160 60 Z" fill="url(#vidrio)"/>'
+            '<path d="M60 60 L73 25 H147 L160 60 Z" fill="#2E3B5C"/>'
             '<path d="M78 29 L70 52" stroke="#ffffff" stroke-opacity=".25" stroke-width="4" stroke-linecap="round"/>'
             f'<rect x="14" y="60" width="192" height="58" rx="14" fill="{color}"/>'
             f'<rect x="14" y="60" width="192" height="8" rx="4" fill="{oscuro}" opacity=".6"/>'
             f'<rect x="18" y="108" width="184" height="12" rx="6" fill="{muy_oscuro}"/>'
             '<rect x="88" y="88" width="44" height="16" rx="2" fill="#F5B800" stroke="#1b1b1b" stroke-width="1.2"/>'
             '<text x="110" y="100" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" '
-            'font-weight="600" fill="#1b1b1b">RF 2023</text>')
+            'font-weight="600" fill="#1b1b1b">TOMBER</text>')
     elif perfil == "moto":
         luces = [(98, 84, 24, 8)]
         cuerpo = (
@@ -91,7 +89,7 @@ def trasera(perfil: str, color: str, noche: bool, mojado: bool) -> str:
             f'<path d="M92 98 Q92 80 110 78 Q128 80 128 98 L124 102 H96 Z" fill="{color}"/>'
             '<rect x="96" y="100" width="28" height="12" rx="2" fill="#F5B800" stroke="#1b1b1b" stroke-width="1"/>'
             '<text x="110" y="109" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" '
-            'font-weight="600" fill="#1b1b1b">RF23</text>'
+            'font-weight="600" fill="#1b1b1b">TMB</text>'
             '<path d="M72 82 Q74 48 110 44 Q146 48 148 82 Z" fill="#2B2D31"/>'
             f'<path d="M106 46 H114 L116 82 H104 Z" fill="{color}" opacity=".9"/>'
             '<path d="M76 66 L56 72 M144 66 L164 72" stroke="#2B2D31" stroke-width="9" stroke-linecap="round"/>'
@@ -121,7 +119,7 @@ def trasera(perfil: str, color: str, noche: bool, mojado: bool) -> str:
             '<rect x="70" y="118" width="80" height="6" rx="2" fill="#2B2D31"/>'
             '<rect x="88" y="124" width="44" height="14" rx="2" fill="#F5B800" stroke="#1b1b1b" stroke-width="1"/>'
             '<text x="110" y="134" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8" '
-            'font-weight="600" fill="#1b1b1b">RF 2023</text>')
+            'font-weight="600" fill="#1b1b1b">TOMBER</text>')
     # cada calavera lleva su carcasa oscura: así se distingue aunque el coche sea rojo
     calaveras = "".join(f'<rect x="{x - 3}" y="{y - 3}" width="{w + 6}" height="{h + 6}" rx="5" fill="#15161a"/>'
                         f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" fill="{rojo}" {brillo}/>'

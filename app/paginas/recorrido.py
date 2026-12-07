@@ -67,6 +67,8 @@ ALTURA = {"medio": 35, "alto": 80, "critico": 140}
 OPACIDAD = {"bajo": .05, "medio": .13, "alto": .22, "critico": .32}
 GUION = {"coche": None, "moto": "1 9", "camion": "14 8"}      # trazo de cada vehículo en los mapas (no solo color)
 ESTILO_LEYENDA = {"coche": "linea", "moto": "puntos", "camion": "rayas"}
+ALTO_FILA = 670     # estado del viaje, vista de manejo y columna del mini mapa terminan a la misma altura
+ALTO_MAPA = 385
 _A_GRADOS = Transformer.from_crs(cfg.CRS_METROS, cfg.CRS_GEO, always_xy=True)
 
 
@@ -116,6 +118,10 @@ def _elegir_accion() -> None:
 def _quitar_ultimo() -> None:
     if ss["eventos"]:
         ss["eventos"].pop()
+
+
+def _borrar_eventos() -> None:
+    ss["eventos"] = []
 
 
 def procesar_clic(salida: dict | None, accion: str) -> None:
@@ -223,21 +229,22 @@ def css_pagina() -> str:
 .clima-datos em {{ font-style:normal; font-family: var(--mono); font-weight:600; color: var(--texto); margin-right:.2rem; }}
 .nota-lam {{ font-size:.74rem; color: var(--texto2); line-height:1.3; margin-top:.1rem; }}
 .st-key-herramienta {{ margin-bottom:.2rem; }}
-.eventos-txt {{ font-size:.8rem; color: var(--texto2); margin:.35rem 0 .3rem; }}
+.eventos-txt {{ font-size:.78rem; color: var(--texto2); line-height:1.3; }}
 .st-key-botones_eventos button {{ padding-left:.4rem !important; padding-right:.4rem !important; }}
 .st-key-botones_eventos button p {{ font-size:.72rem !important; letter-spacing:.04em !important; white-space:nowrap; }}
 .estado {{ border-left: 5px solid var(--veh); background: var(--sup); border-radius: 0 6px 6px 0; padding:.7rem .9rem;
+          min-height: {ALTO_FILA}px; box-sizing: border-box;
           border-top:1px solid var(--linea); border-right:1px solid var(--linea); border-bottom:1px solid var(--linea); }}
 .estado .et {{ font-family: var(--titulo); font-size:1.25rem; letter-spacing:.03em; text-transform: uppercase;
               margin-bottom:.35rem; color: var(--texto); }}
-.estado .fila {{ padding:.42rem 0; border-top:1px dashed var(--linea); }}
+.estado .fila {{ padding:.36rem 0; border-top:1px dashed var(--linea); }}
 .estado .fila span {{ display:block; font-family: var(--mono); font-size:.66rem; letter-spacing:.09em;
                      text-transform: uppercase; color: var(--texto2); }}
 .estado .fila b {{ font-family: var(--titulo); font-weight:400; font-size:1.65rem; line-height:1.05; color: var(--texto);
                   letter-spacing:.02em; }}
 .estado .fila small {{ display:block; font-size:.74rem; color: var(--texto2); line-height:1.3; }}
 .barra-riesgo {{ height:6px; border-radius:3px; background: var(--sup2); margin:.25rem 0 .15rem; overflow:hidden; }}
-.barra-riesgo i {{ display:block; height:100%; border-radius:3px; background: var(--luces); }}
+.barra-riesgo i {{ display:block; height:100%; border-radius:3px; background: var(--azul); }}
 .perfil-cab {{ display:flex; flex-wrap:wrap; gap:.4rem 1.1rem; align-items:center; font-family: var(--mono);
               font-size:.74rem; color: var(--texto2); margin-bottom:.3rem; }}
 .perfil-cab span {{ display:inline-flex; align-items:center; gap:.35rem; }}
@@ -506,15 +513,15 @@ with centro:
     vista = datos_vista(red, fc, celdas_niv, ench, perfil, escenario, eventos)
     ancho = {"coche": 150, "moto": 150, "camion": 176}[perfil]   # la moto es angosta dentro de su lienzo
     vista_conduccion(vista, c, modo(), visual,
-                     V.trasera(perfil, c["vehiculos"][perfil], NOCHE, visual in ("lluvia", "tormenta")), ancho, clima_txt)
+                     V.trasera(perfil, c["vehiculos"][perfil], NOCHE, visual in ("lluvia", "tormenta")), ancho, clima_txt,
+                     alto=ALTO_FILA)
 with der:
     st.html('<div class="etq">Qué pones con cada clic</div>')
     with st.container(key="herramienta"):
         st.pills("Qué pones con cada clic", list(ACCIONES), format_func=ACCIONES.get, key="w_accion",
                  on_change=_elegir_accion, label_visibility="collapsed")
     accion = ss["accion"]
-    st.caption("Elige una opción y da clic en el mapa. Origen y destino se mueven; lo demás se va sumando, así que "
-               "puedes poner varios y la ruta los rodea.")
+    st.caption("Cada clic pone uno. Origen y destino se mueven; lo demás se suma y la ruta lo rodea.")
     origen, destino = ss["origen"], ss["destino"]
     m = mapas.mapa_base(modo())
     mapas.capa_niveles(m, celdas_niv, c, opacidad=.8)
@@ -532,17 +539,15 @@ with der:
     mapas.punto(m, destino, c["texto"], c["amarillo"], "Destino")
     m.fit_bounds([[min(origen[0], destino[0]), min(origen[1], destino[1])],
                   [max(origen[0], destino[0]), max(origen[1], destino[1])]], padding=(20, 20))
-    salida = st_folium(m, height=400, use_container_width=True, returned_objects=["last_clicked"], key="mini_mapa")
+    salida = st_folium(m, height=ALTO_MAPA, use_container_width=True, returned_objects=["last_clicked"], key="mini_mapa")
     procesar_clic(salida, accion)
-    st.html(f'<div class="eventos-txt">{resumen_eventos(eventos)}</div>')
     with st.container(key="botones_eventos"):
-        b1, b2 = st.columns(2, gap="small")
-        b1.button("Deshacer", icon=":material/undo:", disabled=not eventos, width="stretch", on_click=_quitar_ultimo,
-                  help="Quita el último evento que pusiste")
-        if b2.button("Borrar todo", icon=":material/delete:", disabled=not eventos, width="stretch",
-                     help="Quita todos los eventos simulados"):
-            ss["eventos"] = []
-            st.rerun()
+        b0, b1, b2 = st.columns([3.2, 1, 1], gap="small", vertical_alignment="center")
+        b0.html(f'<div class="eventos-txt">{resumen_eventos(eventos)}</div>')
+        b1.button("", icon=":material/undo:", key="deshacer", disabled=not eventos, width="stretch",
+                  on_click=_quitar_ultimo, help="Deshacer: quita el último evento que pusiste")
+        b2.button("", icon=":material/delete:", key="borrar_todo", disabled=not eventos, width="stretch",
+                  on_click=_borrar_eventos, help="Borrar todo: quita todos los eventos simulados")
 
 # ---------------- perfil de riesgo
 km_nivel = "".join(f'<span><i style="background:{c["niveles"][k]}"></i>{NOMBRE_NIVEL[k]} '
