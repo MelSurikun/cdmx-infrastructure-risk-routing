@@ -1,0 +1,90 @@
+# t9 · Libro de Tableau con los datos finales, macOS (laptop de Santiago), 6 de diciembre de 2026
+
+docs/tableau/eda_fallas_cdmx.twbx, 149.4 kB
+SHA-256: fd42dd9538b2db0116c0db19150411ca97a6f43f5dab2c8a052757c7ebb01e44
+Lo arma src/tableau_libro.py desde hechos_evento, la malla H3 y los cubos de data/processed/olap/. Correrlo otra vez
+da el mismo archivo byte a byte.
+
+## python src/tableau_libro.py
+
+Datos del libro en data/processed/tableau:
+   Data/tableau/libro_serie_diaria.csv                     78.3 kB   Serie diaria por familia (hechos_evento)
+   Data/tableau/libro_celdas.geojson                      969.1 kB   Malla H3 y cubo C5 (cronicidad por celda)
+   Data/olap/cubo_c1_fallas_alcaldia_mes.csv            60.6 kB   Cubo C1 · fallas por alcaldía y mes
+   Data/olap/cubo_c3_desfase_encharcamiento.csv          1.0 kB   Cubo C3 · desfase tras un encharcamiento
+   Data/tableau/libro_c4_calidad.csv                        0.9 kB   Cubo C4 · calidad de ubicación por canal
+   Data/olap/cubo_c6_hora_dia.csv                       44.5 kB   Cubo C6 · hora y día de la semana
+   Data/olap/cubo_c7_peligro_familia.csv                 1.1 kB   Cubo C7 · peligro del Atlas y familia
+   Data/olap/cubo_c8_atencion.csv                        3.9 kB   Cubo C8 · atención de solicitudes *0311
+Libro: 10 hojas y 3 tableros; docs/tableau/eda_fallas_cdmx.twbx (149.4 kB)
+
+Comprobación de docs/tableau/eda_fallas_cdmx.twbx
+1. Estructura del libro
+   ok    la fuente libro_serie_diaria.csv viene en el paquete (Data/tableau/libro_serie_diaria.csv)
+   ok    la fuente libro_celdas.geojson viene en el paquete (Data/tableau/libro_celdas.geojson)
+   ok    la fuente cubo_c1_fallas_alcaldia_mes.csv viene en el paquete (Data/olap/cubo_c1_fallas_alcaldia_mes.csv)
+   ok    la fuente cubo_c3_desfase_encharcamiento.csv viene en el paquete (Data/olap/cubo_c3_desfase_encharcamiento.csv)
+   ok    la fuente libro_c4_calidad.csv viene en el paquete (Data/tableau/libro_c4_calidad.csv)
+   ok    la fuente cubo_c6_hora_dia.csv viene en el paquete (Data/olap/cubo_c6_hora_dia.csv)
+   ok    la fuente cubo_c7_peligro_familia.csv viene en el paquete (Data/olap/cubo_c7_peligro_familia.csv)
+   ok    la fuente cubo_c8_atencion.csv viene en el paquete (Data/olap/cubo_c8_atencion.csv)
+   ok    Tablero 1 Tendencias: sus 3 hojas existen
+   ok    Tablero 2 Mapa: sus 3 hojas existen
+   ok    Tablero 3 Cubos OLAP: sus 4 hojas existen
+   ok    una ventana por hoja y por tablero (10 hojas, 3 tableros)
+   ok    cada hoja usa una fuente que existe
+   ok    cada campo de estantes, marcas, filtros, leyendas, tarjetas y fórmulas existe donde Tableau lo busca
+   ok    Tablero 1 Tendencias: 1200 x 800, sus 5 zonas caben y no se enciman
+   ok    Tablero 2 Mapa: 1200 x 800, sus 6 zonas caben y no se enciman
+   ok    Tablero 3 Cubos OLAP: 1200 x 800, sus 7 zonas caben y no se enciman
+   ok    las hojas de mapa declaran el mapa base de Tableau (3 Mapa de fallas por celda)
+   ok    las hojas de mapa ocultan los nombres de estado del mapa base («Distrito Federal»)
+   ok    el manifiesto declara SetMembershipControl, SheetIdentifierTracking, SortTagCleanup, WindowsPersistSimpleIdentifiers
+2. Cifras desde los datos empaquetados contra la corrida oficial (notebook 01 y analisis_cubos.md)
+   ok    serie diaria: 2,190 filas (365 días x 6 familias)
+   ok    serie diaria: 139,616 eventos, igual al total del cubo C1
+   ok    bache: 62.2 por día en secas y 90.3 en lluvias (oficial 62.2 y 90.3)
+   ok    coladera: 42.1 por día en secas y 43.1 en lluvias (oficial 42.1 y 43.1)
+   ok    desazolve: 59.5 por día en secas y 93.5 en lluvias (oficial 59.5 y 93.5)
+   ok    encharcamiento: 1.0 por día en secas y 11.0 en lluvias (oficial 1.0 y 11.0)
+   ok    fuga: 177.0 por día en secas y 220.7 en lluvias (oficial 177.0 y 220.7)
+   ok    socavon: 1.1 por día en secas y 3.0 en lluvias (oficial 1.1 y 3.0)
+   ok    heatmap (C6): 13.2% en fin de semana (oficial 13.2%)
+   ok    heatmap (C6): 138,034 fallas secundarias
+   ok    mapa (C5): 1,809 celdas y 134,188 fallas
+   ok    mapa (C5): el 10% de las celdas reúne el 48.8% (oficial 48.8%)
+   ok    mapa (C5): 765 celdas crónicas con el 97.5% de las fallas (oficial 765 y 97.5%)
+   ok    encharcamientos: 84.5% de junio a septiembre (oficial 84.5%)
+   ok    top 20: {'Coyoacán': 10, 'Gustavo A. Madero': 5, 'Iztacalco': 2, 'Cuauhtémoc': 2, 'Xochimilco': 1}
+   ok    Atlas (C7): las 30 cifras de eventos por km² iguales al notebook 01
+   ok    C1: Coyoacán 21.4, Cuauhtémoc 15.3 y Gustavo A. Madero 13.7 por km; Iztapalapa en el lugar 15
+   ok    C3: TOTAL 1.48, desazolve 1.95, otra_drenaje 2.29
+   ok    C4: con coordenada digital 57.6%, telefonico 0.0%, institucional 0.0%, interoperabilidad 3.3%
+   ok    C8: mediana 16 días, 63.6% concluidas; Magdalena Contreras 4, Tláhuac 46, Iztacalco 37.1%
+   ok    hechos_evento: 223,353 eventos
+   ok    top 20: 58.9% de sus fallas del nivel 2 (oficial 58.9%)
+TODO OK
+
+## Esquema de Tableau
+
+El .twb del paquete se validó contra el esquema XSD que trae Tableau Desktop 2026.2.2: VÁLIDO.
+
+## Revisión en Tableau Desktop 2026.2.2
+
+Se abrió el .twbx y se revisaron los 3 tableros en modo presentación y las 10 hojas en su pestaña. Todo se dibuja y
+las cifras que se ven son las de la sección 2 de la comprobación. Lo que encontró la revisión, ya corregido en el
+generador:
+- el mapa y el top 20 no se dibujaban: los campos de la descripción emergente tienen que ir como ATTR();
+- los colores por familia y las escalas de azules no se aplicaban: faltaba declarar el campo de color en la fuente;
+- el mapa salía como dispersión con ejes de latitud y longitud: faltaba el mapa base en la hoja;
+- la leyenda del mapa se partía en páginas: ahora va en vertical, en el hueco al noreste de la ciudad;
+- meses girados, decimales en ejes de conteos, el aviso de nulos del promedio móvil, encabezados cortados, C1 y C8
+  apretados, etiquetas giradas en C3 y la leyenda de C4 recortada;
+- las leyendas decían «SUMA(Eventos)» y «AGR(...)»; ahora dicen «Fallas secundarias» y «Veces más fallas»;
+- el mapa base ponía «Distrito Federal» entre las celdas: se apagaron los nombres de estado.
+
+## Capturas (modo presentación; tableros de 1200 x 800, guardados a 2400 x 1600 px)
+
+19_tableau_1_tendencias.png   Tablero 1 Tendencias
+19_tableau_2_mapa.png         Tablero 2 Mapa
+19_tableau_3_cubos.png        Tablero 3 Cubos OLAP
