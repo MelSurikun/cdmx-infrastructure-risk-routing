@@ -46,6 +46,14 @@ st.html(f"""
 .calle-pasos h4 {{ font-family: var(--titulo); font-weight:400; font-size: 1.45rem; margin: .7rem 0 .3rem; color: var(--texto); }}
 .calle-pasos p {{ font-size: .95rem; line-height: 1.45; margin:0; color: var(--texto); }}
 .calle-pasos code {{ font-family: var(--mono); background: var(--sup2); color: var(--texto); padding: 0 .25rem; font-size: .85rem; }}
+@media (max-width: 640px) {{
+  .cifras .fila {{ grid-template-columns: 1fr; gap: .35rem; }}
+  .cifras .num {{ font-size: 2.2rem; }}
+  .calle-pasos .parada {{ padding: 0 .25rem; }}
+  .calle-pasos h4 {{ font-size: 1.1rem; }}
+  .calle-pasos p {{ font-size: .82rem; }}
+  .calle-pasos code {{ font-size: .72rem; overflow-wrap: anywhere; }}
+}}
 .recorte {{ border: 1.5px solid var(--texto); background: var(--sup); padding: 1.3rem 1.5rem; position: relative;
            box-shadow: 6px 6px 0 var(--azul), 12px 12px 0 var(--morado); }}
 .recorte .fecha {{ font-family: var(--titulo); font-size: 2.6rem; line-height: 1; color: var(--texto); }}

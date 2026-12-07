@@ -98,6 +98,31 @@ html, body { margin:0; height:100%; background: var(--fondo); font-family: 'IBM 
                padding:1rem 1.3rem; text-align:center; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
 #llegada b { font-family:'Anton', sans-serif; font-weight:400; font-size:28px; display:block; letter-spacing:.02em; }
 .maplibregl-ctrl-attrib { font-size:9px; }
+.maplibregl-ctrl-bottom-right { bottom: 52px; }   /* la atribución, arriba de la barra de controles */
+#cargando { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;
+            background: color-mix(in srgb, var(--fondo) 55%, transparent); }
+#cargando div { background: var(--sup); color: var(--texto); border:1px solid var(--linea); border-radius:6px;
+                padding:.6rem 1rem; font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.05em;
+                display:flex; align-items:center; gap:.6rem; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+#cargando i { width:14px; height:14px; border-radius:50%; border:2px solid var(--linea); border-top-color: var(--veh);
+              animation: gira .8s linear infinite; }
+/* teléfonos: el tablero se encoge y la barra de controles baja la barra de avance a su propia línea */
+@media (max-width: 560px) {
+  .hud { padding:.4rem .5rem; font-size:10px; }
+  #velo { left:8px; top:8px; gap:.45rem; }
+  #velo .num { font-size:28px; }
+  #velo .celda { padding-left:.45rem; max-width: 128px; }
+  .calle { max-width: 120px; }
+  #resta { right:8px; top:8px; }
+  #resta b { font-size:17px; }
+  #aviso { top: 70px; max-width: 92%; font-size:12px; }
+  #controles { left:8px; right:8px; bottom:8px; flex-wrap: wrap; gap:.3rem; }
+  #controles button { padding:.3rem .45rem; }
+  #avance { flex: 1 1 100%; order: 9; }
+  #km { order: 8; margin-left:auto; min-width: 0; }
+  .maplibregl-ctrl-bottom-right { bottom: 84px; }
+}
+@media (max-width: 380px) { #velo .celda { max-width: 104px; } .calle { max-width: 98px; } #vista { font-size:10px !important; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 </style>
 <div id="escena" class="__CLASE_CLIMA__">
@@ -125,6 +150,7 @@ html, body { margin:0; height:100%; background: var(--fondo); font-family: 'IBM 
     <input id="avance" type="range" min="0" max="1000" value="0" aria-label="Punto del recorrido">
     <span id="km">0.0 km</span>
   </div>
+  <div id="cargando"><div><i></i>Cargando el mapa del recorrido…</div></div>
   <div id="sin-red">La vista de manejo necesita internet:<br>MapLibre y el mapa base de OpenFreeMap se cargan en línea.<br>
     El mini mapa y el resto de la página siguen funcionando.</div>
 </div>

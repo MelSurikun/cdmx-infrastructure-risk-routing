@@ -145,6 +145,17 @@ def css_pagina(t: pd.DataFrame, colores: list, metrica: str) -> str:
     background-repeat:no-repeat; background-size:contain; }}
 [class*="st-key-dia_"] button:hover {{ filter: brightness(1.08); }}
 {"".join(reglas)}
+@media (max-width: 640px) {{
+  [data-testid="stHorizontalBlock"]:has([class*="st-key-dia_"], .dia-sem, .mes-cab):not(:has([data-testid="stHorizontalBlock"])) {{
+      flex-wrap: nowrap !important; gap: 4px !important; }}
+  [data-testid="stHorizontalBlock"]:has([class*="st-key-dia_"], .dia-sem, .mes-cab):not(:has([data-testid="stHorizontalBlock"]))
+      > [data-testid="stColumn"] {{ min-width: 0 !important; }}
+  [class*="st-key-dia_"] button {{ height: 46px; min-height: 0; padding: .15rem .25rem !important; }}
+  [class*="st-key-dia_"] button p {{ font-size: .78rem !important; }}
+  [class*="st-key-dia_"] button::after {{ top: 3px; right: 3px; width: 14px; height: 14px; }}
+  .dia-sem {{ font-size: .56rem; letter-spacing: 0; }}
+  .mes-cab {{ font-size: 1.35rem; }}
+}}
 .ficha {{ background: var(--sup); border:1px solid var(--linea); border-top: 5px solid var(--amarillo); border-radius:6px;
          padding: .9rem 1.1rem 1rem; }}
 .ficha .cuando {{ font-family: var(--titulo); font-size: 2.1rem; line-height: 1.02; color: var(--texto); }}

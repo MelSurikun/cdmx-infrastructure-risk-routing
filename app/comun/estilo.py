@@ -141,6 +141,18 @@ h1, h2, h3 {{ letter-spacing: .01em; }}
 [class*="st-key-est_"][class*="_on"] a p {{ color: var(--texto) !important; font-weight: 600; }}
 {iconos}
 {"".join(f'[class*="st-key-est_"].st-key-est_{k}_on a::before {{ background: url("{_icono_url(t, activo_icono)}") center/22px 22px no-repeat, {c["morado"]}; }}' for k, t in ICONOS.items())}
+@media (min-width: 641px) and (max-width: 1180px) {{   /* el botón de día o noche se queda solo con su ícono */
+  .st-key-modo button [data-testid="stMarkdownContainer"] {{ display: none; }}
+  .st-key-modo button {{ padding: .35rem .6rem !important; min-width: 0; }}
+}}
+@media (max-width: 640px) {{
+  .st-key-estaciones [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; gap: .2rem !important; }}
+  .st-key-estaciones [data-testid="stColumn"] {{ min-width: 0 !important; }}
+  .st-key-estaciones::before {{ top: 16px; left: 10%; right: 10%; }}
+  [class*="st-key-est_"] a::before {{ width: 36px; height: 36px; background-size: 18px 18px !important; }}
+  [class*="st-key-est_"] a p {{ font-size: .56rem !important; letter-spacing: .02em; white-space: normal; text-align: center;
+      line-height: 1.15; }}
+}}
 .st-key-modo button {{ border-radius: 999px !important; font-family: var(--mono); font-size: .72rem; text-transform: uppercase;
     letter-spacing: .06em; white-space: nowrap; border: 1px solid var(--linea); background: var(--sup);
     color: var(--texto); }}

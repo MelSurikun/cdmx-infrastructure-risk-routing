@@ -26,7 +26,8 @@ function montar(cuerpo, D) {
   if (window._mapa) { try { window._mapa.remove(); } catch (e) {} window._mapa = null; }
   document.getElementById('raiz').innerHTML = cuerpo;
   escena = $('escena');
-  if (typeof maplibregl === 'undefined') { $('sin-red').style.display = 'flex'; $('controles').style.display = 'none'; return; }
+  if (typeof maplibregl === 'undefined') { $('sin-red').style.display = 'flex'; $('controles').style.display = 'none';
+    $('cargando').style.display = 'none'; return; }
   iniciar(D, gen);
 }
 
@@ -53,15 +54,27 @@ const map = new maplibregl.Map({ container:'mapa', style: D.estilo, center: R[0]
   bearing: rumbo(R[0], R[Math.min(5, R.length-1)]), maxPitch: 85, attributionControl: { compact: true },
   interactive: true, fadeDuration: 0 });
 window._mapa = map;
-map.on('error', (e) => { if (!armado) { $('sin-red').style.display = 'flex'; } console.error('mapa:', e.error && e.error.message); });
+// el mapa nace cuando el iframe todavía no tiene su alto final y en Chromium MapLibre ignora ese primer cambio (el lienzo
+// se quedaba en 300 px y la mitad de abajo salía gris): se reajusta a mano cada vez que cambia el tamaño de la escena
+function ajustar() { if (gen !== GEN) return; map.resize(); medir(); if (listo) colocar(true); }
+if (window.ResizeObserver) new ResizeObserver(ajustar).observe(escena);
+map.on('error', (e) => { if (!armado) { $('sin-red').style.display = 'flex'; $('cargando').style.display = 'none'; } console.error('mapa:', e.error && e.error.message); });
 
-// Las capas propias y la animación arrancan al leer el estilo, sin esperar a que bajen todas las teselas del mapa
-// base (con la cámara inclinada se ve hasta el horizonte y son muchas): el mapa base se llena mientras avanza.
-let armado = false;
+// Las capas propias se arman al leer el estilo; el recorrido arranca solo cuando el mapa terminó de cargar lo que se
+// ve desde la primera posición (evento idle: teselas, capas y cámara quietas). Mientras, un aviso de «Cargando el
+// mapa». Si la red es muy lenta, arranca de todos modos a los ESPERA_MAX ms para no quedarse congelado.
+const ESPERA_MAX = 20000;
+let armado = false, mapaListo = false;
+function arrancar() {
+  if (mapaListo || gen !== GEN) return; mapaListo = true;
+  const cg = $('cargando'); if (cg) cg.style.display = 'none';
+  if (D.aviso_inicio) avisar('Antes de salir', D.aviso_inicio, D.c.amarillo, 6500);
+  setTimeout(() => { if (gen === GEN && !tocado) jugar(true); }, 600);
+}
 map.on('style.load', armar);
 map.on('load', armar);
 function armar() {
-  if (armado) return; armado = true;
+  if (armado) return; armado = true; map.resize();
   const capas = map.getStyle().layers; const primera = (capas.find(l => l.type === 'symbol') || {}).id;
   try { if (map.setSky) map.setSky(D.cielo); } catch (e) {}
   // edificios en 3D con la capa de edificios del mapa base (Protomaps: 'buildings' con height; OpenMapTiles:
@@ -110,9 +123,10 @@ function armar() {
     { type:'Feature', properties:{ c: D.c.veh }, geometry:{ type:'Point', coordinates: R[R.length-1] } }] } });
   map.addLayer({ id:'destino', type:'circle', source:'extremos', paint:{ 'circle-color': D.c.texto, 'circle-radius': 9,
     'circle-stroke-color': D.c.amarillo, 'circle-stroke-width': 4, 'circle-pitch-alignment':'map' } });
-  listo = true; if (D.aviso_inicio) avisar('Antes de salir', D.aviso_inicio, D.c.amarillo, 6500);
+  listo = true;
   colocar(true);
-  setTimeout(() => { if (!tocado) jugar(true); }, 900);
+  map.once('idle', arrancar);
+  setTimeout(arrancar, ESPERA_MAX);
 }
 
 // ---------------- animación
@@ -121,7 +135,7 @@ let s = 0, mult = 30, jugando = false, listo = false, tocado = false, vista = '3
 const veh = $('vehiculo'), flecha = $('flecha');
 function jugar(si) { jugando = si; $('play').textContent = si ? '❚❚' : '▶'; escena.classList.toggle('pausa', !si);
   if (si && fin) { s = 0; fin = false; $('llegada').style.display = 'none'; } ultimo = null; }
-$('play').onclick = () => { tocado = true; jugar(!jugando); };
+$('play').onclick = () => { tocado = true; const cg = $('cargando'); if (cg) cg.style.display = 'none'; jugar(!jugando); };
 document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { mult = +b.dataset.x;
   document.querySelectorAll('[data-x]').forEach(o => o.classList.toggle('on', o === b)); });
 $('vista').onclick = () => { vista = vista === '3a' ? 'arriba' : '3a';
@@ -182,21 +196,21 @@ function cuadro(t) {
       if (s >= total) { s = total; jugar(false); fin = true; $('llegada-t').textContent = D.texto_llegada;
                         $('llegada').style.display = 'flex'; $('play').textContent = '↺'; } }
     if (jugando || fin) colocar(false);
-    if (map.getLayer('ench-pulso')) { const f = (t / 1400) % 1;
+    if (mapaListo && map.getLayer('ench-pulso')) { const f = (t / 1400) % 1;
       map.setPaintProperty('ench-pulso', 'circle-radius', 6 + 26 * f);
       map.setPaintProperty('ench-pulso', 'circle-opacity', 0.45 * (1 - f)); }
   }
   lluvia(t); requestAnimationFrame(cuadro);
 }
 map.on('dragstart', () => { tocado = true; if (jugando) jugar(false); });
-window.addEventListener('resize', () => { if (gen === GEN) colocar(true); });
+window.addEventListener('resize', ajustar);
 
 // ---------------- lluvia
 const cv = $('lluvia'), cx = cv.getContext('2d'); let gotas = [];
 function medir() { cv.width = escena.clientWidth; cv.height = escena.clientHeight;
   gotas = Array.from({ length: D.gotas }, () => ({ x: Math.random()*cv.width, y: Math.random()*cv.height,
     l: 10 + Math.random()*18, v: 650 + Math.random()*450 })); }
-medir(); window.addEventListener('resize', () => { if (gen === GEN) medir(); }); let tl = null;
+medir(); let tl = null;
 function lluvia(t) { if (!D.gotas) return; const dt = tl === null ? 0 : Math.min(.05, (t - tl) / 1000); tl = t;
   cx.clearRect(0, 0, cv.width, cv.height); cx.strokeStyle = D.c.gota; cx.lineWidth = 1.2; cx.beginPath();
   for (const g of gotas) { g.y += g.v * dt; g.x -= g.v * dt * .16; if (g.y > cv.height) { g.y = -g.l; g.x = Math.random()*cv.width*1.15; }

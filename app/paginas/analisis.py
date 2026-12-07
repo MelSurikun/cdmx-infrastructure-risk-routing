@@ -118,6 +118,11 @@ def css() -> str:
 .tabla th:first-child, .tabla td:first-child {{ text-align:left; font-family: inherit; }}
 .tabla td small {{ display:block; font-family: inherit; font-size:.74rem; color: var(--texto2); }}
 .tabla .caja {{ display:inline-block; width:12px; height:12px; border-radius:2px; margin-right:.45rem; vertical-align:-1px; }}
+@media (max-width: 640px) {{
+  .cap {{ grid-template-columns: 1fr; }}
+  .cap .n {{ font-size: 2.6rem; margin-bottom: .2rem; }}
+  .cap .cifra {{ font-size: 1.9rem; }}
+}}
 .dudas {{ display:grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin-top:.6rem; }}
 .duda {{ background: var(--sup); border:1px solid var(--linea); border-top: 4px solid var(--morado); border-radius:6px;
         padding:.8rem 1rem; }}

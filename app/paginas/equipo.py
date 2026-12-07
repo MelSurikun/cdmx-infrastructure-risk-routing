@@ -219,8 +219,9 @@ st.html('<hr class="regla"><div class="kicker">Fuera de la CDMX</div><div class=
 
 # ---------- cómo lo hicimos ----------
 def _persona(quien: str) -> str:
+    # solo el color de la credencial de quien la hizo (gris: todo el equipo), sin el nombre
     col = c[COLOR_PERSONA[quien]]
-    return f'<i style="background:{col}"></i><b>{quien}</b>'
+    return f'<i style="background:{col}"></i>'
 
 
 st.html('<hr class="regla"><div class="kicker">Cómo lo hicimos</div><div class="seccion">Seis sprints, con CRISP-DM</div>'

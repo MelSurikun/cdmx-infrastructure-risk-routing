@@ -213,6 +213,16 @@ def css_pagina() -> str:
                       f'.st-key-veh_{p}_on button {{ border-color:{col} !important; box-shadow: 3px 3px 0 {c["amarillo"]}; }}')
     return f"""<style>
 .st-key-tablero {{ background: var(--sup); border:1px solid var(--linea); border-radius:6px; padding: .8rem 1rem .4rem; }}
+/* tabletas y laptops chicas: los cinco controles pasan a dos renglones para que nada quede cortado (el clima, con sus
+   cuatro opciones, pide más ancho); en teléfonos Streamlit ya los apila */
+@media (min-width: 641px) and (max-width: 1320px) {{
+  .st-key-tablero [data-testid="stHorizontalBlock"]:has([data-testid="stHorizontalBlock"]) {{ flex-wrap: wrap !important;
+      row-gap: .8rem !important; }}
+  .st-key-tablero [data-testid="stHorizontalBlock"]:has([data-testid="stHorizontalBlock"]) > [data-testid="stColumn"] {{
+      min-width: 14rem !important; }}
+  .st-key-tablero [data-testid="stHorizontalBlock"]:has([data-testid="stHorizontalBlock"]) > [data-testid="stColumn"]:nth-child(4) {{
+      min-width: 21rem !important; }}
+}}
 .etq {{ font-family: var(--mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color: var(--texto2);
        margin-bottom:.25rem; }}
 [class*="st-key-veh_"] button {{ width:100%; height:78px; position:relative; align-items:flex-end; padding-bottom:.25rem;
@@ -511,6 +521,10 @@ with izq:
     html_svg(html_estado(p, fc["features"][0]["properties"], perfil, escenario))
 with centro:
     vista = datos_vista(red, fc, celdas_niv, ench, perfil, escenario, eventos)
+    # los parámetros del viaje entran a la firma del componente: cualquier cambio (aunque la ruta salga igual, como
+    # con otro λ) vuelve a empezar el recorrido desde la salida
+    vista = {**vista, "viaje": [fecha, ss["clima_sel"], lam, perfil, str(ss["origen"]), str(ss["destino"]),
+                                [list(map(str, e)) for e in eventos]]}
     ancho = {"coche": 150, "moto": 150, "camion": 176}[perfil]   # la moto es angosta dentro de su lienzo
     vista_conduccion(vista, c, modo(), visual,
                      V.trasera(perfil, c["vehiculos"][perfil], NOCHE, visual in ("lluvia", "tormenta")), ancho, clima_txt,
