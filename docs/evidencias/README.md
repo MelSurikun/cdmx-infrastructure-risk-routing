@@ -14,7 +14,7 @@ Actualizado el 5 de diciembre de 2026.
 | 7 · Exploración inicial | `07_correlaciones.txt` | `notebooks/01_eda.ipynb`, `eda_1` a `eda_6`, `correlaciones_1_y.png`, `correlaciones_2_matriz.png` |
 | 8 · Problemas detectados | `12_ejemplos_etl.txt` (filas repetidas, hueco de abril) | `sql/07_calidad.sql`, `notebooks/01_eda.ipynb` |
 | 9 · CRISP-DM | `10_diagramas_arquitectura.txt` | `arquitectura_4_crisp_dm.png`, `arquitectura_5_kdd.png` |
-| 10 · Arquitectura general | `10_diagramas_arquitectura.txt`, `10_app_prueba.txt` | `arquitectura_1_general.png`; **faltan las capturas de la app** |
+| 10 · Arquitectura general | `10_diagramas_arquitectura.txt`, `10_app_prueba.txt` | `arquitectura_1_general.png` |
 | 11 · Infraestructura | `11_ejecucion_windows.txt`, `11_prueba_linux.txt` | `docs/infraestructura/ficha_*.md`, `arquitectura_2_despliegue.png` |
 | 12 · Flujo ETL | `12_ejemplos_etl.sql` y `12_ejemplos_etl.txt` (consultas reales en PostgreSQL) | `arquitectura_3_flujo_etl.png`, `modelos/img/flujo_datos.png` |
 | 13 · Modelo multidimensional | (consultas en `12_ejemplos_etl.txt`, pasos 4 y 5) | `modelos/img/modelo_estrella.png`, `sql/08_modelo_estrella.sql` |
@@ -31,8 +31,6 @@ Actualizado el 5 de diciembre de 2026.
 
 ## Capturas de pantalla que faltan (se toman a mano)
 
-- **§10 app:** `10_app_ruta_segura.png`, `10_app_encharcamiento.png`, `10_app_simulado.png`, `10_app_niveles.png`,
-  `10_app_modelos.png` (detalle en `temp/pendientes/pendientes.md`), con `streamlit run app/app.py`.
 - **§19 Tableau:** `19_tableau_*.png`, cuando esté el libro `docs/tableau/eda_fallas_cdmx.twbx`.
 - **§11 y §12 (recomendado):** una captura de DBeaver o pgAdmin con los esquemas `raw`, `stg`, `geo` y `dw` de la base
   `cdmx_riesgo` y una consulta de `12_ejemplos_etl.sql` ejecutándose (`12_dbeaver_esquemas.png`). La P6 pide

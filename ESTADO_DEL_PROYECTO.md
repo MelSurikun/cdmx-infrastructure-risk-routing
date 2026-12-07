@@ -20,7 +20,7 @@ El tablero completo, con las tareas 1 a 39 y la fecha en que se realizó cada un
   35 (pipeline y Spark) y 36 (diagramas de arquitectura). La 9 (EDA) está hecha en notebook; falta el libro de
   Tableau.
 - **Nota sobre la app (t24):** rediseñada el 2026-12-06 como **Tomber** (cinco páginas, vista de manejo, calendario y
-  análisis); pasa su verificación. Faltan las capturas finales para las evidencias y el video.
+  análisis); pasa su verificación.
 - **Pendientes de minería:** ninguna.
 - **Criterios del acta de la P01:** se cumplen CE1 a CE6; **CE7 (interpretabilidad) queda parcial hasta que el
   profesor lo valide** (notebook 09, parte 3).
@@ -81,7 +81,7 @@ greedy HRU elige materializar.
 
 ## 2. Qué sigue, en orden de prioridad
 
-1. **Tableau (t9)** y las capturas de la app para las evidencias.
+1. **Tableau (t9)**.
 2. **Entregables de la Práctica 6** (al final): reporte, acta constitutiva, ZIP, presentación, video y evidencias.
 3. **Validación del profesor** para cerrar el CE7 del acta.
 
